@@ -8,6 +8,8 @@ import globals from 'globals';
 export default defineConfig([
   globalIgnores([
     '.next/**',
+    'out/**',
+    '.firebase/**',
     'node_modules/**',
     'coverage/**',
     'playwright-report/**',
