@@ -29,3 +29,4 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run check
       - run: npm run docs:check
+      - run: npm run test:rules
