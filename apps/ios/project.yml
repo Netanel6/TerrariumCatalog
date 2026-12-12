@@ -1,0 +1,35 @@
+name: iOSStarter
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  StarterCore:
+    path: .
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: ""
+targets:
+  iOSStarter:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.iosstarter
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: StarterCore
+        product: CatalogFeature
+      - package: StarterCore
+        product: SettingsFeature
+      - package: StarterCore
+        product: DesignSystem
+schemes:
+  iOSStarter:
+    build:
+      targets:
+        iOSStarter: all

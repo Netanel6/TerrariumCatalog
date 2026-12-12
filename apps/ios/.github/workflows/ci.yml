@@ -1,0 +1,40 @@
+name: iOS validation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: macos-15
+    env:
+      XCODE_APP: /Applications/Xcode_26.3.app
+      XCODEGEN_VERSION: 2.49.1
+      XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select pinned Xcode
+        run: |
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
+          xcodebuild -version
+          swift --version
+      - name: Install pinned XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - run: xcodegen --version
+      - run: swift test
+      - name: Check committed project matches project.yml
+        run: |
+          xcodegen generate
+          if [ -n "$(git status --porcelain -- iOSStarter.xcodeproj)" ]; then
+            git status --porcelain -- iOSStarter.xcodeproj
+            echo "iOSStarter.xcodeproj is out of date. Run xcodegen generate and commit the result."
+            exit 1
+          fi
+      - run: xcodebuild -project iOSStarter.xcodeproj -scheme iOSStarter -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: Verify privacy manifest is bundled
+        run: |
+          app=$(find "$HOME/Library/Developer/Xcode/DerivedData" -type d -name 'iOSStarter.app' -path '*Debug-iphonesimulator*' | head -1)
+          test -n "$app"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
