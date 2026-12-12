@@ -21,7 +21,7 @@ condition when changing its contract; keep important migration rationale.
 | W014 | Reversible UTF-16 code-unit hex route IDs   | Supports arbitrary opaque IDs; URLs are less readable                 | Product provides canonical URL-safe slugs                          |
 | W015 | Local copy script, no generator framework   | Reliable reuse without secrets/history/build outputs                  | Multiple templates or migrations justify dedicated tooling         |
 
-Implementation selections: Node 24.16.0/npm 11.13.0, Next 16.4.2, React 19.3.1 and the exact
+Implementation selections: Node 24.16.0/npm 11.13.0, Next 15.2.9, React 19.3.1 and the exact
 lockfile baseline. Versions were selected from package metadata and validated together;
 they are not promises about future latest versions. Keep dependency peer ranges compatible and validate upgrades with the actual checks.
 
@@ -41,3 +41,13 @@ are checked separately and accessibility behavior is covered in browser tests.
 The [official Next lint reference](https://nextjs.org/docs/app/api-reference/config/eslint)
 documents direct plugin use and the peer-range limitation. Revisit when the bundled
 configuration's plugin ranges support the active ESLint line without overrides.
+
+## W017 — Next 15.2.x for Firebase App Hosting
+
+Firebase App Hosting's official Next.js page (firebase.google.com/docs/app-hosting/frameworks-tooling,
+retrieved 2026-12-12) lists Next.js 13.5, 14.2, 15.0, 15.1 (LTS) and 15.2 (active). It does not list
+16.x, and it says versions outside the listed ranges are not officially supported. It also requires a
+lockfile and Node 22 or newer. Next is pinned to 15.2.9 so the hosting target is officially supported.
+Reversal: moving back to 16.x is a dependency change plus a re-check of the official page. Revisit when
+the App Hosting page lists 16.x as supported. The ESLint setup uses explicit flat-config rules because
+the Next 15 plugin's legacy configs cannot be loaded by ESLint 10.

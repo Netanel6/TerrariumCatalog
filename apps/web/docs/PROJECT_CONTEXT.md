@@ -8,9 +8,12 @@ and behavior tests. This is an implemented starter, not a deployed production pr
 
 ## Implementation — 2026-10-17
 
-- Stack: Node 24.16.0, npm 11.13.0, Next 16.5.1, React/React DOM 19.3.1, TypeScript 6.0.3.
-- Current status (2026-12-11): on `main` after the Next 16.5.1 update, `npm run check`
-  passes on Node 24.16.0 (typecheck, lint/boundaries, format, 54 unit/component tests, production build).
+- Stack: Node 24.16.0, npm 11.13.0, Next 15.2.9, React/React DOM 19.3.1, TypeScript 6.0.3.
+  Next is pinned to 15.2.x because Firebase App Hosting lists 15.2.x as the active Next.js line and
+  does not list 16.x (see DECISIONS W017).
+- Current status (2026-12-12): branch `claude/project-thread-ldks58` pins Next 15.2.9. `npm run check`
+  passes on Node 24.16.0 (typecheck, lint/boundaries, format, 74 unit/component tests, production build).
+  The Next 16.5.1 baseline passed the same check on 2026-12-12 before the change.
 - Quality: ESLint 10.13.0 with explicit compatible Next/TypeScript/React Hooks plugins, Prettier 3.9.10, Vitest 5.0.5,
   Testing Library, Playwright 1.64.1. Exact transitive dependencies are in package-lock.json.
 - Routes: `/` redirects to `/catalog`; list and opaque-token details render server-side;

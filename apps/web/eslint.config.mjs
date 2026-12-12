@@ -16,7 +16,15 @@ export default defineConfig([
   ]),
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  nextPlugin.configs['core-web-vitals'],
+  {
+    // Next 15's plugin ships legacy eslintrc configs that ESLint 10 cannot load
+    // ("plugin:@next" not found). Enable its rules explicitly in flat config.
+    plugins: { '@next/next': nextPlugin },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+    },
+  },
   hooks.configs.flat['recommended-latest'],
   { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 ]);
