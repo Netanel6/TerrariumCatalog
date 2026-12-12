@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Public content is readable by anyone. Only a signed-in user with the
+// admin custom claim may write. The web app never writes; the claim is set
+// once on the owner's account, and the future admin app signs in with it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    match /siteSettings/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /plants/{plantId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /pickup/{pickupId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Reserves share slugs so two plants cannot claim the same one.
+    // Not needed by the public site, so it is admin-only.
+    match /slugIndex/{slug} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

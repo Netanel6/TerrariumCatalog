@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Images are public. Only the admin claim may write, and only image files.
+// The maximum file size is not set yet (owner decision pending).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin() && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

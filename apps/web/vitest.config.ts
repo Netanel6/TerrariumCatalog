@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx,mjs}'],
+    // Security-rules tests need the Firebase emulators: see test:rules.
+    exclude: ['**/node_modules/**', 'tests/rules/**'],
     setupFiles: ['./tests/support/setup.ts'],
     restoreMocks: true,
   },
