@@ -1,6 +1,6 @@
-# Terrarium
+# TerrariumCatalog
 
-Monorepo for the Terrarium Plants Catalog website and app.
+Monorepo for the Terrarium Plants Catalog website and app (repo: TerrariumCatalog).
 
 ## Layout
 
