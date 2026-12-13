@@ -41,3 +41,15 @@ are checked separately and accessibility behavior is covered in browser tests.
 The [official Next lint reference](https://nextjs.org/docs/app/api-reference/config/eslint)
 documents direct plugin use and the peer-range limitation. Revisit when the bundled
 configuration's plugin ranges support the active ESLint line without overrides.
+
+## Terrarium site decisions (2026-12-13)
+
+- Light theme only in v1. The mockup's dark tokens are not used.
+- Plant detail reads Firestore on each open, so prices are never stale.
+- Same-name plants are told apart by the Firestore document id, not by the name.
+- One WhatsApp URL in settings serves the About, Pickup, catalog and floating button. An empty value hides them.
+- The order link uses that URL's number and sets the order message as its text. The greeting is `orderGreeting`.
+- Empty `salePrice` is null. The app treats null as no sale.
+- Owner-only texts stay in code: page titles, navigation, footer, loading and error messages, button labels. Revisit when the owner asks to edit them.
+- WhatsApp: `whatsappPhoneNumber` drives every link. `whatsappUrl` is no longer read. The general links use `whatsappGreeting` as their text.
+- Firebase browser key restricted to the production host, the Firebase hosting domains, PR preview hosts and localhost. One wildcard covers every preview URL, so no separate environments yet (writes are blocked by the rules).
