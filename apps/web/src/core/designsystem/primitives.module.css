@@ -192,6 +192,14 @@
     animation-duration: 1ms;
   }
 }
+/* A bottom sheet keeps its close button and title in view while its content scrolls. */
+.dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block-start: 0;
+  background: var(--card);
+}
 .dialogTitle {
   margin: 0 0 var(--space-3);
   font-size: 1.4rem;

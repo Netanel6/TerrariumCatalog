@@ -93,10 +93,12 @@ export function Dialog({
         onClick={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        {leading}
-        <h2 id={titleId} className={styles.dialogTitle}>
-          {title}
-        </h2>
+        <div className={placement === 'bottom' ? styles.dialogHead : undefined}>
+          {leading}
+          <h2 id={titleId} className={styles.dialogTitle}>
+            {title}
+          </h2>
+        </div>
         {children}
       </div>
     </div>
