@@ -310,10 +310,3 @@ a.sheetName:hover {
   font-size: 15px;
   line-height: 1.5;
 }
-
-/* Line total, shown only when more than one is selected. */
-.lineTotal {
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}

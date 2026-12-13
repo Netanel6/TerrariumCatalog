@@ -138,18 +138,8 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 <span className={styles.sheetName}>{line.name}</span>
               )}
               <span className={styles.perUnit}>
-                <Price price={line.regularPrice} salePrice={line.unitPrice} />{' '}
-                ליחידה
+                <Price price={line.regularPrice} salePrice={line.unitPrice} />
               </span>
-              {line.quantity > 1 ? (
-                <span className={styles.lineTotal}>
-                  סה״כ לשורה:{' '}
-                  <Price
-                    price={line.regularPrice * line.quantity}
-                    salePrice={line.unitPrice * line.quantity}
-                  />
-                </span>
-              ) : null}
             </div>
             <div
               className={styles.qty}
