@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Chip } from '@/core/designsystem/Chip';
-import { shop } from '@/core/config/shop';
 import type { Category, Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
@@ -35,10 +34,13 @@ export function PlantCatalog({
   repository,
   bucket,
   selection,
+  whatsappUrl,
 }: {
   repository: PlantRepository;
   bucket: string;
   selection: SelectionPort;
+  /** Shared WhatsApp link from the site settings; empty hides the link. */
+  whatsappUrl: string;
 }) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [category, setCategory] = useState<string>(ALL);
@@ -127,8 +129,8 @@ export function PlantCatalog({
         </ul>
       )}
       <p className={styles.waHint}>
-        {shop.whatsappUrl ? (
-          <a href={shop.whatsappUrl} target="_blank" rel="noopener noreferrer">
+        {whatsappUrl ? (
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
             לשאלות בוואטסאפ
           </a>
         ) : null}

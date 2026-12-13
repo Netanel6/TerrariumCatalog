@@ -1,65 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { shop } from '@/core/config/shop';
-import type {
-  PickupContent,
-  PickupItem,
-  PickupRepository,
-} from '../domain/PickupContent';
+import type { PickupItem, SiteContent } from '@/core/content/SiteContent';
 import styles from './pickup.module.css';
-
-type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; content: PickupContent };
-
-/** Pickup page. Options and tips come from the site settings. */
-export function PickupScreen({ repository }: { repository: PickupRepository }) {
-  const [state, setState] = useState<State>({ status: 'loading' });
-
-  useEffect(() => {
-    let cancelled = false;
-    repository
-      .load()
-      .then((content) => {
-        if (!cancelled) setState({ status: 'ready', content });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: 'error' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [repository]);
-
-  if (state.status === 'loading') return <p>טוען…</p>;
-  if (state.status === 'error')
-    return <p>לא הצלחנו לטעון את העמוד. נסו שוב מאוחר יותר.</p>;
-
-  const { options, goodToKnow } = state.content;
-  return (
-    <div className={styles.page}>
-      <h1>איסוף</h1>
-      {options.length > 0 ? (
-        <Group title="אפשרויות איסוף" items={options} />
-      ) : null}
-      {goodToKnow.length > 0 ? (
-        <Group title="טוב לדעת" items={goodToKnow} />
-      ) : null}
-      {shop.whatsappUrl ? (
-        <a
-          className={styles.callLink}
-          href={shop.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          שאלות? דברו איתי בוואטסאפ
-        </a>
-      ) : null}
-    </div>
-  );
-}
 
 const ICON_PATHS: Record<string, string> = {
   pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z',
@@ -68,6 +10,33 @@ const ICON_PATHS: Record<string, string> = {
   photo: 'M3 5h18v14H3zM9 10a2 2 0 1 0 0.01 0M21 17l-5-5-8 8',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
 };
+
+/** Pickup page. Every piece of text and every item comes from the site settings. */
+export function PickupScreen({ content }: { content: SiteContent }) {
+  const options = content.pickupOptions;
+  const goodToKnow = content.goodToKnow;
+  return (
+    <div className={styles.page}>
+      {content.pickupTitle ? <h1>{content.pickupTitle}</h1> : null}
+      {options.length > 0 ? (
+        <Group title={content.pickupOptionsTitle} items={options} />
+      ) : null}
+      {goodToKnow.length > 0 ? (
+        <Group title={content.goodToKnowTitle} items={goodToKnow} />
+      ) : null}
+      {content.whatsappUrl && content.pickupCallButton ? (
+        <a
+          className={styles.callLink}
+          href={content.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {content.pickupCallButton}
+        </a>
+      ) : null}
+    </div>
+  );
+}
 
 /** Draws the icon for a settings key. The drawings live in code; the settings only name them. */
 function PickupIcon({ name }: { name: string }) {
@@ -98,7 +67,7 @@ function Group({
 }) {
   return (
     <section className={styles.group}>
-      <h2>{title}</h2>
+      {title ? <h2>{title}</h2> : null}
       <ul className={styles.list}>
         {items.map((item) => (
           <li key={item.title} className={styles.item}>

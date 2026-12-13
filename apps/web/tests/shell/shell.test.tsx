@@ -1,11 +1,22 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shop } from '@/core/config/shop';
+import { decodeSiteContent } from '@/core/content/SiteContent';
 import { isActivePath, SiteNav } from '@/feature/shell/presentation/SiteNav';
 import { WhatsAppFab } from '@/feature/shell/presentation/WhatsAppFab';
 
 const pathname = vi.hoisted(() => ({ value: '/about' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
+
+const WA = 'https://wa.me/972525381565?text=hi';
+let siteState:
+  | { status: 'loading' }
+  | { status: 'ready'; content: ReturnType<typeof decodeSiteContent> } = {
+  status: 'loading',
+};
+vi.mock('@/core/content/useSiteContent', () => ({
+  useSiteContent: () => siteState,
+}));
 
 describe('SiteNav', () => {
   beforeEach(() => {
@@ -55,25 +66,34 @@ describe('SiteNav', () => {
 });
 
 describe('WhatsAppFab', () => {
-  it('links to the shared WhatsApp URL in a new tab', () => {
-    render(<WhatsAppFab href={shop.whatsappUrl} />);
+  it('links to the shared WhatsApp URL from the site settings, in a new tab', () => {
+    siteState = {
+      status: 'ready',
+      content: decodeSiteContent({ whatsappUrl: WA }),
+    };
+    render(<WhatsAppFab />);
     const link = screen.getByRole('link', { name: 'שליחת הודעה בוואטסאפ' });
-    expect(link).toHaveAttribute('href', shop.whatsappUrl);
+    expect(link).toHaveAttribute('href', WA);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('renders nothing when the link is empty', () => {
-    const { container } = render(<WhatsAppFab href="" />);
+  it('renders nothing when the shared link is empty or not loaded yet', () => {
+    siteState = {
+      status: 'ready',
+      content: decodeSiteContent({ whatsappUrl: '' }),
+    };
+    const { container, unmount } = render(<WhatsAppFab />);
     expect(container).toBeEmptyDOMElement();
+    unmount();
+    siteState = { status: 'loading' };
+    const again = render(<WhatsAppFab />);
+    expect(again.container).toBeEmptyDOMElement();
   });
 });
 
 describe('shop config', () => {
-  it('points at the store number with a Hebrew greeting', () => {
-    expect(shop.whatsappUrl).toMatch(/^https:\/\/wa\.me\/972525381565\?text=/);
-    expect(decodeURIComponent(shop.whatsappUrl.split('text=')[1] ?? '')).toBe(
-      'שלום, אשמח לשמוע עוד',
-    );
+  it('keeps the store number used for order messages', () => {
+    expect(shop.whatsappNumber).toBe('972525381565');
   });
 });

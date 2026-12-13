@@ -1,66 +1,40 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { shop } from '@/core/config/shop';
-import type { AboutContent, AboutRepository } from '../domain/AboutContent';
+import type { SiteContent } from '@/core/content/SiteContent';
 import { Coverflow, type CoverflowPhoto } from './Coverflow';
 import styles from './about.module.css';
 
-type State =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; content: AboutContent };
-
-/** About page. The repository and bucket are passed in by the route. */
+/** About page. Everything except the fixed heading comes from the site settings. */
 export function AboutScreen({
-  repository,
+  content,
   bucket,
 }: {
-  repository: AboutRepository;
+  content: SiteContent;
   bucket: string;
 }) {
-  const [state, setState] = useState<State>({ status: 'loading' });
-
-  useEffect(() => {
-    let cancelled = false;
-    repository
-      .load()
-      .then((content) => {
-        if (!cancelled) setState({ status: 'ready', content });
-      })
-      .catch(() => {
-        if (!cancelled) setState({ status: 'error' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [repository]);
-
-  if (state.status === 'loading') return <p>טוען…</p>;
-  if (state.status === 'error')
-    return <p>לא הצלחנו לטעון את העמוד. נסו שוב מאוחר יותר.</p>;
-
-  const { content } = state;
-  const photos: CoverflowPhoto[] = content.photoPaths.map((path) => ({
+  const photos: CoverflowPhoto[] = content.aboutPhotoPaths.map((path) => ({
     url: `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(path)}?alt=media`,
     alt: '',
   }));
+  const showCall = content.whatsappUrl && content.aboutCallButton;
 
   return (
     <div className={styles.page}>
       <h1>אודות</h1>
       {photos.length > 0 ? <Coverflow photos={photos} /> : null}
-      {content.bio ? <p className={styles.bio}>{content.bio}</p> : null}
-      {shop.whatsappUrl ? (
+      {content.aboutText ? (
+        <p className={styles.bio}>{content.aboutText}</p>
+      ) : null}
+      {showCall ? (
         <div className={styles.callout}>
-          <p>ראיתם צמח שמעניין אתכם? רוצים להתייעץ?</p>
+          {content.aboutCallText ? <p>{content.aboutCallText}</p> : null}
           <a
             className={styles.callLink}
-            href={shop.whatsappUrl}
+            href={content.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
-            דברו איתי בוואטסאפ
+            {content.aboutCallButton}
           </a>
         </div>
       ) : null}

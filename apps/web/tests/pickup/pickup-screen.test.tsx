@@ -1,48 +1,51 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
-import type {
-  PickupContent,
-  PickupRepository,
-} from '@/feature/pickup/domain/PickupContent';
+import { describe, expect, it } from 'vitest';
+import {
+  decodeSiteContent,
+  type SiteContent,
+} from '@/core/content/SiteContent';
 import { PickupScreen } from '@/feature/pickup/presentation/PickupScreen';
 
-function repo(content: PickupContent): PickupRepository {
-  return { load: vi.fn().mockResolvedValue(content) };
+const WA = 'https://wa.me/972525381565?text=hi';
+
+function content(raw: Record<string, unknown>): SiteContent {
+  return decodeSiteContent({ whatsappUrl: WA, ...raw });
 }
 
 describe('PickupScreen', () => {
-  it('shows options and tips from the settings', async () => {
+  it('shows titles, options and tips from the settings', () => {
     render(
       <PickupScreen
-        repository={repo({
-          options: [{ title: 'רמת גן', subtitle: 'בתיאום מראש', icon: 'pin' }],
-          goodToKnow: [
-            {
-              title: 'תמונה לפני האיסוף',
-              subtitle: 'בקשו בפרטי',
-              icon: 'photo',
-            },
+        content={content({
+          pickupTitle: 'איסוף',
+          pickupOptionsTitle: 'אפשרויות איסוף',
+          pickupOptions: [
+            { title: 'רמת גן', subtitle: 'בתיאום מראש', icon: 'pin' },
           ],
+          goodToKnowTitle: 'טוב לדעת',
+          goodToKnow: [
+            { title: 'תמונה', subtitle: 'בקשו בפרטי', icon: 'photo' },
+          ],
+          pickupCallButton: 'דברו איתי בוואטסאפ',
         })}
       />,
     );
+    expect(screen.getByRole('heading', { name: 'איסוף' })).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { name: 'אפשרויות איסוף' }),
+      screen.getByRole('heading', { name: 'אפשרויות איסוף' }),
     ).toBeInTheDocument();
     expect(screen.getByText('רמת גן')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'טוב לדעת' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'דברו איתי בוואטסאפ' }),
+    ).toHaveAttribute('href', WA);
   });
 
-  it('hides a group that has no items', async () => {
-    render(<PickupScreen repository={repo({ options: [], goodToKnow: [] })} />);
-    await screen.findByRole('heading', { name: 'איסוף' });
-    expect(
-      screen.queryByRole('heading', { name: 'אפשרויות איסוף' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'טוב לדעת' }),
-    ).not.toBeInTheDocument();
+  it('renders nothing it was not given: no heading, no groups, no link', () => {
+    render(<PickupScreen content={content({})} />);
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });

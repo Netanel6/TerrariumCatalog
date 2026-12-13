@@ -12,8 +12,17 @@ const item = (title, subtitle, icon) => ({
   },
 });
 
+const WHATSAPP_URL =
+  'https://wa.me/972525381565?text=' +
+  encodeURIComponent('שלום, אשמח לשמוע עוד');
+
 const fields = {
+  whatsappUrl: str(WHATSAPP_URL),
   aboutText: str(''),
+  aboutCallText: str('ראיתם צמח שמעניין אתכם? רוצים להתייעץ?'),
+  aboutCallButton: str('דברו איתי בוואטסאפ'),
+  pickupTitle: str('איסוף'),
+  pickupOptionsTitle: str('אפשרויות איסוף'),
   pickupOptions: {
     arrayValue: {
       values: [
@@ -23,6 +32,7 @@ const fields = {
       ],
     },
   },
+  goodToKnowTitle: str('טוב לדעת'),
   goodToKnow: {
     arrayValue: {
       values: [
@@ -35,6 +45,7 @@ const fields = {
       ],
     },
   },
+  pickupCallButton: str('דברו איתי בוואטסאפ'),
 };
 
 const apply = process.argv.includes('--apply');

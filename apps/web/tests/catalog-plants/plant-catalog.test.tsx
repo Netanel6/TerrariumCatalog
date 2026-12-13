@@ -36,6 +36,7 @@ function renderCatalog(repo: PlantRepository = repository()) {
       repository={repo}
       bucket="orstinyverse.firebasestorage.app"
       selection={noSelection}
+      whatsappUrl=""
     />,
   );
 }

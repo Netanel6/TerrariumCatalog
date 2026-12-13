@@ -1,7 +1,12 @@
+'use client';
+
+import { useSiteContent } from '@/core/content/useSiteContent';
 import styles from './shell.module.css';
 
-/** Floating WhatsApp button. Renders nothing when there is no link. */
-export function WhatsAppFab({ href }: { href: string }) {
+/** Floating WhatsApp button. Shows only when the shared WhatsApp link is set in the site settings. */
+export function WhatsAppFab() {
+  const site = useSiteContent();
+  const href = site.status === 'ready' ? site.content.whatsappUrl : '';
   if (!href) return null;
   return (
     <a

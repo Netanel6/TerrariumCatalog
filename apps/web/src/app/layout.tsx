@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { product } from '@/core/config/product';
-import { shop } from '@/core/config/shop';
 import { VinesHeader } from '@/feature/vines/presentation/VinesHeader';
 import { SiteFooter } from '@/feature/shell/presentation/SiteFooter';
 import { SiteHeader } from '@/feature/shell/presentation/SiteHeader';
@@ -33,7 +32,7 @@ export default function RootLayout({
             {children}
           </main>
           <SiteFooter />
-          <WhatsAppFab href={shop.whatsappUrl} />
+          <WhatsAppFab />
           <SelectionBar />
         </SelectionProvider>
       </body>
