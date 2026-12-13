@@ -8,7 +8,6 @@ import { Lightbox } from '@/core/media/Lightbox';
 import type { Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
-import { DescriptionClamp } from './DescriptionClamp';
 import { plantShareUrl } from './plant-text';
 import { prepareReturn } from '@/core/navigation/return-trip';
 import { ShareButton } from './ShareButton';
@@ -141,7 +140,9 @@ export function PlantDetail({
       <p className={styles.detailPrice}>
         <Price price={plant.price} salePrice={plant.salePrice} />
       </p>
-      <DescriptionClamp text={plant.description} />
+      {plant.description ? (
+        <p className={styles.description}>{plant.description}</p>
+      ) : null}
       <div className={styles.detailShare}>
         <ShareButton
           url={plantShareUrl(
