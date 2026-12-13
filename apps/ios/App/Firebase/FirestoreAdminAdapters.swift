@@ -1,0 +1,82 @@
+import Foundation
+import FirebaseFirestore
+import AdminDomain
+
+/// Read-only catalog source for the admin app. Firebase stays in App/Firebase.
+/// `Firestore` is documented as thread-safe but is not marked Sendable in the SDK, hence `@unchecked`.
+struct FirestoreCatalogReader: AdminCatalogReading, @unchecked Sendable {
+    let db: Firestore
+
+    enum ReadError: Error, Equatable {
+        case invalidCategory(String)
+    }
+
+    func categories() async throws -> [PlantCategory] {
+        let snapshot = try await db.collection("categories").order(by: "order").getDocuments()
+        return try snapshot.documents.map { document in
+            let data = document.data()
+            guard let name = data["name"] as? String,
+                  let order = (data["order"] as? NSNumber)?.intValue else {
+                throw ReadError.invalidCategory(document.documentID)
+            }
+            return PlantCategory(id: document.documentID, name: name, order: order)
+        }
+    }
+
+    func plants() async throws -> [PlantRecord] {
+        let snapshot = try await db.collection("plants").getDocuments()
+        return try snapshot.documents.map { document in
+            try PlantMapper.record(id: document.documentID, data: document.data())
+        }
+    }
+}
+
+/// Saves a plant and its slug reservation in one transaction.
+struct FirestorePlantWriter: PlantWriting, @unchecked Sendable {
+    let db: Firestore
+
+    /// Thrown when another plant already holds the slug.
+    enum WriteError: Error, Equatable {
+        case slugTaken(String)
+    }
+
+    private static let slugTakenDomain = "FirestorePlantWriter.slugTaken"
+
+    func write(_ write: PlantWrite) async throws {
+        let plantRef = db.collection("plants").document(write.id)
+        let slugRef = db.collection("slugIndex").document(write.slug)
+        let previousRef = write.previousSlug
+            .flatMap { $0 == write.slug ? nil : db.collection("slugIndex").document($0) }
+        let fields = PlantMapper.fields(for: write.draft, slug: write.slug)
+
+        do {
+            _ = try await db.runTransaction { transaction, errorPointer -> Any? in
+                do {
+                    // Reads come before writes, as Firestore transactions require.
+                    let slugSnapshot = try transaction.getDocument(slugRef)
+                    if slugSnapshot.exists, slugSnapshot.data()?["plantId"] as? String != write.id {
+                        errorPointer?.pointee = NSError(domain: Self.slugTakenDomain, code: 1)
+                        return nil
+                    }
+                    var previousOwned = false
+                    if let previousRef {
+                        let previousSnapshot = try transaction.getDocument(previousRef)
+                        previousOwned = previousSnapshot.exists && previousSnapshot.data()?["plantId"] as? String == write.id
+                    }
+
+                    transaction.setData(fields, forDocument: plantRef)
+                    transaction.setData(["plantId": write.id], forDocument: slugRef)
+                    if let previousRef, previousOwned {
+                        transaction.deleteDocument(previousRef)
+                    }
+                    return nil
+                } catch {
+                    errorPointer?.pointee = error as NSError
+                    return nil
+                }
+            }
+        } catch let error as NSError where error.domain == Self.slugTakenDomain {
+            throw WriteError.slugTaken(write.slug)
+        }
+    }
+}
