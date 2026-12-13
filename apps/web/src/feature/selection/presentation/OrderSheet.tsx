@@ -77,95 +77,99 @@ function SheetContent() {
   return (
     <div className={styles.sheet}>
       <ul className={styles.sheetList}>
-        {lines.map((line) => (
-          <li
-            key={line.plantId}
-            className={`${styles.sheetRow} ${line.slug ? styles.sheetRowLink : ''}`}
-            onClick={(event) => {
-              // The whole row opens the plant page, except the controls inside it.
-              if (!line.slug) return;
-              if (
-                (event.target as HTMLElement).closest(
-                  'button, a, [role="group"]',
+        {lines.map((line) => {
+          // Misc items have no detail page, so their name and row do not link.
+          const pageSlug = line.plantId.startsWith('misc:') ? '' : line.slug;
+          return (
+            <li
+              key={line.plantId}
+              className={`${styles.sheetRow} ${pageSlug ? styles.sheetRowLink : ''}`}
+              onClick={(event) => {
+                // The whole row opens the plant page, except the controls inside it.
+                if (!pageSlug) return;
+                if (
+                  (event.target as HTMLElement).closest(
+                    'button, a, [role="group"]',
+                  )
                 )
-              )
-                return;
-              // The cart stays as it is: the plant page hides it, and going back brings it back.
-              rememberOrigin(line.slug, 'cart');
-              markLeavingForPage();
-              router.push(`/catalog/${line.slug}`);
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={line.imageUrl} alt="" className={styles.rowThumb} />
-            <div className={styles.rowInfo}>
-              {line.slug ? (
-                <Link
-                  href={`/catalog/${line.slug}`}
-                  className={styles.sheetName}
+                  return;
+                // The cart stays as it is: the plant page hides it, and going back brings it back.
+                rememberOrigin(pageSlug, 'cart');
+                markLeavingForPage();
+                router.push(`/catalog/${pageSlug}`);
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={line.imageUrl} alt="" className={styles.rowThumb} />
+              <div className={styles.rowInfo}>
+                {pageSlug ? (
+                  <Link
+                    href={`/catalog/${pageSlug}`}
+                    className={styles.sheetName}
+                    onClick={() => {
+                      rememberOrigin(pageSlug, 'cart');
+                      markLeavingForPage();
+                    }}
+                  >
+                    {line.name}
+                  </Link>
+                ) : (
+                  <span className={styles.sheetName}>{line.name}</span>
+                )}
+                <span className={styles.perUnit}>
+                  <Price price={line.regularPrice} salePrice={line.unitPrice} />
+                </span>
+              </div>
+              <div
+                className={styles.qty}
+                role="group"
+                aria-label={`כמות של ${line.name}`}
+              >
+                <IconButton
+                  label={`הפחת אחד מ-${line.name}`}
                   onClick={() => {
-                    rememberOrigin(line.slug, 'cart');
-                    markLeavingForPage();
+                    if (line.quantity > 1) dec(line.plantId);
+                    else setConfirmId(line.plantId);
                   }}
                 >
-                  {line.name}
-                </Link>
-              ) : (
-                <span className={styles.sheetName}>{line.name}</span>
-              )}
-              <span className={styles.perUnit}>
-                <Price price={line.regularPrice} salePrice={line.unitPrice} />
-              </span>
-            </div>
-            <div
-              className={styles.qty}
-              role="group"
-              aria-label={`כמות של ${line.name}`}
-            >
-              <IconButton
-                label={`הפחת אחד מ-${line.name}`}
-                onClick={() => {
-                  if (line.quantity > 1) dec(line.plantId);
-                  else setConfirmId(line.plantId);
-                }}
+                  −
+                </IconButton>
+                <span aria-live="polite">{line.quantity}</span>
+                <IconButton
+                  label={`הוסף אחד ל-${line.name}`}
+                  onClick={() => inc(line.plantId)}
+                >
+                  +
+                </IconButton>
+              </div>
+              <button
+                type="button"
+                className={styles.removeLink}
+                onClick={() => setConfirmId(line.plantId)}
               >
-                −
-              </IconButton>
-              <span aria-live="polite">{line.quantity}</span>
-              <IconButton
-                label={`הוסף אחד ל-${line.name}`}
-                onClick={() => inc(line.plantId)}
-              >
-                +
-              </IconButton>
-            </div>
-            <button
-              type="button"
-              className={styles.removeLink}
-              onClick={() => setConfirmId(line.plantId)}
-            >
-              הסרה
-            </button>
-            {confirmId === line.plantId ? (
-              <span className={styles.confirm}>
-                <span className={styles.confirmText}>
-                  להסיר את {line.name} מההזמנה?
+                הסרה
+              </button>
+              {confirmId === line.plantId ? (
+                <span className={styles.confirm}>
+                  <span className={styles.confirmText}>
+                    להסיר את {line.name} מההזמנה?
+                  </span>
+                  <span className={styles.confirmActions}>
+                    <Button
+                      variant="primary"
+                      onClick={() => remove(line.plantId)}
+                    >
+                      הסר
+                    </Button>
+                    <Button variant="ghost" onClick={() => setConfirmId(null)}>
+                      ביטול
+                    </Button>
+                  </span>
                 </span>
-                <span className={styles.confirmActions}>
-                  <Button
-                    variant="primary"
-                    onClick={() => remove(line.plantId)}
-                  >
-                    הסר
-                  </Button>
-                  <Button variant="ghost" onClick={() => setConfirmId(null)}>
-                    ביטול
-                  </Button>
-                </span>
-              </span>
-            ) : null}
-          </li>
-        ))}
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
       <p className={styles.totalRow}>
         סה״כ לתשלום: <Price price={total} />
