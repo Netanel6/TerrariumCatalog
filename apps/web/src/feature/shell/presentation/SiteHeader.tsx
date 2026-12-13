@@ -9,8 +9,10 @@ export function SiteHeader({ backdrop }: { backdrop?: ReactNode }) {
   return (
     <header className={styles.header}>
       {backdrop}
-      <Link href="/about" className={styles.brand}>
-        {product.name}
+      <Link href="/about" className={styles.brand} aria-label={product.name}>
+        {/* The logo carries the shop name. The soft fade behind it keeps it readable over the vines. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="" className={styles.logo} />
       </Link>
       <SiteNav />
     </header>
