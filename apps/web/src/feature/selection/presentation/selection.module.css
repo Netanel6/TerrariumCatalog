@@ -185,9 +185,6 @@ a.sheetName:hover {
   color: var(--moss);
   font-size: 14px;
 }
-.rowSum {
-  font-weight: 600;
-}
 .removeLink {
   padding: 0;
   border: 0;

@@ -115,12 +115,6 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 +
               </IconButton>
             </div>
-            <span className={styles.rowSum}>
-              <Price
-                price={line.regularPrice * line.quantity}
-                salePrice={line.unitPrice * line.quantity}
-              />
-            </span>
             <button
               type="button"
               className={styles.removeLink}
