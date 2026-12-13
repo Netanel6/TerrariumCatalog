@@ -51,10 +51,13 @@
 }
 .c1 {
   z-index: 4;
+  /* Only the card in the middle takes taps; the side cards pass them through to the ring. */
+  pointer-events: none;
   transform: translate(calc(-50% + 195px), -50%) rotateY(32deg);
 }
 .cm1 {
   z-index: 4;
+  pointer-events: none;
   transform: translate(calc(-50% - 195px), -50%) rotateY(-32deg);
 }
 .c2,
@@ -69,9 +72,12 @@
 .cm2 {
   transform: translate(calc(-50% - 280px), -50%) rotateY(-45deg);
 }
+.c2,
+.cm2,
 .hidr,
 .hidl {
   opacity: 0;
+  /* Out of the frame: invisible, so it must not take taps (it used to rotate the ring). */
   pointer-events: none;
 }
 .hidr {
