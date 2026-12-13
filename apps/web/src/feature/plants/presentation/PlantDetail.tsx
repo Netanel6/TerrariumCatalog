@@ -82,7 +82,6 @@ export function PlantDetail({
         className={styles.backLink}
         onClick={() => prepareReturn(slug)}
       >
-        חזרה לקטלוג
         <svg
           viewBox="0 0 24 24"
           width="16"
@@ -99,6 +98,7 @@ export function PlantDetail({
             strokeLinejoin="round"
           />
         </svg>
+        חזרה לקטלוג
       </Link>
       <h1>{plant.name}</h1>
       {current ? (
