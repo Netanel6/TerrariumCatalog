@@ -8,6 +8,7 @@ const line: SelectionLine = {
   slug: 'macodes',
   name: 'Macodes',
   unitPrice: 80,
+  regularPrice: 80,
   imageUrl: 'https://img/1.jpg',
   images: ['https://img/1.jpg', 'https://img/1b.jpg'],
   description: 'עלים ירוקים וצפופים',

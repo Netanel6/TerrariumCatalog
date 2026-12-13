@@ -15,6 +15,7 @@ const macodes: PlantSnapshot = {
   slug: 'macodes',
   name: 'Macodes',
   unitPrice: 80,
+  regularPrice: 80,
   imageUrl: 'https://img/1.jpg',
   images: ['https://img/1.jpg', 'https://img/1b.jpg'],
   description: 'תיאור קצר',
@@ -25,12 +26,14 @@ const moss: PlantSnapshot = {
   plantId: '2',
   name: 'Moss',
   unitPrice: 30,
+  regularPrice: 30,
 };
 const gone: PlantSnapshot = {
   ...macodes,
   plantId: '3',
   name: 'Gone',
   unitPrice: 10,
+  regularPrice: 10,
   available: false,
 };
 
@@ -57,6 +60,7 @@ describe('selection reducer', () => {
         slug: 'macodes',
         name: 'Macodes',
         unitPrice: 80,
+        regularPrice: 80,
         imageUrl: 'https://img/1.jpg',
         images: ['https://img/1.jpg', 'https://img/1b.jpg'],
         description: 'תיאור קצר',
@@ -130,6 +134,7 @@ describe('parseStoredLines', () => {
         plantId: '1',
         name: 'A again',
         unitPrice: 10,
+        regularPrice: 10,
         imageUrl: '',
         quantity: 1,
       },
@@ -142,6 +147,30 @@ describe('parseStoredLines', () => {
   });
 });
 
+describe('selection regular price', () => {
+  it('keeps the regular price of a sale line and reads an older line with none', () => {
+    const lines = parseStoredLines([
+      {
+        plantId: '1',
+        name: 'Sale',
+        unitPrice: 80,
+        regularPrice: 100,
+        imageUrl: '',
+        quantity: 1,
+      },
+      { plantId: '2', name: 'Old', unitPrice: 30, imageUrl: '', quantity: 1 },
+    ]);
+    expect(lines.find((l) => l.plantId === '1')).toMatchObject({
+      unitPrice: 80,
+      regularPrice: 100,
+    });
+    expect(lines.find((l) => l.plantId === '2')).toMatchObject({
+      unitPrice: 30,
+      regularPrice: 30,
+    });
+  });
+});
+
 describe('selection photos and description', () => {
   it('reads an older saved line as one photo and no description', () => {
     const [line] = parseStoredLines([
@@ -149,6 +178,7 @@ describe('selection photos and description', () => {
         plantId: '9',
         name: 'Old',
         unitPrice: 10,
+        regularPrice: 10,
         imageUrl: 'https://img/9.jpg',
         quantity: 1,
       },

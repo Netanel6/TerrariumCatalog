@@ -6,6 +6,8 @@ export type SelectionLine = Readonly<{
   name: string;
   /** Whole NIS, already the sale price when one applies. */
   unitPrice: number;
+  /** Whole NIS, the regular price. Equals unitPrice when there is no sale. */
+  regularPrice: number;
   /** First photo, used for thumbnails. */
   imageUrl: string;
   /** Every photo of the plant, in catalog order. */
@@ -22,6 +24,7 @@ export type PlantSnapshot = Readonly<{
   slug: string;
   name: string;
   unitPrice: number;
+  regularPrice: number;
   imageUrl: string;
   images: readonly string[];
   description: string;
@@ -57,6 +60,7 @@ export function selectionReducer(
         slug: plant.slug,
         name: plant.name,
         unitPrice: plant.unitPrice,
+        regularPrice: plant.regularPrice,
         imageUrl: plant.imageUrl,
         images: plant.images,
         description: plant.description,
@@ -95,6 +99,7 @@ export function selectionReducer(
           slug: plant.slug,
           name: plant.name,
           unitPrice: plant.unitPrice,
+          regularPrice: plant.regularPrice,
           imageUrl: plant.imageUrl,
           images: plant.images,
           description: plant.description,
@@ -158,11 +163,19 @@ export function parseStoredLines(raw: unknown): SelectionLine[] {
       continue;
     }
     if (lines.some((line) => line.plantId === plantId)) continue;
+    // Selections saved before sale prices were shown have no regular price: no strike-through.
+    const regularPrice =
+      typeof value.regularPrice === 'number' &&
+      Number.isInteger(value.regularPrice) &&
+      value.regularPrice >= unitPrice
+        ? value.regularPrice
+        : unitPrice;
     lines.push({
       plantId,
       slug: typeof value.slug === 'string' ? value.slug : '',
       name,
       unitPrice,
+      regularPrice,
       imageUrl,
       images: images.length > 0 ? images : imageUrl ? [imageUrl] : [],
       description,
