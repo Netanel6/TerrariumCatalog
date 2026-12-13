@@ -1,16 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/core/designsystem/Button';
-import { Price } from '@/core/designsystem/Price';
+import { shop } from '@/core/config/shop';
 import { Lightbox } from '@/core/media/Lightbox';
+import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
 import { OrderSheet } from './OrderSheet';
 import styles from './selection.module.css';
 
-const MAX_THUMBS = 4;
+const MAX_THUMBS = 2;
 
-/** Bottom bar, shown only when something is selected. */
+/** Bottom bar, shown only when something is selected. Matches the mockup's order bar. */
 export function SelectionBar() {
   const { lines, count, total } = useSelection();
   const [open, setOpen] = useState(false);
@@ -23,32 +23,65 @@ export function SelectionBar() {
     url: line.imageUrl,
     alt: line.name,
   }));
+  const message = buildOrderMessage(lines, total);
 
   return (
     <>
       <div className={styles.bar} role="region" aria-label="ההזמנה שלך">
-        <div className={styles.thumbs}>
-          {thumbs.map((line, index) => (
-            <button
-              key={line.plantId}
-              type="button"
-              className={styles.thumbButton}
-              aria-label={`הגדל את התמונה: ${line.name}`}
-              onClick={() => setViewing(index)}
+        <div className={styles.selGroup}>
+          <div className={styles.thumbs}>
+            {thumbs.map((line, index) => (
+              <button
+                key={line.plantId}
+                type="button"
+                className={styles.thumbButton}
+                aria-label={`הגדל את התמונה: ${line.name}`}
+                onClick={() => setViewing(index)}
+              >
+                {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={line.imageUrl} alt="" className={styles.thumb} />
+              </button>
+            ))}
+            {extra > 0 ? <span className={styles.more}>+{extra}</span> : null}
+          </div>
+          <button
+            type="button"
+            className={styles.cart}
+            aria-label={`פתיחת ההזמנה: ${count} ${count === 1 ? 'פריט' : 'פריטים'}`}
+            onClick={() => setOpen(true)}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              aria-hidden="true"
+              focusable="false"
             >
-              {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={line.imageUrl} alt="" className={styles.thumb} />
-            </button>
-          ))}
-          {extra > 0 ? <span className={styles.more}>+{extra}</span> : null}
+              <path
+                d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="10" cy="19.5" r="1.3" fill="currentColor" />
+              <circle cx="17" cy="19.5" r="1.3" fill="currentColor" />
+            </svg>
+            <span className={styles.badge} aria-hidden="true">
+              {count}
+            </span>
+          </button>
         </div>
-        <p className={styles.barText}>
-          {count} {count === 1 ? 'פריט' : 'פריטים'} · <Price price={total} />
-        </p>
-        <Button variant="primary" onClick={() => setOpen(true)}>
-          להזמנה
-        </Button>
+        <a
+          className={styles.cta}
+          href={whatsappOrderUrl(shop.whatsappNumber, message)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          הזמנה בוואטסאפ
+        </a>
       </div>
       <OrderSheet open={open} onClose={() => setOpen(false)} />
       <Lightbox

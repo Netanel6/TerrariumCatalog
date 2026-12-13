@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { shop } from '@/core/config/shop';
 import { Button } from '@/core/designsystem/Button';
 import { Dialog } from '@/core/designsystem/Dialog';
 import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
-import { shop } from '@/core/config/shop';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
 import styles from './selection.module.css';
@@ -42,26 +42,42 @@ export function OrderSheet({
 }) {
   useBodyScrollLock(open);
   return (
-    <Dialog open={open} title="ההזמנה שלך" onClose={onClose} placement="bottom">
-      <SheetContent />
+    <Dialog
+      open={open}
+      title="הצמחים שנבחרו"
+      onClose={onClose}
+      placement="bottom"
+    >
+      <SheetContent onClose={onClose} />
     </Dialog>
   );
 }
 
-/** Mounted only while the dialog is open, so the pending removal resets on close. */
-function SheetContent() {
+/** Mounted only while the sheet is open, so a pending removal resets on close. */
+function SheetContent({ onClose }: { onClose: () => void }) {
   const { lines, total, inc, dec, remove } = useSelection();
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const message = buildOrderMessage(lines, total);
 
   return (
     <div className={styles.sheet}>
-      <h2 className={styles.sheetTitle}>ההזמנה שלך</h2>
+      <div className={styles.sheetTop}>
+        <Button variant="ghost" onClick={onClose}>
+          סגירה
+        </Button>
+      </div>
       <ul className={styles.sheetList}>
         {lines.map((line) => (
           <li key={line.plantId} className={styles.sheetRow}>
-            <span className={styles.sheetName}>{line.name}</span>
-            <span
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={line.imageUrl} alt="" className={styles.rowThumb} />
+            <div className={styles.rowInfo}>
+              <span className={styles.sheetName}>{line.name}</span>
+              <span className={styles.perUnit}>
+                <Price price={line.unitPrice} /> ליחידה
+              </span>
+            </div>
+            <div
               className={styles.qty}
               role="group"
               aria-label={`כמות של ${line.name}`}
@@ -82,8 +98,17 @@ function SheetContent() {
               >
                 +
               </IconButton>
+            </div>
+            <span className={styles.rowSum}>
+              <Price price={line.unitPrice * line.quantity} />
             </span>
-            <Price price={line.unitPrice * line.quantity} />
+            <button
+              type="button"
+              className={styles.removeLink}
+              onClick={() => setConfirmId(line.plantId)}
+            >
+              הסרה
+            </button>
             {confirmId === line.plantId ? (
               <span className={styles.confirm}>
                 להסיר את {line.name} מההזמנה?{' '}
@@ -98,18 +123,20 @@ function SheetContent() {
           </li>
         ))}
       </ul>
-      <p className={styles.sheetTotal}>
-        סה״כ <Price price={total} />
+      <p className={styles.totalRow}>
+        סה״כ לתשלום: <Price price={total} />
       </p>
       {lines.length > 0 ? (
-        <a
-          className={styles.whatsappLink}
-          href={whatsappOrderUrl(shop.whatsappNumber, message)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          שליחת ההזמנה בוואטסאפ
-        </a>
+        <div className={styles.ctaRow}>
+          <a
+            className={styles.whatsappLink}
+            href={whatsappOrderUrl(shop.whatsappNumber, message)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            הזמנה בוואטסאפ
+          </a>
+        </div>
       ) : null}
     </div>
   );
