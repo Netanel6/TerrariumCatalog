@@ -1,0 +1,185 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-5);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow:
+    0 2px 4px rgba(31, 51, 39, 0.06),
+    0 10px 24px rgba(31, 51, 39, 0.12);
+}
+.media {
+  position: relative;
+  height: 250px;
+}
+.tags {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-start: var(--space-3);
+  z-index: 1;
+  display: flex;
+  gap: var(--space-2);
+}
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.label {
+  margin: 0;
+  color: var(--moss);
+  font-size: 0.9rem;
+}
+.description {
+  margin: 0;
+  color: var(--moss);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.descriptionOpen {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.more {
+  align-self: flex-start;
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--btn);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+.pick {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1.5px solid var(--btn);
+  border-radius: 50%;
+  color: var(--btn);
+  cursor: pointer;
+  position: relative;
+}
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: inherit;
+}
+.pick:has(input:checked) {
+  background: var(--checked);
+  color: var(--on-primary);
+}
+.pick:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.pickDisabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.shareWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.shareButton {
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.85rem;
+}
+.shareStatus {
+  color: var(--moss);
+  font-size: 0.85rem;
+}
+.photo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--photo);
+  color: var(--ink);
+}
+.photoLabel {
+  padding: var(--space-3);
+  text-align: center;
+}
+.slider {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.sliderImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dots {
+  position: absolute;
+  bottom: var(--space-3);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+}
+.dotOn {
+  background: var(--btn);
+}
+.empty {
+  color: var(--moss);
+}
+.waHint {
+  margin-top: var(--space-5);
+}

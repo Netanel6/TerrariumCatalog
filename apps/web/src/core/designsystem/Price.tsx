@@ -19,7 +19,7 @@ export function Price({
   salePrice,
 }: {
   price: number;
-  salePrice?: number;
+  salePrice?: number | undefined;
 }) {
   if (!hasSalePrice(price, salePrice)) {
     return <span className={styles.price}>{shekel.format(price)}</span>;
