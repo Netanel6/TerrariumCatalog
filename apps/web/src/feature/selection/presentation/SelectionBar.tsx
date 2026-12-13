@@ -12,7 +12,8 @@ import styles from './selection.module.css';
 export function SelectionBar() {
   const { lines, count, total } = useSelection();
   const site = useSiteContent();
-  const phone = site.status === 'ready' ? site.content.whatsappPhone : '';
+  const whatsappUrl = site.status === 'ready' ? site.content.whatsappUrl : '';
+  const greeting = site.status === 'ready' ? site.content.orderGreeting : '';
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
@@ -45,7 +46,7 @@ export function SelectionBar() {
           : 24;
   const stackStyle = { '--overlap': `${overlap}px` } as CSSProperties;
   const viewingLine = lines.find((line) => line.plantId === viewing) ?? null;
-  const message = buildOrderMessage(lines, total);
+  const message = buildOrderMessage(greeting, lines, total);
 
   return (
     <>
@@ -100,10 +101,10 @@ export function SelectionBar() {
             ))}
           </div>
         </div>
-        {phone ? (
+        {whatsappUrl ? (
           <a
             className={styles.cta}
-            href={whatsappOrderUrl(phone, message)}
+            href={whatsappOrderUrl(whatsappUrl, message)}
             target="_blank"
             rel="noopener noreferrer"
           >

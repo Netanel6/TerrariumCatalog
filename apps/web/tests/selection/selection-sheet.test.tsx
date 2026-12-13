@@ -33,7 +33,10 @@ describe('SelectionBar and order sheet', () => {
   beforeEach(() => {
     site.value = {
       status: 'ready',
-      content: decodeSiteContent({ whatsappPhoneNumber: '0525381565' }),
+      content: decodeSiteContent({
+        whatsappUrl: 'https://wa.me/972525381565?text=hi',
+        orderGreeting: 'שלום, אשמח להזמין:',
+      }),
     };
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     window.localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(saved));

@@ -59,9 +59,10 @@ export function OrderSheet({
 function SheetContent({ onClose }: { onClose: () => void }) {
   const { lines, total, inc, dec, remove } = useSelection();
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const message = buildOrderMessage(lines, total);
   const site = useSiteContent();
-  const phone = site.status === 'ready' ? site.content.whatsappPhone : '';
+  const whatsappUrl = site.status === 'ready' ? site.content.whatsappUrl : '';
+  const greeting = site.status === 'ready' ? site.content.orderGreeting : '';
+  const message = buildOrderMessage(greeting, lines, total);
 
   return (
     <div className={styles.sheet}>
@@ -140,11 +141,11 @@ function SheetContent({ onClose }: { onClose: () => void }) {
       <p className={styles.totalRow}>
         סה״כ לתשלום: <Price price={total} />
       </p>
-      {lines.length > 0 && phone ? (
+      {lines.length > 0 && whatsappUrl ? (
         <div className={styles.ctaRow}>
           <a
             className={styles.whatsappLink}
-            href={whatsappOrderUrl(phone, message)}
+            href={whatsappOrderUrl(whatsappUrl, message)}
             target="_blank"
             rel="noopener noreferrer"
           >
