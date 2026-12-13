@@ -25,12 +25,16 @@ function useBodyScrollLock(locked: boolean) {
     const previous = {
       position: body.style.position,
       top: body.style.top,
+      left: body.style.left,
       width: body.style.width,
     };
+    // Pin the body to exactly where it is now, so the page (and its dividers) keep their width and place.
+    const box = body.getBoundingClientRect();
     body.dataset.cartOpen = 'true';
     body.style.position = 'fixed';
     body.style.top = `-${scrollY}px`;
-    body.style.width = '100%';
+    body.style.left = `${box.left}px`;
+    body.style.width = `${box.width}px`;
     return () => {
       // The page sets scroll-behavior: smooth, so restoring the position would animate from the top.
       delete body.dataset.cartOpen;
@@ -39,6 +43,7 @@ function useBodyScrollLock(locked: boolean) {
       html.style.scrollBehavior = 'auto';
       body.style.position = previous.position;
       body.style.top = previous.top;
+      body.style.left = previous.left;
       body.style.width = previous.width;
       window.scrollTo(0, scrollY);
       html.style.scrollBehavior = behavior;
