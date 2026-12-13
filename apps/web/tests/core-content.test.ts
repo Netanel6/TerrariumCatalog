@@ -39,6 +39,17 @@ describe('decodeSiteContent', () => {
     ).toBe('');
   });
 
+  it('adds the prefilled text from whatsappGreeting, with the number from the phone field', () => {
+    const site = decodeSiteContent({
+      whatsappPhoneNumber: '0525381565',
+      whatsappGreeting: 'שלום, אשמח לשמוע עוד',
+    });
+    expect(site.whatsappUrl).toBe(
+      'https://wa.me/972525381565?text=' +
+        encodeURIComponent('שלום, אשמח לשמוע עוד'),
+    );
+  });
+
   it('keeps the order greeting and catalog text, empty when missing', () => {
     const site = decodeSiteContent({
       orderGreeting: '  שלום  ',

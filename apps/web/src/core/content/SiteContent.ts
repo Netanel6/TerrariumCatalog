@@ -10,7 +10,7 @@ export type PickupItem = Readonly<{
 }>;
 
 export type SiteContent = Readonly<{
-  /** wa.me link built from whatsappPhoneNumber. Used by About, Pickup, the catalog, the floating button and the order. Empty hides them. */
+  /** wa.me link built from whatsappPhoneNumber and whatsappGreeting. Used by About, Pickup, the catalog and the floating button. Empty hides them. */
   whatsappUrl: string;
   /** Opening line of the order message. Empty sends the list without a greeting. */
   orderGreeting: string;
@@ -53,17 +53,23 @@ function items(value: unknown): PickupItem[] {
   });
 }
 
-/** wa.me link to a number in international digits, or empty when there is no number. */
-export function whatsappLink(phone: string): string {
-  return phone ? `https://wa.me/${phone}` : '';
+/** wa.me link to a number in international digits, with an optional prefilled text. Empty without a number. */
+export function whatsappLink(phone: string, greeting = ''): string {
+  if (!phone) return '';
+  const base = `https://wa.me/${phone}`;
+  return greeting ? `${base}?text=${encodeURIComponent(greeting)}` : base;
 }
 
 /** Turns the raw settings document into SiteContent. Missing or wrong-typed fields become empty. */
 export function decodeSiteContent(data: Record<string, unknown>): SiteContent {
   const paths = Array.isArray(data.heroImagePaths) ? data.heroImagePaths : [];
   return {
-    // whatsappPhoneNumber is the single source for every WhatsApp link. The old whatsappUrl field is no longer read.
-    whatsappUrl: whatsappLink(internationalPhone(data.whatsappPhoneNumber)),
+    // whatsappPhoneNumber and whatsappGreeting are the single source for the general WhatsApp links.
+    // The old whatsappUrl field is no longer read.
+    whatsappUrl: whatsappLink(
+      internationalPhone(data.whatsappPhoneNumber),
+      text(data.whatsappGreeting),
+    ),
     orderGreeting: text(data.orderGreeting),
     catalogTitle: text(data.catalogTitle),
     catalogIntro: text(data.catalogIntro),

@@ -8,7 +8,8 @@ const pathname = vi.hoisted(() => ({ value: '/about' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 
 const WA_PHONE = '0525381565';
-const WA_LINK = 'https://wa.me/972525381565';
+const WA_GREETING = 'שלום, אשמח לשמוע עוד';
+const WA_LINK = `https://wa.me/972525381565?text=${encodeURIComponent(WA_GREETING)}`;
 let siteState:
   | { status: 'loading' }
   | { status: 'ready'; content: ReturnType<typeof decodeSiteContent> } = {
@@ -69,7 +70,10 @@ describe('WhatsAppFab', () => {
   it('links to the shared WhatsApp URL from the site settings, in a new tab', () => {
     siteState = {
       status: 'ready',
-      content: decodeSiteContent({ whatsappPhoneNumber: WA_PHONE }),
+      content: decodeSiteContent({
+        whatsappPhoneNumber: WA_PHONE,
+        whatsappGreeting: WA_GREETING,
+      }),
     };
     render(<WhatsAppFab />);
     const link = screen.getByRole('link', { name: 'שליחת הודעה בוואטסאפ' });

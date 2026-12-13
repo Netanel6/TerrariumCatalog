@@ -6,12 +6,14 @@ import { AboutScreen } from '@/feature/about/presentation/AboutScreen';
 
 const BUCKET = 'orstinyverse.firebasestorage.app';
 const WA_PHONE = '0525381565';
-const WA_LINK = 'https://wa.me/972525381565';
+const WA_GREETING = 'שלום, אשמח לשמוע עוד';
+const WA_LINK = `https://wa.me/972525381565?text=${encodeURIComponent(WA_GREETING)}`;
 
 function content(overrides: Partial<SiteContent> = {}): SiteContent {
   return {
     ...decodeSiteContent({
       whatsappPhoneNumber: WA_PHONE,
+      whatsappGreeting: WA_GREETING,
       heroImagePaths: ['a.jpg', 'b.jpg', 'c.jpg'],
     }),
     ...overrides,

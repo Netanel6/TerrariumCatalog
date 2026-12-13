@@ -7,10 +7,15 @@ import {
 import { PickupScreen } from '@/feature/pickup/presentation/PickupScreen';
 
 const WA_PHONE = '0525381565';
-const WA_LINK = 'https://wa.me/972525381565';
+const WA_GREETING = 'שלום, אשמח לשמוע עוד';
+const WA_LINK = `https://wa.me/972525381565?text=${encodeURIComponent(WA_GREETING)}`;
 
 function content(raw: Record<string, unknown>): SiteContent {
-  return decodeSiteContent({ whatsappPhoneNumber: WA_PHONE, ...raw });
+  return decodeSiteContent({
+    whatsappPhoneNumber: WA_PHONE,
+    whatsappGreeting: WA_GREETING,
+    ...raw,
+  });
 }
 
 describe('PickupScreen', () => {
