@@ -9,6 +9,8 @@
   position: relative;
   max-inline-size: 100%;
   touch-action: pan-y;
+  /* A mouse drag swipes the photo; it must not select text or start a native image drag. */
+  user-select: none;
 }
 /* Label of the photo on show: a row across the bottom of the frame that centres the pill. */
 .labelRow {

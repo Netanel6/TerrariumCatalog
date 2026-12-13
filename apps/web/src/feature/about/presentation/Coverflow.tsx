@@ -134,7 +134,7 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
             >
               {/* Storage photo; next/image would need a loader config for these URLs. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt={photo.alt} />
+              <img src={photo.url} alt={photo.alt} draggable={false} />
             </button>
           );
         })}

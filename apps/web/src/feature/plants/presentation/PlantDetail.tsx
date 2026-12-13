@@ -156,7 +156,7 @@ export function PlantDetail({
             >
               {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={current.url} alt={current.alt} />
+              <img src={current.url} alt={current.alt} draggable={false} />
             </button>
             {current.label ? (
               // The label of the photo on show; it changes with the photo.
