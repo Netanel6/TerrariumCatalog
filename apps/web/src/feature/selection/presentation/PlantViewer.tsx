@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Dialog } from '@/core/designsystem/Dialog';
+import { PhotoDots } from '@/core/media/PhotoDots';
 import type { SelectionLine } from '../domain/selection';
 import styles from './selection.module.css';
 
@@ -99,22 +100,7 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
             <span className={styles.pimageLabel}>{photoLabel}</span>
           </div>
         ) : null}
-        {count > 1 ? (
-          <>
-            <div className={styles.pdots} role="group" aria-label="בחירת תמונה">
-              {photos.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={i === current ? styles.pdotOn : styles.pdot}
-                  aria-label={`תמונה ${i + 1}`}
-                  aria-current={i === current ? 'true' : undefined}
-                  onClick={() => setPhoto(i)}
-                />
-              ))}
-            </div>
-          </>
-        ) : null}
+        <PhotoDots count={count} index={current} onSelect={setPhoto} />
       </div>
       {line.description ? (
         <p className={styles.pdesc}>{line.description}</p>

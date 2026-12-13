@@ -307,27 +307,6 @@ a.sheetName:hover {
   text-overflow: ellipsis;
 }
 /* Same dots as the catalog card and the enlarged view: 12px, at the bottom, tappable. */
-.pdots {
-  position: absolute;
-  inset-inline: 0;
-  bottom: var(--space-3);
-  display: flex;
-  justify-content: center;
-  gap: var(--space-2);
-}
-.pdot,
-.pdotOn {
-  inline-size: 12px;
-  block-size: 12px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.75);
-  cursor: pointer;
-}
-.pdotOn {
-  background: var(--btn);
-}
 .pdesc {
   margin: 0;
   max-block-size: 110px;

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Dialog } from '@/core/designsystem/Dialog';
 import styles from './media.module.css';
+import { PhotoDots } from './PhotoDots';
 
 export type LightboxImage = Readonly<{
   url: string;
@@ -96,24 +97,11 @@ export function Lightbox({
                 <span className={styles.label}>{current.label}</span>
               </div>
             ) : null}
-            {count > 1 ? (
-              <div
-                className={styles.dots}
-                role="group"
-                aria-label="בחירת תמונה"
-              >
-                {images.map((image, i) => (
-                  <button
-                    key={image.url}
-                    type="button"
-                    className={`${styles.dot} ${i === safeIndex ? styles.dotOn : ''}`}
-                    aria-label={`תמונה ${i + 1}`}
-                    aria-current={i === safeIndex ? 'true' : undefined}
-                    onClick={() => onIndexChange(i)}
-                  />
-                ))}
-              </div>
-            ) : null}
+            <PhotoDots
+              count={count}
+              index={safeIndex}
+              onSelect={onIndexChange}
+            />
           </div>
           {current.caption ? <figcaption>{current.caption}</figcaption> : null}
         </figure>
