@@ -26,11 +26,16 @@ export function Lightbox({
   onClose: () => void;
 }) {
   const count = images.length;
-  const current = index === null ? undefined : images[index];
-  const open = index !== null && current !== undefined;
+  // A stale index (for example after an item was removed) must not show "5 / 2".
+  const safeIndex =
+    index === null || count === 0
+      ? null
+      : Math.min(Math.max(index, 0), count - 1);
+  const current = safeIndex === null ? undefined : images[safeIndex];
+  const open = safeIndex !== null && current !== undefined;
   return (
-    <Dialog open={open} title={current?.alt ?? ''} onClose={onClose}>
-      {open && index !== null && current ? (
+    <Dialog open={open} title={current?.alt ?? ''} onClose={onClose} blur>
+      {open && safeIndex !== null && current ? (
         <figure className={styles.figure}>
           {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -40,16 +45,16 @@ export function Lightbox({
             <div className={styles.controls}>
               <IconButton
                 label="התמונה הקודמת"
-                onClick={() => onIndexChange((index - 1 + count) % count)}
+                onClick={() => onIndexChange((safeIndex - 1 + count) % count)}
               >
                 ›
               </IconButton>
-              <span aria-live="polite">
-                {index + 1} / {count}
+              <span aria-live="polite" dir="ltr">
+                {safeIndex + 1} / {count}
               </span>
               <IconButton
                 label="התמונה הבאה"
-                onClick={() => onIndexChange((index + 1) % count)}
+                onClick={() => onIndexChange((safeIndex + 1) % count)}
               >
                 ‹
               </IconButton>

@@ -137,6 +137,10 @@
   padding: var(--space-5);
   background: rgba(31, 51, 39, 0.25);
 }
+.backdropBlur {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 .dialog {
   width: min(92vw, 640px);
   max-height: 80vh;

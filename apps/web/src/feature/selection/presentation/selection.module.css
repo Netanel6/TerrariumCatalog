@@ -14,30 +14,33 @@
 .thumbs {
   display: flex;
   align-items: center;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  padding: 3px;
 }
 .thumbButton {
+  flex: 0 0 auto;
+  margin-inline-start: calc(-1 * var(--overlap, 8px));
   padding: 0;
   border: 0;
   background: none;
   cursor: zoom-in;
   border-radius: var(--radius-sm, 8px);
 }
+.thumbButton:first-child {
+  margin-inline-start: 0;
+}
 .thumbButton:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .thumb {
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: var(--radius-sm, 8px);
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
   object-fit: cover;
-  margin-inline-start: -8px;
   border: 2px solid var(--card);
-}
-.more {
-  margin-inline-start: 4px;
-  color: var(--moss);
-  font-weight: 600;
 }
 .barText {
   flex: 1;
@@ -95,4 +98,109 @@
   color: var(--on-primary);
   font-weight: 600;
   text-decoration: none;
+}
+
+/* Order bar, as in the mockup: CTA on the left, thumbnails and cart on the right. */
+.bar {
+  justify-content: space-between;
+}
+.selGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--touch-target, 44px);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--btn);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 10px rgba(31, 51, 39, 0.25);
+}
+.cart {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 50px;
+  block-size: 50px;
+  border: 1.5px solid var(--btn);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--btn);
+  cursor: pointer;
+}
+.badge {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  min-inline-size: 22px;
+  block-size: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sale);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.sheet {
+  display: grid;
+  gap: var(--space-3);
+}
+.sheetTop {
+  display: flex;
+}
+.sheetRow {
+  display: grid;
+  grid-template-columns: 52px 1fr auto auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 20px);
+  background: var(--card);
+}
+.rowThumb {
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.rowInfo {
+  display: grid;
+  min-inline-size: 0;
+}
+.perUnit {
+  color: var(--moss);
+  font-size: 14px;
+}
+.rowSum {
+  font-weight: 600;
+}
+.removeLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sale);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.totalRow {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card, 20px);
+  background: var(--sage);
+  font-weight: 700;
+  color: var(--ink);
+}
+.ctaRow {
+  display: flex;
+  justify-content: flex-end;
 }

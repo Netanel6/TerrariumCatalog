@@ -4,6 +4,12 @@
   gap: var(--space-2);
   margin: var(--space-3) 0 var(--space-5);
 }
+.grid > li {
+  display: flex;
+}
+.grid > li > .card {
+  flex: 1 1 auto;
+}
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -43,6 +49,8 @@
 .body {
   display: flex;
   flex: 1;
+  /* Same body height on every card, so the cards line up in the grid. */
+  min-height: 244px;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-4);
@@ -154,6 +162,7 @@
 .sliderButton {
   display: block;
   inline-size: 100%;
+  block-size: 100%;
   padding: 0;
   border: 0;
   background: none;

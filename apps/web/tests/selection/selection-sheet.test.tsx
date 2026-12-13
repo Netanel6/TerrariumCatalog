@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SELECTION_STORAGE_KEY } from '@/feature/selection/domain/selection';
 import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
@@ -31,17 +31,21 @@ describe('SelectionBar and order sheet', () => {
 
   it('loads the saved selection, shows the count, and hides when empty', async () => {
     renderBar();
-    expect(await screen.findByText(/2 פריטים/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /פתיחת ההזמנה: 2 פריטים/ }),
+    ).toBeInTheDocument();
   });
 
   it('opens the sheet with the WhatsApp link, closes on Escape and returns focus', async () => {
     renderBar();
-    const open = await screen.findByRole('button', { name: 'להזמנה' });
+    const open = await screen.findByRole('button', { name: /פתיחת ההזמנה/ });
     act(() => open.focus());
     fireEvent.click(open);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'שליחת ההזמנה בוואטסאפ' }),
+      within(screen.getByRole('dialog')).getByRole('link', {
+        name: 'הזמנה בוואטסאפ',
+      }),
     ).toHaveAttribute(
       'href',
       expect.stringContaining('https://wa.me/972525381565?text='),
@@ -57,7 +61,9 @@ describe('SelectionBar and order sheet', () => {
       JSON.stringify([{ ...saved[0], quantity: 1 }]),
     );
     renderBar();
-    fireEvent.click(await screen.findByRole('button', { name: 'להזמנה' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /פתיחת ההזמנה/ }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'הפחת אחד מ-Macodes' }));
     expect(screen.getByText(/להסיר את Macodes/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'ביטול' }));
