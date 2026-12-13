@@ -283,17 +283,6 @@ a.sheetName:hover {
   object-fit: cover;
   display: block;
 }
-.pphoto > :global(button) {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-}
-.pphoto > :global(button:first-of-type) {
-  inset-inline-end: 10px;
-}
-.pphoto > :global(button:nth-of-type(2)) {
-  inset-inline-start: 10px;
-}
 /* Label of the photo on show: a dark pill centred near the bottom, above the dots. */
 .pimageLabelRow {
   position: absolute;
@@ -316,21 +305,24 @@ a.sheetName:hover {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Same dots as the catalog card and the enlarged view: 12px, at the bottom, tappable. */
 .pdots {
   position: absolute;
   inset-inline: 0;
-  bottom: 10px;
+  bottom: var(--space-3);
   display: flex;
   justify-content: center;
-  gap: 6px;
-  pointer-events: none;
+  gap: var(--space-2);
 }
 .pdot,
 .pdotOn {
-  inline-size: 8px;
-  block-size: 8px;
+  inline-size: 12px;
+  block-size: 12px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
 }
 .pdotOn {
   background: #fff;
