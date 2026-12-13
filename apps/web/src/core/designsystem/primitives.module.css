@@ -233,6 +233,11 @@
   font-weight: 600;
 }
 /* With a close button in the corner, the title keeps clear of it (the title starts at the right in RTL). */
+/* Empty row above a photo, the height of the title, when the title is only for screen readers. */
+.titleSpacer {
+  block-size: 36px;
+  margin-block-end: var(--space-3);
+}
 .dialogTitleBesideClose {
   padding-inline-start: 52px;
 }

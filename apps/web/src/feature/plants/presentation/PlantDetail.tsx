@@ -120,7 +120,7 @@ export function PlantDetail({
               if (Math.abs(dx) > 40) {
                 swiped.current = true;
                 setPhoto(
-                  dx < 0
+                  dx > 0
                     ? (photo + 1) % images.length
                     : (photo - 1 + images.length) % images.length,
                 );

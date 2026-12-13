@@ -43,7 +43,9 @@ export function Lightbox({
   return (
     <Dialog
       open={open}
-      title={current?.alt ?? ''}
+      // A photo with no name (the About carousel) shows no title; the title stays for screen readers.
+      title={current?.alt || 'תמונה מוגדלת'}
+      hideTitle={!current?.alt}
       onClose={onClose}
       blur
       showClose
@@ -61,7 +63,7 @@ export function Lightbox({
               swipeStart.current = null;
               if (Math.abs(dx) > SWIPE_PX) {
                 onIndexChange(
-                  dx < 0
+                  dx > 0
                     ? (safeIndex + 1) % count
                     : (safeIndex - 1 + count) % count,
                 );
@@ -70,7 +72,11 @@ export function Lightbox({
           >
             {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.url} alt={current.alt} className={styles.full} />
+            <img
+              src={current.url}
+              alt={current.alt || 'תמונה'}
+              className={styles.full}
+            />
             {current.label ? (
               <div className={styles.labelRow} key={safeIndex}>
                 <span className={styles.label}>{current.label}</span>

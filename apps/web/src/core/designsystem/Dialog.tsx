@@ -21,6 +21,7 @@ export function Dialog({
   leading,
   closing = false,
   showClose = false,
+  hideTitle = false,
 }: {
   open: boolean;
   title: string;
@@ -36,6 +37,8 @@ export function Dialog({
   closing?: boolean;
   /** Puts a close button in the panel's top-end corner, on the frame and not over the content. */
   showClose?: boolean;
+  /** Keeps the title for screen readers only and leaves its row empty, so the layout does not move. */
+  hideTitle?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -122,12 +125,17 @@ export function Dialog({
         ) : null}
         <div className={placement === 'bottom' ? styles.dialogHead : undefined}>
           {leading}
+          {hideTitle ? (
+            <div className={styles.titleSpacer} aria-hidden="true" />
+          ) : null}
           <h2
             id={titleId}
             className={
-              showClose
-                ? `${styles.dialogTitle} ${styles.dialogTitleBesideClose}`
-                : styles.dialogTitle
+              hideTitle
+                ? styles.visuallyHidden
+                : showClose
+                  ? `${styles.dialogTitle} ${styles.dialogTitleBesideClose}`
+                  : styles.dialogTitle
             }
           >
             {title}

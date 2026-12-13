@@ -60,13 +60,13 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
     const dx = event.clientX - swipeStart;
     setSwipeStart(null);
     if (Math.abs(dx) > SWIPE_PX) {
-      setFront((f) => (f + (dx < 0 ? -1 : 1) + SLOTS) % SLOTS);
+      setFront((f) => (f + (dx > 0 ? -1 : 1) + SLOTS) % SLOTS);
     }
   }
 
   const lightboxImages = photos.map((photo) => ({
     url: photo.url,
-    alt: photo.alt || 'תמונה',
+    alt: photo.alt,
   }));
 
   return (

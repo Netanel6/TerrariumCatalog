@@ -77,7 +77,7 @@ export function PlantImageSlider({
         startX.current = null;
         if (Math.abs(delta) > SWIPE_PX) {
           swiped.current = true;
-          setIndex((i) => (i + (delta < 0 ? 1 : -1) + count) % count);
+          setIndex((i) => (i + (delta > 0 ? 1 : -1) + count) % count);
         }
       }}
     >
