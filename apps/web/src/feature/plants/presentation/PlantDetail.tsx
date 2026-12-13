@@ -141,7 +141,7 @@ export function PlantDetail({
         <Price price={plant.price} salePrice={plant.salePrice} />
       </p>
       {plant.description ? (
-        <p className={styles.description}>{plant.description}</p>
+        <p className={styles.detailDescription}>{plant.description}</p>
       ) : null}
       <div className={styles.detailShare}>
         <ShareButton

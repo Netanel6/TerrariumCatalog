@@ -260,7 +260,8 @@
   font-size: 20px;
   font-weight: 600;
 }
-.description {
+/* The plant page shows the whole description; the catalog clamps the shared .description above. */
+.detailDescription {
   margin: 0;
   color: var(--moss);
   white-space: pre-line;
