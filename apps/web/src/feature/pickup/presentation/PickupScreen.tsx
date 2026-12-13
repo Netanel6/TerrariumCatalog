@@ -25,14 +25,16 @@ export function PickupScreen({ content }: { content: SiteContent }) {
         <Group title={content.goodToKnowTitle} items={goodToKnow} />
       ) : null}
       {content.whatsappUrl && content.pickupCallButton ? (
-        <a
-          className={styles.callLink}
-          href={content.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {content.pickupCallButton}
-        </a>
+        <div className={styles.callout}>
+          <a
+            className={styles.callLink}
+            href={content.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {content.pickupCallButton}
+          </a>
+        </div>
       ) : null}
     </div>
   );
