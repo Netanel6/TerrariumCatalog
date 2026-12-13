@@ -1,0 +1,56 @@
+// Adds the About and Pickup fields to siteSettings/landingPage. Dry run by default.
+// Usage: ACCESS_TOKEN=$(gcloud auth print-access-token) node scripts/migration/seed-site-content.mjs --apply
+// Writes only these fields; every other field in the document is left alone.
+
+const PROJECT = 'orstinyverse';
+const DOC = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/siteSettings/landingPage`;
+
+const str = (value) => ({ stringValue: value });
+const item = (title, subtitle, icon) => ({
+  mapValue: { fields: { title: str(title), subtitle: str(subtitle), icon: str(icon) } },
+});
+
+const fields = {
+  aboutText: str(''),
+  pickupOptions: {
+    arrayValue: {
+      values: [
+        item('איסוף מרמת גן', 'בתיאום מראש', 'pin'),
+        item('איסוף מאזור הבורסה', 'קו רכבת, בהזמנה ותשלום מראש', 'box'),
+        item('איסוף מראשון לציון', 'בסופ״ש, בהזמנה ותשלום מראש', 'calendar'),
+      ],
+    },
+  },
+  goodToKnow: {
+    arrayValue: {
+      values: [
+        item('ניתן לבקש תמונה', 'של הצמח הספציפי שתקבלו בפרטי', 'photo'),
+        item('רוצים לשמור צמח?', 'שמירת צמחים מתאפשרת לאחר תשלום מראש', 'bookmark'),
+      ],
+    },
+  },
+};
+
+const apply = process.argv.includes('--apply');
+const names = Object.keys(fields);
+const mask = names.map((n) => `updateMask.fieldPaths=${encodeURIComponent(n)}`).join('&');
+
+if (!apply) {
+  console.log('Dry run. Would write:', names.join(', '));
+  console.log(JSON.stringify(fields, null, 2));
+  process.exit(0);
+}
+
+const token = process.env.ACCESS_TOKEN;
+if (!token) throw new Error('ACCESS_TOKEN is required with --apply');
+
+const response = await fetch(`${DOC}?${mask}`, {
+  method: 'PATCH',
+  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ fields }),
+});
+if (!response.ok) {
+  console.error(response.status, await response.text());
+  process.exit(1);
+}
+console.log('Written:', names.join(', '));

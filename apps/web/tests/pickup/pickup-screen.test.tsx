@@ -15,9 +15,13 @@ describe('PickupScreen', () => {
     render(
       <PickupScreen
         repository={repo({
-          options: [{ title: 'רמת גן', subtitle: 'בתיאום מראש', icon: '📍' }],
+          options: [{ title: 'רמת גן', subtitle: 'בתיאום מראש', icon: 'pin' }],
           goodToKnow: [
-            { title: 'תמונה לפני האיסוף', subtitle: 'בקשו בפרטי', icon: '📷' },
+            {
+              title: 'תמונה לפני האיסוף',
+              subtitle: 'בקשו בפרטי',
+              icon: 'photo',
+            },
           ],
         })}
       />,

@@ -2,7 +2,7 @@
 export type PickupItem = Readonly<{
   title: string;
   subtitle: string;
-  /** Short icon label or emoji, as entered in the settings. */
+  /** Icon key from the settings: pin, box, calendar, photo, bookmark. Unknown keys show no icon. */
   icon: string;
 }>;
 

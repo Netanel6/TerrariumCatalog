@@ -61,6 +61,34 @@ export function PickupScreen({ repository }: { repository: PickupRepository }) {
   );
 }
 
+const ICON_PATHS: Record<string, string> = {
+  pin: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z',
+  box: 'M6 3h12v14H6zM6 11h12M9 17l-2 4M15 17l2 4',
+  calendar: 'M3 5h18v16H3zM16 3v4M8 3v4M3 10h18',
+  photo: 'M3 5h18v14H3zM9 10a2 2 0 1 0 0.01 0M21 17l-5-5-8 8',
+  bookmark: 'M6 3h12v18l-6-4-6 4z',
+};
+
+/** Draws the icon for a settings key. The drawings live in code; the settings only name them. */
+function PickupIcon({ name }: { name: string }) {
+  const d = ICON_PATHS[name];
+  if (!d) return null;
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="22"
+      height="22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
 function Group({
   title,
   items,
@@ -75,7 +103,7 @@ function Group({
         {items.map((item) => (
           <li key={item.title} className={styles.item}>
             <span className={styles.icon} aria-hidden="true">
-              {item.icon}
+              <PickupIcon name={item.icon} />
             </span>
             <span className={styles.text}>
               <strong>{item.title}</strong>
