@@ -37,6 +37,28 @@ export function Lightbox({
     <Dialog open={open} title={current?.alt ?? ''} onClose={onClose} blur>
       {open && safeIndex !== null && current ? (
         <figure className={styles.figure}>
+          <button
+            type="button"
+            className={styles.close}
+            aria-label="סגירה"
+            onClick={onClose}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
           {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={current.url} alt={current.alt} className={styles.full} />

@@ -8,6 +8,20 @@ const images = [
 ];
 
 describe('Lightbox', () => {
+  it('closes from the corner button', () => {
+    const onClose = vi.fn();
+    render(
+      <Lightbox
+        images={images}
+        index={0}
+        onIndexChange={vi.fn()}
+        onClose={onClose}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'סגירה' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the counter as current of total', () => {
     render(
       <Lightbox
