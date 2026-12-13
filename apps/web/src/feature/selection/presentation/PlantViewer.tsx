@@ -79,7 +79,12 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
         {src ? (
           // Storage photo; next/image would need a loader config for these URLs.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={line.name} className={styles.pimg} />
+          <img
+            src={src}
+            alt={line.name}
+            className={styles.pimg}
+            draggable={false}
+          />
         ) : null}
         {photoLabel ? (
           // The label of the photo on show, centred at the bottom above the dots.
