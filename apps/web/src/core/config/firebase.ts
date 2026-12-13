@@ -1,6 +1,6 @@
-// Public Firebase web config. These values identify the project and are not secrets;
-// access is controlled by Firestore and Storage rules. Missing values throw, so a
-// build without them fails loudly instead of showing an empty catalog.
+// Public Firebase web config for the orstinyverse project, copied from the Firebase console.
+// These values identify the project and are not secrets; Firestore and Storage rules
+// control access. Changing the project means changing these values.
 export type FirebaseWebConfig = Readonly<{
   apiKey: string;
   authDomain: string;
@@ -32,3 +32,11 @@ export function readFirebaseConfig(
     appId: env.NEXT_PUBLIC_FIREBASE_APP_ID as string,
   };
 }
+
+export const firebaseWebConfig: FirebaseWebConfig = {
+  apiKey: 'AIzaSyBCMI2DG5_7g_GQexpcO5jcWkqvenW9Ukk',
+  authDomain: 'orstinyverse.firebaseapp.com',
+  projectId: 'orstinyverse',
+  storageBucket: 'orstinyverse.firebasestorage.app',
+  appId: '1:962427703278:web:046b1826e2a95b83ab08ff',
+};
