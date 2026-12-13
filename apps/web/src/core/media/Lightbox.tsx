@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { Dialog } from '@/core/designsystem/Dialog';
 import { IconButton } from '@/core/designsystem/IconButton';
 import styles from './media.module.css';
@@ -11,6 +12,8 @@ export type LightboxImage = Readonly<{
   /** Free-text label of this photo, shown at the bottom centre of the frame. */
   label?: string;
 }>;
+
+const SWIPE_PX = 40;
 
 /**
  * Full-size image viewer with previous and next. Escape closes it and focus returns
@@ -28,6 +31,8 @@ export function Lightbox({
   onClose: () => void;
 }) {
   const count = images.length;
+  // Finger swipe on the photo, as an alternative to the arrows. A swipe to the left shows the next photo.
+  const swipeStart = useRef<number | null>(null);
   // A stale index (for example after an item was removed) must not show "5 / 2".
   const safeIndex =
     index === null || count === 0
@@ -45,7 +50,24 @@ export function Lightbox({
     >
       {open && safeIndex !== null && current ? (
         <figure className={styles.figure}>
-          <div className={styles.frame}>
+          <div
+            className={styles.frame}
+            onPointerDown={(event) => {
+              swipeStart.current = event.clientX;
+            }}
+            onPointerUp={(event) => {
+              if (swipeStart.current === null || count < 2) return;
+              const dx = event.clientX - swipeStart.current;
+              swipeStart.current = null;
+              if (Math.abs(dx) > SWIPE_PX) {
+                onIndexChange(
+                  dx < 0
+                    ? (safeIndex + 1) % count
+                    : (safeIndex - 1 + count) % count,
+                );
+              }
+            }}
+          >
             {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={current.url} alt={current.alt} className={styles.full} />

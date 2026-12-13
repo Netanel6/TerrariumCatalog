@@ -8,6 +8,7 @@
 .frame {
   position: relative;
   max-inline-size: 100%;
+  touch-action: pan-y;
 }
 /* Label of the photo on show: a row across the bottom of the frame that centres the pill. */
 .labelRow {

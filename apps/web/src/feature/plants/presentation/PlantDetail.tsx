@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/core/designsystem/Button';
 import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
@@ -44,6 +44,8 @@ export function PlantDetail({
   const [state, setState] = useState<State>({ status: 'loading' });
   const [photo, setPhoto] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
+  const swipeStart = useRef<number | null>(null);
+  const swiped = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,11 +107,37 @@ export function PlantDetail({
       <h1>{plant.name}</h1>
       {current ? (
         <div className={styles.gallery}>
-          <div className={styles.galleryFrame}>
+          <div
+            className={styles.galleryFrame}
+            onPointerDown={(event) => {
+              swipeStart.current = event.clientX;
+              swiped.current = false;
+            }}
+            onPointerUp={(event) => {
+              if (swipeStart.current === null || images.length < 2) return;
+              const dx = event.clientX - swipeStart.current;
+              swipeStart.current = null;
+              if (Math.abs(dx) > 40) {
+                swiped.current = true;
+                setPhoto(
+                  dx < 0
+                    ? (photo + 1) % images.length
+                    : (photo - 1 + images.length) % images.length,
+                );
+              }
+            }}
+          >
             <button
               type="button"
               className={styles.galleryImage}
-              onClick={() => setZoom(photo)}
+              onClick={() => {
+                // A swipe ends on the photo too; it must not open the enlarged view.
+                if (swiped.current) {
+                  swiped.current = false;
+                  return;
+                }
+                setZoom(photo);
+              }}
               aria-label={`הגדל את התמונה: ${current.alt}`}
             >
               {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
@@ -143,6 +171,24 @@ export function PlantDetail({
               >
                 ›
               </IconButton>
+            </div>
+          ) : null}
+          {images.length > 1 ? (
+            <div
+              className={styles.galleryDots}
+              role="group"
+              aria-label="בחירת תמונה"
+            >
+              {images.map((image, i) => (
+                <button
+                  key={image.url}
+                  type="button"
+                  className={`${styles.dot} ${i === photo ? styles.dotOn : ''}`}
+                  aria-label={`תמונה ${i + 1}`}
+                  aria-current={i === photo ? 'true' : undefined}
+                  onClick={() => setPhoto(i)}
+                />
+              ))}
             </div>
           ) : null}
         </div>
