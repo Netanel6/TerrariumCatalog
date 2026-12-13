@@ -52,10 +52,9 @@
   color: var(--ink);
 }
 .sheet {
+  /* No scroller of its own: the dialog scrolls, so the total is one scroll away. */
   display: grid;
   gap: var(--space-4);
-  max-block-size: 80vh;
-  overflow-y: auto;
 }
 .sheetTitle {
   margin: 0;
