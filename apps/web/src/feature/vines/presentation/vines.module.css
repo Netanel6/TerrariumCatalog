@@ -1,16 +1,16 @@
 .clip {
-  position: absolute;
-  top: 0;
-  inset-inline: 0;
-  height: 170px;
+  /* In the page flow, so nothing below it is covered. Height follows the viewport width so the
+     whole drawing (1000 x 170) stays visible at every width; the cap keeps wide screens sane. */
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(64px, 17vw, 200px);
   overflow: hidden;
   pointer-events: none;
-  z-index: 0;
 }
 .vines {
   display: block;
-  width: 100%;
-  height: 170px;
+  inline-size: 100%;
+  block-size: 100%;
 }
 .sway {
   animation: sway 7s ease-in-out infinite;

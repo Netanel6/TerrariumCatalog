@@ -91,7 +91,7 @@ export function VinesHeader() {
         ref={svgRef}
         className={classes}
         viewBox={`0 0 ${VINE_WIDTH} ${VINE_HEIGHT}`}
-        preserveAspectRatio="xMidYMin slice"
+        preserveAspectRatio="xMidYMid meet"
         focusable="false"
         data-paused="false"
       >
