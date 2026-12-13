@@ -1,0 +1,17 @@
+.figure {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+.full {
+  max-inline-size: 100%;
+  max-block-size: 70vh;
+  object-fit: contain;
+  border-radius: var(--radius-md, 12px);
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}

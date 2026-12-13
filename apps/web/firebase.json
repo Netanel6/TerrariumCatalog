@@ -20,6 +20,12 @@
           }
         ]
       }
+    ],
+    "rewrites": [
+      {
+        "source": "/catalog/**",
+        "destination": "/catalog/_shell.html"
+      }
     ]
   },
   "firestore": {
