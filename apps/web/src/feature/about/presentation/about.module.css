@@ -61,7 +61,7 @@
 .cm2 {
   width: 135px;
   z-index: 3;
-  opacity: 0.75;
+  opacity: 0;
 }
 .c2 {
   transform: translate(calc(-50% + 280px), -50%) rotateY(45deg);
