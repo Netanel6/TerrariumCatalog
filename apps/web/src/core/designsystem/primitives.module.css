@@ -156,11 +156,12 @@
   align-items: flex-end;
   padding: 0;
 }
-/* Close button on the panel's outer frame, top-end corner, over the panel padding. Dark glass keeps it readable on any photo. */
+/* Close button on the panel's outer frame, top corner, over the panel padding. Dark glass keeps it readable on any photo. */
 .dialogClose {
   position: absolute;
   inset-block-start: 8px;
-  inset-inline-end: 8px;
+  /* Logical start: the opposite corner to where it was (the panel is right-to-left, so this is the top-right). */
+  inset-inline-start: 8px;
   z-index: 2;
   display: grid;
   place-items: center;

@@ -33,13 +33,15 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
   // Index of the photo open in the enlarged view, or null when closed.
   const [viewing, setViewing] = useState<number | null>(null);
 
+  // The ring holds still while an enlarged photo is open, so it comes back on the same card.
+  const viewingOpen = viewing !== null;
   useEffect(() => {
-    if (count < 2 || paused || reduced) return;
+    if (count < 2 || paused || reduced || viewingOpen) return;
     const timer = window.setInterval(() => {
       setFront((f) => (f - 1 + SLOTS) % SLOTS);
     }, INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [count, paused, reduced]);
+  }, [count, paused, reduced, viewingOpen]);
 
   useEffect(() => {
     const onVisibility = () => setPaused(document.hidden);
@@ -74,7 +76,11 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
         data-motion={reduced ? 'reduced' : 'full'}
         onPointerEnter={() => setPaused(true)}
         onPointerLeave={() => setPaused(document.hidden)}
-        onFocus={() => setPaused(true)}
+        // Keyboard focus pauses the ring. Focus handed back after a mouse or touch close does not,
+        // or the ring would stay still until the next blur.
+        onFocus={(event) => {
+          if (event.target.matches(':focus-visible')) setPaused(true);
+        }}
         onBlur={() => setPaused(document.hidden)}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
