@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import styles from './primitives.module.css';
+import { useScrollLock } from './useScrollLock';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -43,6 +44,8 @@ export function Dialog({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  // Every dialog (sheet, image viewer, cart photo) locks the page behind it.
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;

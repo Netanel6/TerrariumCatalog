@@ -10,53 +10,12 @@ import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { rememberOrigin } from '@/core/navigation/return-trip';
+import { markLeavingForPage } from '@/core/designsystem/useScrollLock';
 import { useSelection } from './SelectionProvider';
 import styles from './selection.module.css';
 
 /** Time the sheet needs to slide out. Matches the closing animation in primitives.module.css. */
 const CLOSE_MS = 220;
-
-/**
- * Set when the cart closes because a line opened its plant page. The cart must not then
- * restore the old scroll position, or it would undo the catalog's scroll to that plant.
- */
-let leavingForPlant = false;
-
-/** Lock body scroll with a fixed position: overflow hidden alone does not work on iOS Safari. */
-function useBodyScrollLock(locked: boolean) {
-  useEffect(() => {
-    if (!locked) return;
-    const scrollY = window.scrollY;
-    const body = document.body;
-    const previous = {
-      position: body.style.position,
-      top: body.style.top,
-      left: body.style.left,
-      width: body.style.width,
-    };
-    // Pin the body to exactly where it is now, so the page (and its dividers) keep their width and place.
-    const box = body.getBoundingClientRect();
-    body.dataset.cartOpen = 'true';
-    body.style.position = 'fixed';
-    body.style.top = `-${scrollY}px`;
-    body.style.left = `${box.left}px`;
-    body.style.width = `${box.width}px`;
-    return () => {
-      // The page sets scroll-behavior: smooth, so restoring the position would animate from the top.
-      delete body.dataset.cartOpen;
-      const html = document.documentElement;
-      const behavior = html.style.scrollBehavior;
-      html.style.scrollBehavior = 'auto';
-      body.style.position = previous.position;
-      body.style.top = previous.top;
-      body.style.left = previous.left;
-      body.style.width = previous.width;
-      if (!leavingForPlant) window.scrollTo(0, scrollY);
-      leavingForPlant = false;
-      html.style.scrollBehavior = behavior;
-    };
-  }, [locked]);
-}
 
 export function OrderSheet({
   open,
@@ -84,7 +43,6 @@ export function OrderSheet({
     if (open && count === 0) onClose();
   }, [open, count, onClose]);
 
-  useBodyScrollLock(visible);
   return (
     <Dialog
       open={visible}
@@ -134,7 +92,7 @@ function SheetContent() {
                 return;
               // The cart stays as it is: the plant page hides it, and going back brings it back.
               rememberOrigin(line.slug, 'cart');
-              leavingForPlant = true;
+              markLeavingForPage();
               router.push(`/catalog/${line.slug}`);
             }}
           >
@@ -147,7 +105,7 @@ function SheetContent() {
                   className={styles.sheetName}
                   onClick={() => {
                     rememberOrigin(line.slug, 'cart');
-                    leavingForPlant = true;
+                    markLeavingForPage();
                   }}
                 >
                   {line.name}
