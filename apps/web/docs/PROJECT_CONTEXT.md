@@ -13,7 +13,9 @@ in Firestore; the site reads it in the browser.
   plant detail with a live Firestore read, the About and Pickup pages read from settings,
   the header vines, and the order greeting from settings.
 - Latest merges: PR 19 (About and Pickup from settings), PR 20 (header), PR 21 (order
-  greeting), PR 22 (cart shows the struck-through regular price; About far cards fade).
+  greeting), PR 22 (cart shows the struck-through regular price), PR 24 (every WhatsApp link
+  is built from `whatsappPhoneNumber`; general links carry `whatsappGreeting`; About shows three
+  cards at rest).
 - The `salePrice` field exists on all 24 plants, set to null (no sale). The owner fills
   it in the Firestore console.
 - Unused settings fields were removed (13 fields). The backup is in the owner's Mac
@@ -32,8 +34,9 @@ in Firestore; the site reads it in the browser.
 
 ## Content owned in Firestore
 
-- `siteSettings/landingPage`: `whatsappUrl` (the one WhatsApp link; its number is used for
-  the order message), `orderGreeting`, catalog title and intro, About photos (`heroImagePaths`)
+- `siteSettings/landingPage`: `whatsappPhoneNumber` (the one shop number; every WhatsApp link
+  is built from it), `whatsappGreeting` (prefilled text of the general links), `orderGreeting`
+  (opening line of the order message), catalog title and intro, About photos (`heroImagePaths`)
   and texts, Pickup options and tips, call-button labels.
 - `plants`: name, slug, categoryId, price, salePrice (null = no sale), available,
   showOnWebsite, description, size, label, shareUrl, images (storagePath and alt).
@@ -55,4 +58,5 @@ selection UI, and the WhatsApp floating button label.
 
 - Real-device check on iPhone Safari and Android Chrome (owner).
 - The first-open catalog error reported in production did not reproduce in 12 scripted runs.
-- Restrict the Firebase web API key to the site's referrers in Google Cloud.
+- The Firebase browser key is restricted to the site, its PR previews and localhost (done 2026-12-13).
+  To undo: `gcloud services api-keys update <key-id> --project=orstinyverse --clear-browser-restrictions`.

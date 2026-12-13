@@ -51,3 +51,5 @@ configuration's plugin ranges support the active ESLint line without overrides.
 - The order link uses that URL's number and sets the order message as its text. The greeting is `orderGreeting`.
 - Empty `salePrice` is null. The app treats null as no sale.
 - Owner-only texts stay in code: page titles, navigation, footer, loading and error messages, button labels. Revisit when the owner asks to edit them.
+- WhatsApp: `whatsappPhoneNumber` drives every link. `whatsappUrl` is no longer read. The general links use `whatsappGreeting` as their text.
+- Firebase browser key restricted to the production host, the Firebase hosting domains, PR preview hosts and localhost. One wildcard covers every preview URL, so no separate environments yet (writes are blocked by the rules).
