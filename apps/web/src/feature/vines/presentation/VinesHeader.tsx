@@ -9,7 +9,7 @@ import {
   VINE_HEIGHT,
   VINE_WIDTH,
 } from '../domain/vine-model';
-import { useReducedMotion } from './useReducedMotion';
+import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import { useVineProgress } from './useVineProgress';
 import styles from './vines.module.css';
 
