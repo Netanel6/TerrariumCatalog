@@ -10,6 +10,7 @@ import type { PlantRepository } from '../domain/PlantRepository';
 import {
   decodeCategory,
   decodePlant,
+  isShownOnWebsite,
   type PlantDocument,
 } from './plant-mapper';
 
@@ -26,9 +27,9 @@ export class FirestorePlantRepository implements PlantRepository {
 
   async listPlants(): Promise<Plant[]> {
     const snapshot = await getDocs(collection(this.db, 'plants'));
-    return snapshot.docs.map((doc) =>
-      decodePlant(doc.id, doc.data() as PlantDocument),
-    );
+    return snapshot.docs
+      .filter((doc) => isShownOnWebsite(doc.id, doc.data()))
+      .map((doc) => decodePlant(doc.id, doc.data() as PlantDocument));
   }
 
   async findPlantBySlug(slug: string): Promise<Plant | undefined> {
@@ -36,6 +37,7 @@ export class FirestorePlantRepository implements PlantRepository {
       query(collection(this.db, 'plants'), where('slug', '==', slug)),
     );
     const [doc] = snapshot.docs;
-    return doc ? decodePlant(doc.id, doc.data() as PlantDocument) : undefined;
+    if (!doc || !isShownOnWebsite(doc.id, doc.data())) return undefined;
+    return decodePlant(doc.id, doc.data() as PlantDocument);
   }
 }

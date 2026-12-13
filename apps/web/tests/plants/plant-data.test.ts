@@ -259,4 +259,35 @@ describe('FirestorePlantRepository', () => {
     expect((await repo.findPlantBySlug('ficus-quercifolia'))?.id).toBe('6');
     expect(await repo.findPlantBySlug('missing')).toBeUndefined();
   });
+
+  it('leaves out plants marked showOnWebsite false', async () => {
+    const { FirestorePlantRepository } =
+      await import('@/feature/plants/data/firestore-plant-repository');
+    fakeDocs.collections.plants = seedPlants.map((p) => ({
+      id: p.id,
+      data: () => ({
+        ...p.doc,
+        ...(p.id === '6' ? { showOnWebsite: false } : {}),
+      }),
+    }));
+
+    const repo = new FirestorePlantRepository({} as never);
+    expect(await repo.listPlants()).toHaveLength(14);
+    expect(await repo.findPlantBySlug('ficus-quercifolia')).toBeUndefined();
+  });
+
+  it('rejects a non-boolean showOnWebsite and names the document', async () => {
+    const { FirestorePlantRepository } =
+      await import('@/feature/plants/data/firestore-plant-repository');
+    fakeDocs.collections.plants = [
+      {
+        id: 'x9',
+        data: () => ({ ...seedPlants[0]!.doc, showOnWebsite: 'no' }),
+      },
+    ];
+    const repo = new FirestorePlantRepository({} as never);
+    await expect(repo.listPlants()).rejects.toThrow(
+      new PlantDataError('x9', 'showOnWebsite must be true or false'),
+    );
+  });
 });
