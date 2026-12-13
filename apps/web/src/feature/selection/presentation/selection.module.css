@@ -151,8 +151,15 @@ a.sheetName:hover {
   position: relative;
   display: inline-grid;
   place-items: center;
+  /* Always a true circle: the thumbnails shrink, the cart never does. */
+  flex: 0 0 50px;
   inline-size: 50px;
   block-size: 50px;
+  aspect-ratio: 1;
+  min-inline-size: 50px;
+  min-block-size: 50px;
+  max-inline-size: 50px;
+  max-block-size: 50px;
   border: 1.5px solid var(--btn);
   border-radius: 50%;
   background: var(--paper);
