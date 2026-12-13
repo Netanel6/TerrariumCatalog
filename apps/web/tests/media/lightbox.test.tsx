@@ -78,4 +78,38 @@ describe('Lightbox', () => {
     fireEvent.click(screen.getByRole('button', { name: 'התמונה הבאה' }));
     expect(onIndexChange).toHaveBeenCalledWith(1);
   });
+  it('moves with a finger swipe: right shows the next, left the previous', () => {
+    const onIndexChange = vi.fn();
+    const { container } = render(
+      <Lightbox
+        images={[...images, { url: 'https://img/c.jpg', alt: 'ג' }]}
+        index={1}
+        onIndexChange={onIndexChange}
+        onClose={vi.fn()}
+      />,
+    );
+    const frame = container.querySelector('figure > div') as HTMLElement;
+    fireEvent.pointerDown(frame, { clientX: 100 });
+    fireEvent.pointerUp(frame, { clientX: 220 });
+    expect(onIndexChange).toHaveBeenLastCalledWith(2);
+    fireEvent.pointerDown(frame, { clientX: 220 });
+    fireEvent.pointerUp(frame, { clientX: 100 });
+    expect(onIndexChange).toHaveBeenLastCalledWith(0);
+  });
+
+  it('ignores a small move', () => {
+    const onIndexChange = vi.fn();
+    const { container } = render(
+      <Lightbox
+        images={images}
+        index={0}
+        onIndexChange={onIndexChange}
+        onClose={vi.fn()}
+      />,
+    );
+    const frame = container.querySelector('figure > div') as HTMLElement;
+    fireEvent.pointerDown(frame, { clientX: 100 });
+    fireEvent.pointerUp(frame, { clientX: 110 });
+    expect(onIndexChange).not.toHaveBeenCalled();
+  });
 });
