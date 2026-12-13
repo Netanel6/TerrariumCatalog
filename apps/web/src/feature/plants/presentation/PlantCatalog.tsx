@@ -175,5 +175,6 @@ function cardImages(plant: Plant, bucket: string): LightboxImage[] {
     url: publicImageUrl(bucket, image.storagePath),
     alt: image.alt || plant.name,
     ...(image.caption ? { caption: image.caption } : {}),
+    ...(image.label ? { label: image.label } : {}),
   }));
 }

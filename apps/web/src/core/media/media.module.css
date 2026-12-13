@@ -4,6 +4,32 @@
   gap: var(--space-3);
   justify-items: center;
 }
+/* The frame wraps the photo only, so the label sits on the photo's bottom edge. */
+.frame {
+  position: relative;
+  max-inline-size: 100%;
+}
+/* Dark pill at the bottom centre of the photo, above the controls. Centred with auto side margins and no
+   other inset, so it sits on the photo's middle line. */
+.label {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 0;
+  margin-inline: auto;
+  margin-block: 0;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 24px);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* A fixed frame: the viewer keeps its size while the photo loads or the next one comes in, so nothing jumps. */
 .full {
   inline-size: min(92vw, 640px);

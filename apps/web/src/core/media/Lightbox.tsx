@@ -8,6 +8,8 @@ export type LightboxImage = Readonly<{
   url: string;
   alt: string;
   caption?: string;
+  /** Free-text label of this photo, shown at the bottom centre of the frame. */
+  label?: string;
 }>;
 
 /**
@@ -43,9 +45,16 @@ export function Lightbox({
     >
       {open && safeIndex !== null && current ? (
         <figure className={styles.figure}>
-          {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current.url} alt={current.alt} className={styles.full} />
+          <div className={styles.frame}>
+            {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={current.url} alt={current.alt} className={styles.full} />
+            {current.label ? (
+              <p className={styles.label} key={safeIndex}>
+                {current.label}
+              </p>
+            ) : null}
+          </div>
           {current.caption ? <figcaption>{current.caption}</figcaption> : null}
           {count > 1 ? (
             <div className={styles.controls}>

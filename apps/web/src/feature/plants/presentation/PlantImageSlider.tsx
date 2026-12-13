@@ -93,13 +93,18 @@ export function PlantImageSlider({
           onOpen?.(index);
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.sliderImage}
-          src={current.url}
-          alt=""
-          draggable={false}
-        />
+        {/* Photos stack on the same spot and cross-fade; the one on show is opaque. */}
+        {images.map((image, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={image.url}
+            className={`${styles.sliderImage} ${i === index ? styles.sliderImageOn : ''}`}
+            src={image.url}
+            alt=""
+            aria-hidden={i === index ? undefined : true}
+            draggable={false}
+          />
+        ))}
       </button>
       {count > 1 ? (
         <div className={styles.dots} role="group" aria-label="בחירת תמונה">
