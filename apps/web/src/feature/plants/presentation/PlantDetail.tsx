@@ -117,13 +117,15 @@ export function PlantDetail({
         <p className={styles.description}>{plant.description}</p>
       ) : null}
       {plant.available ? (
-        <Button
-          variant={chosen ? 'ghost' : 'primary'}
-          aria-pressed={chosen}
-          onClick={() => selection.toggle(snapshotOf(plant, bucket))}
-        >
-          {chosen ? 'הוסר מההזמנה' : 'הוספה להזמנה'}
-        </Button>
+        <div className={styles.detailAction}>
+          <Button
+            variant={chosen ? 'ghost' : 'primary'}
+            aria-pressed={chosen}
+            onClick={() => selection.toggle(snapshotOf(plant, bucket))}
+          >
+            {chosen ? 'הסר מההזמנה' : 'הוספה להזמנה'}
+          </Button>
+        </div>
       ) : (
         <p className={styles.size}>הצמח לא זמין כרגע.</p>
       )}

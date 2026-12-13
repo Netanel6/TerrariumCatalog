@@ -57,8 +57,11 @@
 .fab {
   position: fixed;
   left: var(--space-4);
-  bottom: var(--space-5);
-  z-index: 6;
+  /* Lifts above the order bar when it is showing (--bar-offset is set by the bar). */
+  bottom: calc(
+    var(--space-5) + var(--bar-offset, 0px) + env(safe-area-inset-bottom, 0px)
+  );
+  z-index: 41;
   display: grid;
   place-items: center;
   width: 60px;

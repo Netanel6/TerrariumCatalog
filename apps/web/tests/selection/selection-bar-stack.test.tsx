@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SELECTION_STORAGE_KEY } from '@/feature/selection/domain/selection';
 import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
@@ -48,12 +48,28 @@ describe('SelectionBar stack', () => {
     ).toBeTruthy();
   });
 
-  it('opens the viewer on the tapped plant', async () => {
+  it('opens the plant viewer on the tapped plant, with its name and no price', async () => {
     renderBar();
     fireEvent.click(
       await screen.findByRole('button', { name: /הגדל את התמונה: צמח 3/ }),
     );
     expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('4 / 7')).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
+    expect(
+      within(dialog).getByRole('heading', { name: 'צמח 3' }),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/₪/)).not.toBeInTheDocument();
+  });
+
+  it('publishes the bar height for the WhatsApp button and removes it when the bar unmounts', async () => {
+    const { unmount } = renderBar();
+    await screen.findByRole('button', { name: /פתיחת ההזמנה/ });
+    expect(
+      document.documentElement.style.getPropertyValue('--bar-offset'),
+    ).toBe('0px');
+    unmount();
+    expect(
+      document.documentElement.style.getPropertyValue('--bar-offset'),
+    ).toBe('');
   });
 });

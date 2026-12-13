@@ -1,10 +1,16 @@
 /** One chosen plant. Name, price and image are a snapshot, refreshed when the catalog loads. */
 export type SelectionLine = Readonly<{
   plantId: string;
+  /** Empty for selections saved before slugs were stored; the name then has no link. */
+  slug: string;
   name: string;
   /** Whole NIS, already the sale price when one applies. */
   unitPrice: number;
+  /** First photo, used for thumbnails. */
   imageUrl: string;
+  /** Every photo of the plant, in catalog order. */
+  images: readonly string[];
+  description: string;
   quantity: number;
 }>;
 
@@ -13,9 +19,12 @@ export type SelectionState = Readonly<{ lines: readonly SelectionLine[] }>;
 /** What the catalog knows about a plant when it is chosen or refreshed. */
 export type PlantSnapshot = Readonly<{
   plantId: string;
+  slug: string;
   name: string;
   unitPrice: number;
   imageUrl: string;
+  images: readonly string[];
+  description: string;
   available: boolean;
 }>;
 
@@ -45,9 +54,12 @@ export function selectionReducer(
         return state;
       const line: SelectionLine = {
         plantId: plant.plantId,
+        slug: plant.slug,
         name: plant.name,
         unitPrice: plant.unitPrice,
         imageUrl: plant.imageUrl,
+        images: plant.images,
+        description: plant.description,
         quantity: 1,
       };
       return { lines: [...state.lines, line] };
@@ -80,9 +92,12 @@ export function selectionReducer(
         if (!plant || !plant.available) continue;
         lines.push({
           ...line,
+          slug: plant.slug,
           name: plant.name,
           unitPrice: plant.unitPrice,
           imageUrl: plant.imageUrl,
+          images: plant.images,
+          description: plant.description,
         });
       }
       return { lines };
@@ -123,6 +138,12 @@ export function parseStoredLines(raw: unknown): SelectionLine[] {
     if (typeof item !== 'object' || item === null) continue;
     const value = item as Record<string, unknown>;
     const { plantId, name, unitPrice, imageUrl, quantity } = value;
+    // Selections saved before photos and descriptions were stored read as one photo, no text.
+    const images = Array.isArray(value.images)
+      ? value.images.filter((url): url is string => typeof url === 'string')
+      : [];
+    const description =
+      typeof value.description === 'string' ? value.description : '';
     if (
       typeof plantId !== 'string' ||
       typeof name !== 'string' ||
@@ -137,7 +158,16 @@ export function parseStoredLines(raw: unknown): SelectionLine[] {
       continue;
     }
     if (lines.some((line) => line.plantId === plantId)) continue;
-    lines.push({ plantId, name, unitPrice, imageUrl, quantity });
+    lines.push({
+      plantId,
+      slug: typeof value.slug === 'string' ? value.slug : '',
+      name,
+      unitPrice,
+      imageUrl,
+      images: images.length > 0 ? images : imageUrl ? [imageUrl] : [],
+      description,
+      quantity,
+    });
   }
   return lines;
 }

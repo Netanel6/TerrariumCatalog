@@ -55,6 +55,13 @@
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-4);
 }
+.titleLink {
+  color: inherit;
+  text-decoration: none;
+}
+.titleLink:hover {
+  text-decoration: underline;
+}
 .title {
   margin: 0;
   font-size: 1.15rem;
@@ -203,4 +210,62 @@
 }
 .waHint {
   margin-top: var(--space-5);
+}
+
+/* Plant detail page */
+.detail {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 640px;
+  margin-inline: auto;
+  padding-block: var(--space-5);
+}
+.gallery {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+.galleryImage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card, 20px);
+  background: var(--sage);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+/* Keep the photo's own proportions; cap the size so it never fills the screen. */
+.galleryImage img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: min(70vh, 560px);
+}
+.galleryNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--moss);
+}
+.size {
+  margin: 0;
+  color: var(--moss);
+}
+.detailPrice {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.description {
+  margin: 0;
+  color: var(--moss);
+  white-space: pre-line;
+}
+
+.detailAction {
+  margin-block-start: 10px;
 }

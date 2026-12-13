@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { shop } from '@/core/config/shop';
 import { Button } from '@/core/designsystem/Button';
@@ -47,6 +48,7 @@ export function OrderSheet({
       title="הצמחים שנבחרו"
       onClose={onClose}
       placement="bottom"
+      blur
     >
       <SheetContent onClose={onClose} />
     </Dialog>
@@ -72,7 +74,17 @@ function SheetContent({ onClose }: { onClose: () => void }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={line.imageUrl} alt="" className={styles.rowThumb} />
             <div className={styles.rowInfo}>
-              <span className={styles.sheetName}>{line.name}</span>
+              {line.slug ? (
+                <Link
+                  href={`/catalog/${line.slug}`}
+                  className={styles.sheetName}
+                  onClick={onClose}
+                >
+                  {line.name}
+                </Link>
+              ) : (
+                <span className={styles.sheetName}>{line.name}</span>
+              )}
               <span className={styles.perUnit}>
                 <Price price={line.unitPrice} /> ליחידה
               </span>
