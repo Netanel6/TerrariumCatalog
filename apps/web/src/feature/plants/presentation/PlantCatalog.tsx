@@ -7,9 +7,9 @@ import type { Category, Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
 import { visibleCategories } from '../domain/categories';
-import { effectivePrice } from '../domain/plant-invariants';
 import { PlantCard } from './PlantCard';
 import { plantShareUrl } from './plant-text';
+import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
 
 type State =
@@ -24,14 +24,6 @@ export type SelectionPort = Readonly<{
   isSelected: (plantId: string) => boolean;
   toggle: (plant: PlantSnapshot) => void;
   sync: (plants: readonly PlantSnapshot[]) => void;
-}>;
-
-export type PlantSnapshot = Readonly<{
-  plantId: string;
-  name: string;
-  unitPrice: number;
-  imageUrl: string;
-  available: boolean;
 }>;
 
 /**
@@ -135,15 +127,4 @@ export function PlantCatalog({
       </p>
     </>
   );
-}
-
-function snapshotOf(plant: Plant, bucket: string): PlantSnapshot {
-  const first = plant.images[0];
-  return {
-    plantId: plant.id,
-    name: plant.name,
-    unitPrice: effectivePrice(plant),
-    imageUrl: first ? publicImageUrl(bucket, first.storagePath) : '',
-    available: plant.available,
-  };
 }
