@@ -1,6 +1,8 @@
 /** One chosen plant. Name, price and image are a snapshot, refreshed when the catalog loads. */
 export type SelectionLine = Readonly<{
   plantId: string;
+  /** Empty for selections saved before slugs were stored; the name then has no link. */
+  slug: string;
   name: string;
   /** Whole NIS, already the sale price when one applies. */
   unitPrice: number;
@@ -17,6 +19,7 @@ export type SelectionState = Readonly<{ lines: readonly SelectionLine[] }>;
 /** What the catalog knows about a plant when it is chosen or refreshed. */
 export type PlantSnapshot = Readonly<{
   plantId: string;
+  slug: string;
   name: string;
   unitPrice: number;
   imageUrl: string;
@@ -51,6 +54,7 @@ export function selectionReducer(
         return state;
       const line: SelectionLine = {
         plantId: plant.plantId,
+        slug: plant.slug,
         name: plant.name,
         unitPrice: plant.unitPrice,
         imageUrl: plant.imageUrl,
@@ -88,6 +92,7 @@ export function selectionReducer(
         if (!plant || !plant.available) continue;
         lines.push({
           ...line,
+          slug: plant.slug,
           name: plant.name,
           unitPrice: plant.unitPrice,
           imageUrl: plant.imageUrl,
@@ -155,6 +160,7 @@ export function parseStoredLines(raw: unknown): SelectionLine[] {
     if (lines.some((line) => line.plantId === plantId)) continue;
     lines.push({
       plantId,
+      slug: typeof value.slug === 'string' ? value.slug : '',
       name,
       unitPrice,
       imageUrl,

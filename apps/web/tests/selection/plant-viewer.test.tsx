@@ -5,6 +5,7 @@ import type { SelectionLine } from '@/feature/selection/domain/selection';
 
 const line: SelectionLine = {
   plantId: '1',
+  slug: 'macodes',
   name: 'Macodes',
   unitPrice: 80,
   imageUrl: 'https://img/1.jpg',

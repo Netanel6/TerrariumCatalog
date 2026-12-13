@@ -7,6 +7,7 @@ import { SelectionProvider } from '@/feature/selection/presentation/SelectionPro
 const saved = [
   {
     plantId: '1',
+    slug: 'macodes',
     name: 'Macodes',
     unitPrice: 80,
     imageUrl: 'https://img/1.jpg',
@@ -53,6 +54,22 @@ describe('SelectionBar and order sheet', () => {
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(open).toHaveFocus();
+  });
+
+  it('links the plant name to its page and closes the sheet on the way (selection stays)', async () => {
+    renderBar();
+    fireEvent.click(
+      await screen.findByRole('button', { name: /פתיחת ההזמנה/ }),
+    );
+    const link = within(screen.getByRole('dialog')).getByRole('link', {
+      name: 'Macodes',
+    });
+    expect(link).toHaveAttribute('href', '/catalog/macodes');
+    fireEvent.click(link);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /פתיחת ההזמנה: 2 פריטים/ }),
+    ).toBeInTheDocument();
   });
 
   it('asks before removing a line at quantity 1', async () => {

@@ -12,6 +12,7 @@ import {
 
 const macodes: PlantSnapshot = {
   plantId: '1',
+  slug: 'macodes',
   name: 'Macodes',
   unitPrice: 80,
   imageUrl: 'https://img/1.jpg',
@@ -53,6 +54,7 @@ describe('selection reducer', () => {
     expect(state.lines).toEqual([
       {
         plantId: '1',
+        slug: 'macodes',
         name: 'Macodes',
         unitPrice: 80,
         imageUrl: 'https://img/1.jpg',

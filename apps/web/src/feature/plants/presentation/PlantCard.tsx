@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Price } from '@/core/designsystem/Price';
 import { Tag } from '@/core/designsystem/Tag';
 import type { Plant } from '../domain/Plant';
@@ -41,7 +42,11 @@ export function PlantCard({
         </div>
       </div>
       <div className={styles.body}>
-        <h3 className={styles.title}>{plant.name}</h3>
+        <h3 className={styles.title}>
+          <Link href={`/catalog/${plant.slug}`} className={styles.titleLink}>
+            {plant.name}
+          </Link>
+        </h3>
         {plant.label ? <p className={styles.label}>{plant.label}</p> : null}
         <DescriptionClamp text={plant.description} />
         <div className={styles.footer}>
