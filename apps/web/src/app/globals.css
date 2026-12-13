@@ -4,6 +4,8 @@
 }
 html {
   scroll-behavior: smooth;
+  /* Keeps headings clear of the sticky menu when a page or anchor is scrolled to. */
+  scroll-padding-top: 88px;
 }
 body {
   margin: 0;
@@ -69,6 +71,7 @@ main,
 }
 main {
   min-height: calc(100vh - 260px);
+  padding-block-start: var(--space-5);
   padding-block-end: 80px;
   outline: none;
 }
