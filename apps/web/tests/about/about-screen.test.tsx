@@ -5,12 +5,15 @@ import { decodeSiteContent } from '@/core/content/SiteContent';
 import { AboutScreen } from '@/feature/about/presentation/AboutScreen';
 
 const BUCKET = 'orstinyverse.firebasestorage.app';
-const WA = 'https://wa.me/972525381565?text=hi';
+const WA_PHONE = '0525381565';
+const WA_GREETING = 'שלום, אשמח לשמוע עוד';
+const WA_LINK = `https://wa.me/972525381565?text=${encodeURIComponent(WA_GREETING)}`;
 
 function content(overrides: Partial<SiteContent> = {}): SiteContent {
   return {
     ...decodeSiteContent({
-      whatsappUrl: WA,
+      whatsappPhoneNumber: WA_PHONE,
+      whatsappGreeting: WA_GREETING,
       heroImagePaths: ['a.jpg', 'b.jpg', 'c.jpg'],
     }),
     ...overrides,
@@ -60,7 +63,7 @@ describe('AboutScreen', () => {
     expect(screen.getByText('רוצים להתייעץ?')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'דברו איתי בוואטסאפ' }),
-    ).toHaveAttribute('href', WA);
+    ).toHaveAttribute('href', WA_LINK);
   });
 
   it('hides the call link when the shared WhatsApp link is empty', () => {
