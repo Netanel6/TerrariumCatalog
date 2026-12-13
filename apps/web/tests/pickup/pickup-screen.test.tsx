@@ -6,10 +6,11 @@ import {
 } from '@/core/content/SiteContent';
 import { PickupScreen } from '@/feature/pickup/presentation/PickupScreen';
 
-const WA = 'https://wa.me/972525381565?text=hi';
+const WA_PHONE = '0525381565';
+const WA_LINK = 'https://wa.me/972525381565';
 
 function content(raw: Record<string, unknown>): SiteContent {
-  return decodeSiteContent({ whatsappUrl: WA, ...raw });
+  return decodeSiteContent({ whatsappPhoneNumber: WA_PHONE, ...raw });
 }
 
 describe('PickupScreen', () => {
@@ -40,7 +41,7 @@ describe('PickupScreen', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'דברו איתי בוואטסאפ' }),
-    ).toHaveAttribute('href', WA);
+    ).toHaveAttribute('href', WA_LINK);
   });
 
   it('renders nothing it was not given: no heading, no groups, no link', () => {

@@ -34,7 +34,7 @@ describe('SelectionBar and order sheet', () => {
     site.value = {
       status: 'ready',
       content: decodeSiteContent({
-        whatsappUrl: 'https://wa.me/972525381565?text=hi',
+        whatsappPhoneNumber: '0525381565',
         orderGreeting: 'שלום, אשמח להזמין:',
       }),
     };

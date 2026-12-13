@@ -4,7 +4,7 @@ import { decodeSiteContent } from '@/core/content/SiteContent';
 describe('decodeSiteContent', () => {
   it('reads text and items, and drops items without a title', () => {
     const site = decodeSiteContent({
-      whatsappUrl: '  https://wa.me/1  ',
+      whatsappPhoneNumber: ' 052-538-1565 ',
       pickupOptions: [
         { title: 'א', subtitle: 'ב', icon: 'pin' },
         { subtitle: 'no title' },
@@ -12,7 +12,7 @@ describe('decodeSiteContent', () => {
       ],
       heroImagePaths: ['a.jpg', '', 3],
     });
-    expect(site.whatsappUrl).toBe('https://wa.me/1');
+    expect(site.whatsappUrl).toBe('https://wa.me/972525381565');
     expect(site.pickupOptions).toEqual([
       { title: 'א', subtitle: 'ב', icon: 'pin' },
     ]);
@@ -24,6 +24,19 @@ describe('decodeSiteContent', () => {
     expect(site.aboutText).toBe('');
     expect(site.goodToKnow).toEqual([]);
     expect(site.whatsappUrl).toBe('');
+  });
+
+  it('builds every WhatsApp link from the phone field and ignores an old whatsappUrl', () => {
+    expect(
+      decodeSiteContent({ whatsappPhoneNumber: '0525381565' }).whatsappUrl,
+    ).toBe('https://wa.me/972525381565');
+    expect(
+      decodeSiteContent({ whatsappPhoneNumber: '+972 52-538-1565' })
+        .whatsappUrl,
+    ).toBe('https://wa.me/972525381565');
+    expect(
+      decodeSiteContent({ whatsappUrl: 'https://wa.me/1?text=x' }).whatsappUrl,
+    ).toBe('');
   });
 
   it('keeps the order greeting and catalog text, empty when missing', () => {

@@ -7,7 +7,8 @@ import { WhatsAppFab } from '@/feature/shell/presentation/WhatsAppFab';
 const pathname = vi.hoisted(() => ({ value: '/about' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 
-const WA = 'https://wa.me/972525381565?text=hi';
+const WA_PHONE = '0525381565';
+const WA_LINK = 'https://wa.me/972525381565';
 let siteState:
   | { status: 'loading' }
   | { status: 'ready'; content: ReturnType<typeof decodeSiteContent> } = {
@@ -68,11 +69,11 @@ describe('WhatsAppFab', () => {
   it('links to the shared WhatsApp URL from the site settings, in a new tab', () => {
     siteState = {
       status: 'ready',
-      content: decodeSiteContent({ whatsappUrl: WA }),
+      content: decodeSiteContent({ whatsappPhoneNumber: WA_PHONE }),
     };
     render(<WhatsAppFab />);
     const link = screen.getByRole('link', { name: 'שליחת הודעה בוואטסאפ' });
-    expect(link).toHaveAttribute('href', WA);
+    expect(link).toHaveAttribute('href', WA_LINK);
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
@@ -80,7 +81,7 @@ describe('WhatsAppFab', () => {
   it('renders nothing when the shared link is empty or not loaded yet', () => {
     siteState = {
       status: 'ready',
-      content: decodeSiteContent({ whatsappUrl: '' }),
+      content: decodeSiteContent({ whatsappPhoneNumber: '' }),
     };
     const { container, unmount } = render(<WhatsAppFab />);
     expect(container).toBeEmptyDOMElement();
