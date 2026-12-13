@@ -193,7 +193,6 @@ export function PlantCatalog({
                 }
                 selected={selection.isSelected(plant.id)}
                 onToggle={toggle}
-                detailLink={category !== MISC}
                 onOpenImage={(index) =>
                   setViewer({ images: cardImages(plant, bucket), index })
                 }

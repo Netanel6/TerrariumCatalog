@@ -41,12 +41,36 @@ export class FirestorePlantRepository implements PlantRepository {
       .map((doc) => decodeMiscItem(doc.id, doc.data() as PlantDocument));
   }
 
+  /**
+   * Plant by slug. A misc item with that slug is served the same way, so misc items get a
+   * detail page too. Plants win on a clash. Misc ids get the `misc:` prefix, as in the catalog.
+   */
   async findPlantBySlug(slug: string): Promise<Plant | undefined> {
+    const plant = await this.findPlant(slug);
+    if (plant) return plant;
+    const misc = await this.findMisc(slug);
+    if (!misc) return undefined;
+    return { ...misc, id: `misc:${misc.id}`, categoryIds: ['misc'] };
+  }
+
+  private async findPlant(slug: string): Promise<Plant | undefined> {
+    const doc = await this.firstBySlug('plants', slug);
+    return doc ? decodePlant(doc.id, doc.data() as PlantDocument) : undefined;
+  }
+
+  private async findMisc(slug: string): Promise<MiscItem | undefined> {
+    const doc = await this.firstBySlug('misc', slug);
+    return doc
+      ? decodeMiscItem(doc.id, doc.data() as PlantDocument)
+      : undefined;
+  }
+
+  private async firstBySlug(collectionName: 'plants' | 'misc', slug: string) {
     const snapshot = await getDocs(
-      query(collection(this.db, 'plants'), where('slug', '==', slug)),
+      query(collection(this.db, collectionName), where('slug', '==', slug)),
     );
     const [doc] = snapshot.docs;
     if (!doc || !isShownOnWebsite(doc.id, doc.data())) return undefined;
-    return decodePlant(doc.id, doc.data() as PlantDocument);
+    return doc;
   }
 }

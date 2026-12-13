@@ -112,7 +112,7 @@ describe('PlantCatalog', () => {
     ).toBeNull();
   });
 
-  it('shows the misc list from its own collection, without detail links', async () => {
+  it('shows the misc list from its own collection, with detail links', async () => {
     const misc = [
       {
         id: 'sample-clay-pot',
@@ -133,7 +133,10 @@ describe('PlantCatalog', () => {
     expect(
       screen.queryByRole('heading', { name: 'Pyrrosia Nummularifolia' }),
     ).toBeNull();
-    expect(screen.queryByRole('link', { name: 'עציץ חרס קטן' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'עציץ חרס קטן' })).toHaveAttribute(
+      'href',
+      '/catalog/clay-pot-small',
+    );
   });
 
   it('hides the misc chip when the misc collection is empty', async () => {
