@@ -5,7 +5,13 @@ import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
 import { SelectionProvider } from '@/feature/selection/presentation/SelectionProvider';
 
 const saved = [
-  { plantId: '1', name: 'Macodes', unitPrice: 80, imageUrl: '', quantity: 2 },
+  {
+    plantId: '1',
+    name: 'Macodes',
+    unitPrice: 80,
+    imageUrl: 'https://img/1.jpg',
+    quantity: 2,
+  },
 ];
 
 function renderBar() {
@@ -56,5 +62,15 @@ describe('SelectionBar and order sheet', () => {
     expect(screen.getByText(/להסיר את Macodes/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'ביטול' }));
     expect(screen.queryByText(/להסיר את Macodes/)).not.toBeInTheDocument();
+  });
+
+  it('opens the enlarged photo from a bar thumbnail', async () => {
+    renderBar();
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'הגדל את התמונה: Macodes' }),
+    );
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

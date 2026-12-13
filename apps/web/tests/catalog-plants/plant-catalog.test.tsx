@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlantRepository } from '@/feature/plants/domain/PlantRepository';
 import { publicImageUrl } from '@/feature/plants/domain/image-url';
@@ -146,5 +152,33 @@ describe('PlantCatalog', () => {
     expect(publicImageUrl('bucket.example', 'plants/7/1 a.jpg')).toBe(
       'https://firebasestorage.googleapis.com/v0/b/bucket.example/o/plants%2F7%2F1%20a.jpg?alt=media',
     );
+  });
+
+  it('opens the enlarged photo when a card photo is tapped', async () => {
+    const [first] = plants;
+    const withPhoto = {
+      ...first!,
+      images: [{ storagePath: 'plants/p/a.jpg', alt: 'תמונת בדיקה' }],
+    };
+    renderCatalog(repository({ listPlants: async () => [withPhoto] }));
+    const button = await screen.findByRole('button', {
+      name: 'הגדל את התמונה: תמונת בדיקה',
+    });
+    fireEvent.click(button);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+  });
+
+  it('shows no "more" button when a plant has no description', async () => {
+    const [first] = plants;
+    const withoutText = { ...first!, description: '' };
+    renderCatalog(repository({ listPlants: async () => [withoutText] }));
+    await screen.findByRole('heading', { name: withoutText.name });
+    expect(
+      screen.queryByRole('button', { name: 'עוד' }),
+    ).not.toBeInTheDocument();
   });
 });

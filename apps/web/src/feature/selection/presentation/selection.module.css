@@ -15,6 +15,17 @@
   display: flex;
   align-items: center;
 }
+.thumbButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  border-radius: var(--radius-sm, 8px);
+}
+.thumbButton:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .thumb {
   inline-size: 40px;
   block-size: 40px;

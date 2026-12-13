@@ -42,7 +42,7 @@ export function OrderSheet({
 }) {
   useBodyScrollLock(open);
   return (
-    <Dialog open={open} title="ההזמנה שלך" onClose={onClose}>
+    <Dialog open={open} title="ההזמנה שלך" onClose={onClose} placement="bottom">
       <SheetContent />
     </Dialog>
   );
