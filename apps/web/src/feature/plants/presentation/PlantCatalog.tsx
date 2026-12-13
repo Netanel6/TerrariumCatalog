@@ -56,10 +56,20 @@ export function PlantCatalog({
     if (state.status !== 'ready') return;
     const slug = readReturnSlug();
     if (!slug) return;
-    document
-      .getElementById(`plant-${slug}`)
-      ?.scrollIntoView({ block: 'center' });
-    clearReturnSlug();
+    // Images and fonts settle after the first scroll, so the card is brought back again shortly after.
+    const bring = () =>
+      document
+        .getElementById(`plant-${slug}`)
+        ?.scrollIntoView({ block: 'center' });
+    bring();
+    const timers = [
+      window.setTimeout(bring, 350),
+      window.setTimeout(() => {
+        bring();
+        clearReturnSlug();
+      }, 900),
+    ];
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [state]);
 
   useEffect(() => {

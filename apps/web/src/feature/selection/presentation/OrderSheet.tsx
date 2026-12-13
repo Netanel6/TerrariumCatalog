@@ -16,6 +16,12 @@ import styles from './selection.module.css';
 /** Time the sheet needs to slide out. Matches the closing animation in primitives.module.css. */
 const CLOSE_MS = 220;
 
+/**
+ * Set when the cart closes because a line opened its plant page. The cart must not then
+ * restore the old scroll position, or it would undo the catalog's scroll to that plant.
+ */
+let leavingForPlant = false;
+
 /** Lock body scroll with a fixed position: overflow hidden alone does not work on iOS Safari. */
 function useBodyScrollLock(locked: boolean) {
   useEffect(() => {
@@ -45,7 +51,8 @@ function useBodyScrollLock(locked: boolean) {
       body.style.top = previous.top;
       body.style.left = previous.left;
       body.style.width = previous.width;
-      window.scrollTo(0, scrollY);
+      if (!leavingForPlant) window.scrollTo(0, scrollY);
+      leavingForPlant = false;
       html.style.scrollBehavior = behavior;
     };
   }, [locked]);
@@ -127,6 +134,7 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 return;
               onClose();
               rememberOrigin(line.slug, 'cart');
+              leavingForPlant = true;
               router.push(`/catalog/${line.slug}`);
             }}
           >
@@ -139,6 +147,7 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                   className={styles.sheetName}
                   onClick={() => {
                     rememberOrigin(line.slug, 'cart');
+                    leavingForPlant = true;
                     onClose();
                   }}
                 >
