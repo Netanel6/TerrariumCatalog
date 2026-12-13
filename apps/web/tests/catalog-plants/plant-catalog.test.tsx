@@ -19,6 +19,7 @@ function repository(overrides: Partial<PlantRepository> = {}): PlantRepository {
   return {
     listCategories: async () => categories,
     listPlants: async () => plants,
+    listMisc: async () => [],
     findPlantBySlug: async () => undefined,
     ...overrides,
   };
@@ -92,6 +93,53 @@ describe('PlantCatalog', () => {
     expect(
       screen.queryByRole('heading', { name: 'Ficus quercifolia' }),
     ).toBeNull();
+  });
+
+  it('shows a plant under every category in its list', async () => {
+    const both = plants.map((plant) =>
+      plant.slug === 'ficus-quercifolia'
+        ? { ...plant, categoryIds: ['climbers', 'miniatures'] }
+        : plant,
+    );
+    renderCatalog(repository({ listPlants: async () => both }));
+    await screen.findByRole('heading', { name: 'Ficus quercifolia' });
+    fireEvent.click(screen.getByRole('button', { name: 'מיניאטוריים' }));
+    expect(
+      screen.getByRole('heading', { name: 'Ficus quercifolia' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Pyrrosia Nummularifolia' }),
+    ).toBeNull();
+  });
+
+  it('shows the misc list from its own collection, without detail links', async () => {
+    const misc = [
+      {
+        id: 'sample-clay-pot',
+        slug: 'clay-pot-small',
+        name: 'עציץ חרס קטן',
+        price: 25,
+        available: true,
+        description: 'עציץ לבדיקה',
+        images: [],
+      },
+    ];
+    renderCatalog(repository({ listMisc: async () => misc }));
+    await screen.findByRole('heading', { name: 'Pyrrosia Nummularifolia' });
+    fireEvent.click(screen.getByRole('button', { name: 'שונות' }));
+    expect(
+      screen.getByRole('heading', { name: 'עציץ חרס קטן' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Pyrrosia Nummularifolia' }),
+    ).toBeNull();
+    expect(screen.queryByRole('link', { name: 'עציץ חרס קטן' })).toBeNull();
+  });
+
+  it('hides the misc chip when the misc collection is empty', async () => {
+    renderCatalog();
+    await screen.findByRole('heading', { name: 'Pyrrosia Nummularifolia' });
+    expect(screen.queryByRole('button', { name: 'שונות' })).toBeNull();
   });
 
   it('disables the selection box for unavailable plants', async () => {

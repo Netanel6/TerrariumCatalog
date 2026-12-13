@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Price } from '@/core/designsystem/Price';
 import { Tag } from '@/core/designsystem/Tag';
-import type { Plant } from '../domain/Plant';
+import type { MiscItem, Plant } from '../domain/Plant';
 import { DescriptionClamp } from './DescriptionClamp';
 import { PlantImageSlider } from './PlantImageSlider';
 import type { SliderImage } from './PlantImageSlider';
@@ -18,13 +18,16 @@ export function PlantCard({
   selected,
   onToggle,
   onOpenImage,
+  detailLink = true,
 }: {
-  plant: Plant;
+  plant: Plant | MiscItem;
   images: readonly SliderImage[];
   shareUrl: string;
   selected: boolean;
   onToggle: (id: string) => void;
   onOpenImage: (index: number) => void;
+  /** Misc items have no detail page, so their name is plain text. */
+  detailLink?: boolean;
 }) {
   const onSale = plant.salePrice !== undefined && plant.salePrice < plant.price;
   return (
@@ -44,13 +47,17 @@ export function PlantCard({
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>
-          <Link
-            href={`/catalog/${plant.slug}`}
-            className={styles.titleLink}
-            onClick={() => rememberOrigin(plant.slug, 'catalog')}
-          >
-            {plant.name}
-          </Link>
+          {detailLink ? (
+            <Link
+              href={`/catalog/${plant.slug}`}
+              className={styles.titleLink}
+              onClick={() => rememberOrigin(plant.slug, 'catalog')}
+            >
+              {plant.name}
+            </Link>
+          ) : (
+            plant.name
+          )}
         </h3>
         <DescriptionClamp text={plant.description} />
         <div className={styles.footer}>

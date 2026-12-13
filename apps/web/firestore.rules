@@ -29,6 +29,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Non-plant items (pots, tools, ...). Same rules as plants.
+    match /misc/{miscId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Reserves share slugs so two plants cannot claim the same one.
     // Not needed by the public site, so it is admin-only.
     match /slugIndex/{slug} {
