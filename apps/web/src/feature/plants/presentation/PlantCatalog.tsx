@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Chip } from '@/core/designsystem/Chip';
-import type { Category, Plant } from '../domain/Plant';
+import type { Category, MiscItem, Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
 import { visibleCategories } from '../domain/categories';
@@ -24,9 +24,21 @@ import {
 type State =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; categories: Category[]; plants: Plant[] };
+  | {
+      status: 'ready';
+      categories: Category[];
+      plants: Plant[];
+      misc: MiscItem[];
+    };
 
 const ALL = 'all';
+/** Chip id of the misc list. Its items come from the `misc` collection, not from plants. */
+const MISC = 'misc';
+
+/** A misc item shaped as a card. The `misc:` prefix keeps its selection id apart from plant ids. */
+function miscAsCard(item: MiscItem): Plant {
+  return { ...item, id: `misc:${item.id}`, categoryIds: [MISC] };
+}
 
 /** What the catalog needs from the shared selection. Passed in by the route. */
 export type SelectionPort = Readonly<{
@@ -91,11 +103,16 @@ export function PlantCatalog({
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([repository.listCategories(), repository.listPlants()])
-      .then(([categories, plants]) => {
+    Promise.all([
+      repository.listCategories(),
+      repository.listPlants(),
+      repository.listMisc(),
+    ])
+      .then(([categories, plants, misc]) => {
         if (cancelled) return;
-        setState({ status: 'ready', categories, plants });
-        sync(plants.map((plant) => snapshotOf(plant, bucket)));
+        setState({ status: 'ready', categories, plants, misc });
+        const cards = [...plants, ...misc.map(miscAsCard)];
+        sync(cards.map((plant) => snapshotOf(plant, bucket)));
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error' });
@@ -113,14 +130,25 @@ export function PlantCatalog({
   }
 
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
-  const { categories, plants } = state;
-  const shown = visibleCategories(categories, plants);
-  const list = plants.filter(
-    (plant) => category === ALL || plant.categoryId === category,
+  const { categories, plants, misc } = state;
+  // Misc is its own chip, so it is left out of the category chips.
+  const shown = visibleCategories(categories, plants).filter(
+    (item) => item.id !== MISC,
+  );
+  const miscCards = misc.map(miscAsCard);
+  const miscName = categories.find((item) => item.id === MISC)?.name ?? 'שונות';
+  const list =
+    category === MISC
+      ? miscCards
+      : plants.filter(
+          (plant) => category === ALL || plant.categoryIds.includes(category),
+        );
+  const cardsById = new Map(
+    [...plants, ...miscCards].map((plant) => [plant.id, plant]),
   );
 
   function toggle(id: string) {
-    const plant = plants.find((item) => item.id === id);
+    const plant = cardsById.get(id);
     if (plant) selection.toggle(snapshotOf(plant, bucket));
   }
 
@@ -139,9 +167,18 @@ export function PlantCatalog({
             {item.name}
           </Chip>
         ))}
+        {miscCards.length > 0 ? (
+          <Chip selected={category === MISC} onClick={() => setCategory(MISC)}>
+            {miscName}
+          </Chip>
+        ) : null}
       </div>
       {list.length === 0 ? (
-        <p className={styles.empty}>אין צמחים בקטגוריה הזו כרגע.</p>
+        <p className={styles.empty}>
+          {category === MISC
+            ? 'אין פריטים בשונות כרגע.'
+            : 'אין צמחים בקטגוריה הזו כרגע.'}
+        </p>
       ) : (
         <ul className={styles.grid}>
           {list.map((plant) => (
@@ -160,6 +197,7 @@ export function PlantCatalog({
                 }
                 selected={selection.isSelected(plant.id)}
                 onToggle={toggle}
+                detailLink={category !== MISC}
                 onOpenImage={(index) =>
                   setViewer({ images: cardImages(plant, bucket), index })
                 }

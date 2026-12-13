@@ -1,10 +1,11 @@
-import type { Category, Plant, PlantImage } from '../domain/Plant';
+import type { Category, MiscItem, Plant, PlantImage } from '../domain/Plant';
 
 /** Shape of a Firestore plant document, as the admin app will write it. */
 export type PlantDocument = {
   slug: unknown;
   name: unknown;
-  categoryId: unknown;
+  categoryId?: unknown;
+  categoryIds?: unknown;
   price: unknown;
   salePrice?: unknown;
   available: unknown;
@@ -79,17 +80,35 @@ function decodeImages(documentId: string, value: unknown): PlantImage[] {
 }
 
 /**
- * Turns one Firestore document into a Plant. Throws PlantDataError on a wrong type.
- * Cross-document rules (unique slugs, known categories) are checked by validatePlants.
+ * Category list of a plant. Reads `categoryIds` (array). Until every document is migrated,
+ * a document that still has the old single `categoryId` text is read as a one-item list.
  */
-export function decodePlant(documentId: string, data: PlantDocument): Plant {
-  const plant: Plant = {
+function decodeCategoryIds(documentId: string, data: PlantDocument): string[] {
+  if (Array.isArray(data.categoryIds)) {
+    const ids = [
+      ...new Set(
+        data.categoryIds.map((value, index) =>
+          text(documentId, `categoryIds[${index}]`, value),
+        ),
+      ),
+    ];
+    if (ids.length === 0)
+      throw new PlantDataError(documentId, 'categoryIds must not be empty');
+    return ids;
+  }
+  return [text(documentId, 'categoryId', data.categoryId)];
+}
+
+/** Fields shared by plants and misc items. Throws PlantDataError on a wrong type. */
+function decodeItemFields(
+  documentId: string,
+  data: PlantDocument,
+): Omit<Plant, 'categoryIds'> {
+  const item = {
     id: documentId,
     slug: text(documentId, 'slug', data.slug),
     name: text(documentId, 'name', data.name),
-    categoryId: text(documentId, 'categoryId', data.categoryId),
     price: number(documentId, 'price', data.price),
-    available: data.available === true,
     description:
       optionalText(documentId, 'description', data.description) ?? '',
     images: decodeImages(documentId, data.images),
@@ -104,11 +123,31 @@ export function decodePlant(documentId: string, data: PlantDocument): Plant {
   const size = optionalText(documentId, 'size', data.size);
   const shareUrl = optionalText(documentId, 'shareUrl', data.shareUrl);
   return {
-    ...plant,
+    ...item,
+    available: data.available,
     ...(salePrice !== undefined ? { salePrice } : {}),
     ...(size !== undefined ? { size } : {}),
     ...(shareUrl !== undefined ? { shareUrl } : {}),
   };
+}
+
+/**
+ * Turns one Firestore document into a Plant. Throws PlantDataError on a wrong type.
+ * Cross-document rules (unique slugs, known categories) are checked by validatePlants.
+ */
+export function decodePlant(documentId: string, data: PlantDocument): Plant {
+  return {
+    ...decodeItemFields(documentId, data),
+    categoryIds: decodeCategoryIds(documentId, data),
+  };
+}
+
+/** Turns one `misc` document into a MiscItem. Misc items have no categories. */
+export function decodeMiscItem(
+  documentId: string,
+  data: PlantDocument,
+): MiscItem {
+  return decodeItemFields(documentId, data);
 }
 
 /**

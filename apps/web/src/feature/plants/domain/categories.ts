@@ -8,7 +8,7 @@ export function visibleCategories(
   categories: readonly Category[],
   plants: readonly Plant[],
 ): Category[] {
-  const used = new Set(plants.map((plant) => plant.categoryId));
+  const used = new Set(plants.flatMap((plant) => plant.categoryIds));
   return categories
     .filter((category) => used.has(category.id))
     .sort((a, b) => a.order - b.order);

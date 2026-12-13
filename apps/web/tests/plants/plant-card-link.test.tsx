@@ -7,7 +7,7 @@ const plant = {
   id: '1',
   slug: 'macodes-petola-small',
   name: 'Macodes Petola',
-  categoryId: 'other',
+  categoryIds: ['other'],
   price: 80,
   available: true,
   description: 'תיאור',

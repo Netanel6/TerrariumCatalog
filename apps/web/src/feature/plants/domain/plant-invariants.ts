@@ -40,8 +40,11 @@ export function validatePlants(
     slugs.add(plant.slug);
 
     if (!plant.name.trim()) fail('name is empty');
-    if (!categoryIds.has(plant.categoryId))
-      fail(`unknown category "${plant.categoryId}"`);
+    if (plant.categoryIds.length === 0) fail('plant has no category');
+    for (const categoryId of plant.categoryIds) {
+      if (!categoryIds.has(categoryId))
+        fail(`unknown category "${categoryId}"`);
+    }
 
     if (!Number.isInteger(plant.price) || plant.price <= 0) {
       fail('price must be a positive whole number');
