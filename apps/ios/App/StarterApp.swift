@@ -4,6 +4,10 @@ import SettingsFeature
 
 @main
 struct StarterApp: App {
+    init() {
+        FirebaseBootstrap.configureIfNeeded()
+    }
+
     var body: some Scene {
         WindowGroup { RootView(repository: DemoCatalogRepository()) }
     }
