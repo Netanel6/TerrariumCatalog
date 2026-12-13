@@ -1,11 +1,11 @@
 .figure {
   margin: 0;
-  position: relative;
   display: grid;
   gap: var(--space-3);
   justify-items: center;
 }
-/* Close button over the photo's top corner. Dark glass keeps it readable on any photo. */
+/* Close button on the viewer's outer frame, in the panel's top corner (the panel is the positioned
+   ancestor). It is outside the photo box, so the photo's size and crop do not change. Dark glass keeps it readable. */
 .close {
   position: absolute;
   inset-block-start: 8px;
@@ -39,6 +39,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* First button (previous) sits on the right in RTL, next on the left. */
+  /* First button (next) sits on the right in RTL, previous on the left. */
   direction: rtl;
 }

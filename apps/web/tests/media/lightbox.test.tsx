@@ -47,7 +47,7 @@ describe('Lightbox', () => {
     expect(screen.getByRole('img', { name: 'ב' })).toBeInTheDocument();
   });
 
-  it('puts previous first (right in RTL) and next second (left)', () => {
+  it('puts next first (right in RTL) and previous second (left)', () => {
     render(
       <Lightbox
         images={images}
@@ -59,7 +59,7 @@ describe('Lightbox', () => {
     const prev = screen.getByRole('button', { name: 'התמונה הקודמת' });
     const next = screen.getByRole('button', { name: 'התמונה הבאה' });
     expect(
-      prev.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
+      next.compareDocumentPosition(prev) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(prev.textContent).toBe('›');
     expect(next.textContent).toBe('‹');

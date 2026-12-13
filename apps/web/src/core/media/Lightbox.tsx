@@ -66,19 +66,19 @@ export function Lightbox({
           {count > 1 ? (
             <div className={styles.controls}>
               <IconButton
-                label="התמונה הקודמת"
-                onClick={() => onIndexChange((safeIndex - 1 + count) % count)}
+                label="התמונה הבאה"
+                onClick={() => onIndexChange((safeIndex + 1) % count)}
               >
-                ›
+                ‹
               </IconButton>
               <span aria-live="polite" dir="ltr">
                 {safeIndex + 1} / {count}
               </span>
               <IconButton
-                label="התמונה הבאה"
-                onClick={() => onIndexChange((safeIndex + 1) % count)}
+                label="התמונה הקודמת"
+                onClick={() => onIndexChange((safeIndex - 1 + count) % count)}
               >
-                ‹
+                ›
               </IconButton>
             </div>
           ) : null}
