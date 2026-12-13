@@ -4,7 +4,7 @@ import { useEffect, useState, type PointerEvent } from 'react';
 import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import styles from './about.module.css';
 
-/** Ported from the mockup: seven slots on a ring, autoplay every 3.5 s, swipe threshold 40 px. */
+/** Ported from the mockup: seven slots on a ring, autoplay every 3.5 s (turning the opposite way to the mockup), swipe threshold 40 px. */
 const SLOTS = 7;
 const INTERVAL_MS = 3500;
 const SWIPE_PX = 40;
@@ -33,7 +33,7 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
   useEffect(() => {
     if (count < 2 || paused || reduced) return;
     const timer = window.setInterval(() => {
-      setFront((f) => (f + 1) % SLOTS);
+      setFront((f) => (f - 1 + SLOTS) % SLOTS);
     }, INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [count, paused, reduced]);
@@ -55,7 +55,7 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
     const dx = event.clientX - swipeStart;
     setSwipeStart(null);
     if (Math.abs(dx) > SWIPE_PX) {
-      setFront((f) => (f + (dx < 0 ? 1 : -1) + SLOTS) % SLOTS);
+      setFront((f) => (f + (dx < 0 ? -1 : 1) + SLOTS) % SLOTS);
     }
   }
 

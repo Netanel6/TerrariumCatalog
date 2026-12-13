@@ -161,6 +161,37 @@
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   padding-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheetOut {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+  }
+}
+.dialogBottom {
+  animation: sheetIn 0.22s ease-out;
+}
+.dialogClosing {
+  animation: sheetOut 0.22s ease-in forwards;
+}
+.backdropClosing {
+  animation: fadeOut 0.22s ease-in forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogBottom,
+  .dialogClosing,
+  .backdropClosing {
+    animation-duration: 1ms;
+  }
+}
 .dialogTitle {
   margin: 0 0 var(--space-3);
   font-size: 1.4rem;

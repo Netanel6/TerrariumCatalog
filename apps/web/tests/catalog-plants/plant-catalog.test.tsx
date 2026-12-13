@@ -173,6 +173,28 @@ describe('PlantCatalog', () => {
     );
   });
 
+  it('opens the enlarged photo on the photo that was tapped', async () => {
+    const [first] = plants;
+    const threePhotos = {
+      ...first!,
+      images: [
+        { storagePath: 'plants/p/a.jpg', alt: 'תמונה ראשונה' },
+        { storagePath: 'plants/p/b.jpg', alt: 'תמונה שנייה' },
+        { storagePath: 'plants/p/c.jpg', alt: 'תמונה שלישית' },
+      ],
+    };
+    renderCatalog(repository({ listPlants: async () => [threePhotos] }));
+    fireEvent.click(await screen.findByRole('button', { name: 'תמונה 2' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'הגדל את התמונה: תמונה שנייה' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('2 / 3')).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('img', { name: 'תמונה שנייה' }),
+    ).toBeInTheDocument();
+  });
+
   it('shows no "more" button when a plant has no description', async () => {
     const [first] = plants;
     const withoutText = { ...first!, description: '' };

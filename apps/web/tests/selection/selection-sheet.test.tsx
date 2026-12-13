@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { decodeSiteContent } from '@/core/content/SiteContent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SELECTION_STORAGE_KEY } from '@/feature/selection/domain/selection';
@@ -25,6 +32,9 @@ function renderBar() {
 }
 
 const site = vi.hoisted(() => ({ value: null as unknown }));
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+
 vi.mock('@/core/content/useSiteContent', () => ({
   useSiteContent: () => site.value,
 }));
@@ -65,7 +75,9 @@ describe('SelectionBar and order sheet', () => {
       expect.stringContaining('https://wa.me/972525381565?text='),
     );
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
     expect(open).toHaveFocus();
   });
 
@@ -79,7 +91,9 @@ describe('SelectionBar and order sheet', () => {
     });
     expect(link).toHaveAttribute('href', '/catalog/macodes');
     fireEvent.click(link);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
     expect(
       screen.getByRole('button', { name: /פתיחת ההזמנה: 2 פריטים/ }),
     ).toBeInTheDocument();
@@ -112,6 +126,22 @@ describe('SelectionBar and order sheet', () => {
     expect(struck.some((text) => text?.includes('100'))).toBe(true);
   });
 
+  it('opens the plant page from anywhere on the row, but not from its controls', async () => {
+    renderBar();
+    fireEvent.click(
+      await screen.findByRole('button', { name: /פתיחת ההזמנה/ }),
+    );
+    const row = screen.getByText('Macodes').closest('li') as HTMLElement;
+    fireEvent.click(row.querySelector('img') as HTMLElement);
+    expect(push).toHaveBeenCalledWith('/catalog/macodes');
+    push.mockClear();
+    fireEvent.click(
+      await screen.findByRole('button', { name: /פתיחת ההזמנה/ }),
+    );
+    fireEvent.click(within(row).getByRole('button', { name: /הוסף אחד/ }));
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it('asks before removing a line at quantity 1', async () => {
     window.localStorage.setItem(
       SELECTION_STORAGE_KEY,
@@ -134,6 +164,8 @@ describe('SelectionBar and order sheet', () => {
     );
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
   });
 });

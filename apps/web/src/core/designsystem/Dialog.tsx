@@ -18,6 +18,8 @@ export function Dialog({
   children,
   placement = 'center',
   blur = false,
+  leading,
+  closing = false,
 }: {
   open: boolean;
   title: string;
@@ -27,6 +29,10 @@ export function Dialog({
   placement?: 'center' | 'bottom';
   /** Blurs the page behind the dialog instead of only dimming it (used by the image viewer). */
   blur?: boolean;
+  /** Content shown above the title, for example a close button. */
+  leading?: ReactNode;
+  /** Plays the exit animation. The caller keeps `open` true until it ends. */
+  closing?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -74,7 +80,7 @@ export function Dialog({
 
   return (
     <div
-      className={`${styles.dialogBackdrop} ${placement === 'bottom' ? styles.backdropBottom : ''} ${blur ? styles.backdropBlur : ''}`}
+      className={`${styles.dialogBackdrop} ${placement === 'bottom' ? styles.backdropBottom : ''} ${blur ? styles.backdropBlur : ''} ${closing ? styles.backdropClosing : ''}`}
       onClick={onClose}
     >
       <div
@@ -83,10 +89,11 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.dialog} ${placement === 'bottom' ? styles.dialogBottom : ''}`}
+        className={`${styles.dialog} ${placement === 'bottom' ? styles.dialogBottom : ''} ${closing ? styles.dialogClosing : ''}`}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
+        {leading}
         <h2 id={titleId} className={styles.dialogTitle}>
           {title}
         </h2>

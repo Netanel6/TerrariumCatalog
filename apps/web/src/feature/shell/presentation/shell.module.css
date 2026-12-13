@@ -10,15 +10,41 @@
   z-index: 1;
   align-self: center;
   padding-block: var(--space-4) var(--space-3);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
   font-size: 1.5rem;
   font-weight: 600;
   color: var(--ink);
   text-decoration: none;
 }
+.logo {
+  display: block;
+  block-size: 150px;
+  inline-size: auto;
+  max-inline-size: 86vw;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+.brand::before {
+  content: '';
+  position: absolute;
+  inset: -12px -28px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--paper) 55%, transparent);
+}
+@media (max-width: 480px) {
+  .logo {
+    block-size: 124px;
+  }
+}
 .nav {
   position: sticky;
   top: 0;
-  z-index: 30;
+  /* Below the dialog backdrop (20), so the blur covers the menu too. */
+  z-index: 19;
   display: flex;
   justify-content: center;
   gap: var(--space-5);
@@ -53,6 +79,10 @@
 }
 .footer a {
   color: var(--btn);
+}
+/* Hidden while the cart sheet is open (the sheet sets data-cart-open on the body). */
+:global(body[data-cart-open='true']) .fab {
+  display: none;
 }
 .fab {
   position: fixed;
