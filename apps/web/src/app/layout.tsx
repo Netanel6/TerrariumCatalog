@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { product } from '@/core/config/product';
 import { shop } from '@/core/config/shop';
+import { VinesHeader } from '@/feature/vines/presentation/VinesHeader';
 import { SiteFooter } from '@/feature/shell/presentation/SiteFooter';
 import { SiteHeader } from '@/feature/shell/presentation/SiteHeader';
 import { WhatsAppFab } from '@/feature/shell/presentation/WhatsAppFab';
@@ -20,7 +21,7 @@ export default function RootLayout({
         <a className="skipLink" href="#main">
           דלג לתוכן
         </a>
-        <SiteHeader />
+        <SiteHeader backdrop={<VinesHeader />} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

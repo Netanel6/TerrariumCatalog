@@ -1,0 +1,58 @@
+.clip {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 170px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.vines {
+  display: block;
+  width: 100%;
+  height: 170px;
+}
+.sway {
+  animation: sway 7s ease-in-out infinite;
+}
+.vines[data-paused='true'] .sway {
+  animation-play-state: paused;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.3deg);
+  }
+  50% {
+    transform: rotate(1.3deg);
+  }
+}
+/* Flowers stay hidden until a regrowth ends, then bloom once. */
+.flower {
+  opacity: 0;
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.bloom .flower {
+  animation: bloom 1s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-50deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+/* Reduced motion: full vines, flowers visible, nothing moves. */
+.still .flower {
+  opacity: 1;
+  transform: none;
+}
+.still .sway,
+.vines[data-paused='true'] .sway {
+  animation: none;
+}
