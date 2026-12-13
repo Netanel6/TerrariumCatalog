@@ -5,6 +5,8 @@ import { useEffect } from 'react';
  * restore the old scroll position, or it would undo the scroll on the page being opened.
  */
 let leavingForPage = false;
+/** The scroll place the page goes back to when the open lock closes; null when nothing is locked. */
+let lockedY: number | null = null;
 
 /** Call just before navigating away from a dialog, so the scroll is not put back. */
 export function markLeavingForPage(): void {
@@ -19,6 +21,7 @@ export function useScrollLock(locked: boolean): void {
   useEffect(() => {
     if (!locked) return;
     const scrollY = window.scrollY;
+    lockedY = scrollY;
     const body = document.body;
     const previous = {
       position: body.style.position,
@@ -43,9 +46,28 @@ export function useScrollLock(locked: boolean): void {
       body.style.top = previous.top;
       body.style.left = previous.left;
       body.style.width = previous.width;
-      if (!leavingForPage) window.scrollTo(0, scrollY);
+      const place = lockedY ?? scrollY;
+      lockedY = null;
+      if (!leavingForPage) window.scrollTo(0, place);
       leavingForPage = false;
       html.style.scrollBehavior = behavior;
     };
   }, [locked]);
+}
+
+/**
+ * Brings an element to the middle of the screen. While a dialog holds the page locked, the page
+ * cannot scroll, so the lock's saved place is moved instead; otherwise the element is scrolled into view.
+ */
+export function scrollElementToCenter(element: HTMLElement): void {
+  if (lockedY === null) {
+    element.scrollIntoView({ block: 'center' });
+    return;
+  }
+  // While locked, the element's position is measured from the fixed body, so the page place is added back.
+  const rect = element.getBoundingClientRect();
+  const pageTop = rect.top + lockedY;
+  const target = Math.max(0, pageTop - (window.innerHeight - rect.height) / 2);
+  lockedY = target;
+  document.body.style.top = `-${target}px`;
 }

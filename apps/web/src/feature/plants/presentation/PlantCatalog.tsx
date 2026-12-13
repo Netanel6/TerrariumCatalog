@@ -12,6 +12,7 @@ import { plantShareUrl } from './plant-text';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
 import { clearReturnSlug, readReturnSlug } from '@/core/navigation/return-trip';
+import { scrollElementToCenter } from '@/core/designsystem/useScrollLock';
 
 type State =
   | { status: 'loading' }
@@ -57,10 +58,10 @@ export function PlantCatalog({
     const slug = readReturnSlug();
     if (!slug) return;
     // Images and fonts settle after the first scroll, so the card is brought back again shortly after.
-    const bring = () =>
-      document
-        .getElementById(`plant-${slug}`)
-        ?.scrollIntoView({ block: 'center' });
+    const bring = () => {
+      const card = document.getElementById(`plant-${slug}`);
+      if (card) scrollElementToCenter(card);
+    };
     bring();
     const timers = [
       window.setTimeout(bring, 350),
