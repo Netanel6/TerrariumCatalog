@@ -122,7 +122,14 @@ export function Dialog({
         ) : null}
         <div className={placement === 'bottom' ? styles.dialogHead : undefined}>
           {leading}
-          <h2 id={titleId} className={styles.dialogTitle}>
+          <h2
+            id={titleId}
+            className={
+              showClose
+                ? `${styles.dialogTitle} ${styles.dialogTitleBesideClose}`
+                : styles.dialogTitle
+            }
+          >
             {title}
           </h2>
         </div>

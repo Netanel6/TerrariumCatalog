@@ -9,7 +9,9 @@
   inline-size: min(92vw, 640px);
   block-size: min(60vh, 520px);
   max-inline-size: 100%;
-  object-fit: contain;
+  /* Fills the frame edge to edge; the frame's rounded corners crop the photo. Cover keeps the ratio, so nothing is distorted. */
+  object-fit: cover;
+  display: block;
   background: var(--sage);
   border-radius: var(--radius-md, 12px);
 }
