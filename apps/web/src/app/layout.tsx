@@ -21,6 +21,13 @@ export default function RootLayout({
       <head>
         {/* Opts out of browser auto-darkening, which darkened some cards and not others. */}
         <meta name="color-scheme" content="light" />
+        {/* Coming back to the catalog from a plant: hide the page until the catalog is back at the
+            place the visitor left, so the top of the page never shows. Runs before first paint. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{if(sessionStorage.getItem('terrarium.restoreY.v1')!==null){history.scrollRestoration='manual';document.documentElement.setAttribute('data-returning','');setTimeout(function(){document.documentElement.removeAttribute('data-returning')},2500);}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body>
         <SelectionProvider>

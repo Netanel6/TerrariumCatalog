@@ -66,6 +66,9 @@ export function PlantCatalog({
     if (!slug) return;
     // Images and fonts settle after the first scroll, so the card is brought back again shortly after.
     const exactY = readReturnY();
+    // The page was hidden on the way back (see the head script). Show it once the place is set.
+    const reveal = () =>
+      document.documentElement.removeAttribute('data-returning');
     const bring = () => {
       if (exactY !== null) {
         scrollPageTo(exactY);
@@ -75,6 +78,7 @@ export function PlantCatalog({
       if (card) scrollElementToCenter(card);
     };
     bring();
+    requestAnimationFrame(reveal);
     const timers = [
       window.setTimeout(bring, 350),
       window.setTimeout(() => {
