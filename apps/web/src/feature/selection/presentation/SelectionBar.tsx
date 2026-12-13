@@ -2,17 +2,17 @@
 
 import { useState, type CSSProperties } from 'react';
 import { shop } from '@/core/config/shop';
-import { Lightbox } from '@/core/media/Lightbox';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
 import { OrderSheet } from './OrderSheet';
+import { PlantViewer } from './PlantViewer';
 import styles from './selection.module.css';
 
 /** Bottom bar, shown only when something is selected. Matches the mockup's order bar. */
 export function SelectionBar() {
   const { lines, count, total } = useSelection();
   const [open, setOpen] = useState(false);
-  const [viewing, setViewing] = useState<number | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   if (count === 0) return null;
 
   // Every selected plant gets a thumbnail. The overlap grows with the count so the stack stays inside the bar.
@@ -25,10 +25,7 @@ export function SelectionBar() {
           ? 18
           : 24;
   const stackStyle = { '--overlap': `${overlap}px` } as CSSProperties;
-  const viewerImages = lines.map((line) => ({
-    url: line.imageUrl,
-    alt: line.name,
-  }));
+  const viewingLine = lines.find((line) => line.plantId === viewing) ?? null;
   const message = buildOrderMessage(lines, total);
 
   return (
@@ -64,13 +61,13 @@ export function SelectionBar() {
             </span>
           </button>
           <div className={styles.thumbs} style={stackStyle}>
-            {lines.map((line, index) => (
+            {lines.map((line) => (
               <button
                 key={line.plantId}
                 type="button"
                 className={styles.thumbButton}
                 aria-label={`הגדל את התמונה: ${line.name}`}
-                onClick={() => setViewing(index)}
+                onClick={() => setViewing(line.plantId)}
               >
                 {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,12 +86,7 @@ export function SelectionBar() {
         </a>
       </div>
       <OrderSheet open={open} onClose={() => setOpen(false)} />
-      <Lightbox
-        images={viewerImages}
-        index={viewing}
-        onIndexChange={setViewing}
-        onClose={() => setViewing(null)}
-      />
+      <PlantViewer line={viewingLine} onClose={() => setViewing(null)} />
     </>
   );
 }

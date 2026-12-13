@@ -15,6 +15,8 @@ const macodes: PlantSnapshot = {
   name: 'Macodes',
   unitPrice: 80,
   imageUrl: 'https://img/1.jpg',
+  images: ['https://img/1.jpg', 'https://img/1b.jpg'],
+  description: 'תיאור קצר',
   available: true,
 };
 const moss: PlantSnapshot = {
@@ -54,6 +56,8 @@ describe('selection reducer', () => {
         name: 'Macodes',
         unitPrice: 80,
         imageUrl: 'https://img/1.jpg',
+        images: ['https://img/1.jpg', 'https://img/1b.jpg'],
+        description: 'תיאור קצר',
         quantity: 1,
       },
     ]);
@@ -133,5 +137,36 @@ describe('parseStoredLines', () => {
     ]);
     expect(lines.map((l) => l.plantId)).toEqual(['1']);
     expect(parseStoredLines('not a list')).toEqual([]);
+  });
+});
+
+describe('selection photos and description', () => {
+  it('reads an older saved line as one photo and no description', () => {
+    const [line] = parseStoredLines([
+      {
+        plantId: '9',
+        name: 'Old',
+        unitPrice: 10,
+        imageUrl: 'https://img/9.jpg',
+        quantity: 1,
+      },
+    ]);
+    expect(line?.images).toEqual(['https://img/9.jpg']);
+    expect(line?.description).toBe('');
+  });
+
+  it('refreshes photos and description on sync', () => {
+    const state = selectionReducer(
+      { lines: [] },
+      { type: 'add', plant: macodes },
+    );
+    const next = selectionReducer(state, {
+      type: 'sync',
+      plants: [
+        { ...macodes, description: 'חדש', images: ['https://img/new.jpg'] },
+      ],
+    });
+    expect(next.lines[0]?.description).toBe('חדש');
+    expect(next.lines[0]?.images).toEqual(['https://img/new.jpg']);
   });
 });
