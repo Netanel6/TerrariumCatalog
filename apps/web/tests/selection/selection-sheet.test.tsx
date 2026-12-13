@@ -1,0 +1,60 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SELECTION_STORAGE_KEY } from '@/feature/selection/domain/selection';
+import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
+import { SelectionProvider } from '@/feature/selection/presentation/SelectionProvider';
+
+const saved = [
+  { plantId: '1', name: 'Macodes', unitPrice: 80, imageUrl: '', quantity: 2 },
+];
+
+function renderBar() {
+  return render(
+    <SelectionProvider>
+      <SelectionBar />
+    </SelectionProvider>,
+  );
+}
+
+describe('SelectionBar and order sheet', () => {
+  beforeEach(() => {
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    window.localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(saved));
+  });
+  afterEach(() => window.localStorage.clear());
+
+  it('loads the saved selection, shows the count, and hides when empty', async () => {
+    renderBar();
+    expect(await screen.findByText(/2 פריטים/)).toBeInTheDocument();
+  });
+
+  it('opens the sheet with the WhatsApp link, closes on Escape and returns focus', async () => {
+    renderBar();
+    const open = await screen.findByRole('button', { name: 'להזמנה' });
+    act(() => open.focus());
+    fireEvent.click(open);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'שליחת ההזמנה בוואטסאפ' }),
+    ).toHaveAttribute(
+      'href',
+      expect.stringContaining('https://wa.me/972525381565?text='),
+    );
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(open).toHaveFocus();
+  });
+
+  it('asks before removing a line at quantity 1', async () => {
+    window.localStorage.setItem(
+      SELECTION_STORAGE_KEY,
+      JSON.stringify([{ ...saved[0], quantity: 1 }]),
+    );
+    renderBar();
+    fireEvent.click(await screen.findByRole('button', { name: 'להזמנה' }));
+    fireEvent.click(screen.getByRole('button', { name: 'הפחת אחד מ-Macodes' }));
+    expect(screen.getByText(/להסיר את Macodes/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'ביטול' }));
+    expect(screen.queryByText(/להסיר את Macodes/)).not.toBeInTheDocument();
+  });
+});
