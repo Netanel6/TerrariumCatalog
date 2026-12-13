@@ -35,6 +35,18 @@ function renderDetail(found = true) {
   );
 }
 
+describe('PlantDetail back link', () => {
+  it('shows a link to the catalog above the plant title', async () => {
+    renderDetail();
+    const link = await screen.findByRole('link', { name: 'חזרה לקטלוג' });
+    expect(link).toHaveAttribute('href', '/catalog');
+    const title = screen.getByRole('heading', { name: plant.name });
+    expect(
+      link.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+});
+
 describe('slugFromPath', () => {
   it('reads the slug from a plant URL and ignores the list page', () => {
     expect(slugFromPath('/catalog/macodes-petola-small')).toBe(
@@ -85,7 +97,7 @@ describe('PlantDetail', () => {
 
   it('opens the lightbox on the current photo and closes it with Escape', async () => {
     renderDetail();
-    fireEvent.click(await screen.findByRole('button', { name: 'הבאה' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'תמונה 2' }));
     fireEvent.click(
       screen.getByRole('button', { name: /הגדל את התמונה: תמונה ב/ }),
     );

@@ -1,4 +1,6 @@
 .header {
+  /* Height of the vine strip. The logo overlaps its lower half, so the two must share one value. */
+  --vine-h: clamp(64px, 17vw, 200px);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -9,6 +11,8 @@
   position: relative;
   z-index: 1;
   align-self: center;
+  /* Pulls the logo up into the vines, so they run around it. */
+  margin-block-start: calc(var(--vine-h) * -0.5);
   padding-block: var(--space-4) var(--space-3);
   display: grid;
   place-items: center;
@@ -30,10 +34,21 @@
 .brand::before {
   content: '';
   position: absolute;
-  inset: -12px -28px;
+  inset: -48px -72px;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--paper) 55%, transparent);
+  /* Solid paper behind the logo, then a soft fade that thins the vines around it. */
+  background: radial-gradient(
+    closest-side,
+    var(--paper) 50%,
+    rgb(245 241 232 / 0.6) 75%,
+    transparent
+  );
+}
+@media (max-width: 600px) {
+  .header {
+    --vine-h: 88px;
+  }
 }
 @media (max-width: 480px) {
   .logo {

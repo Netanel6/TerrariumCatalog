@@ -39,16 +39,12 @@
   color: var(--moss);
   font-size: 15px;
 }
-.callout {
+.callRow {
   display: grid;
-  padding: var(--space-4);
-  border-radius: var(--radius-card, 20px);
-  background: var(--sage);
-  box-shadow: 0 6px 16px rgb(31 51 39 / 0.1);
+  justify-items: center;
 }
-/* Same pill button as the About page's WhatsApp call-out. */
+/* The same oval button as the About page's WhatsApp call-out, without its frame. */
 .callLink {
-  justify-self: start;
   color: var(--paper);
   background: var(--btn);
   border-radius: 999px;

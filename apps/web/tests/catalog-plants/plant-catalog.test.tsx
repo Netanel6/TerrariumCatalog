@@ -189,7 +189,9 @@ describe('PlantCatalog', () => {
       screen.getByRole('button', { name: 'הגדל את התמונה: תמונה שנייה' }),
     );
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('2 / 3')).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('button', { name: 'תמונה 2' }),
+    ).toHaveAttribute('aria-current', 'true');
     expect(
       within(dialog).getByRole('img', { name: 'תמונה שנייה' }),
     ).toBeInTheDocument();

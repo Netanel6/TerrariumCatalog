@@ -142,6 +142,7 @@
   -webkit-backdrop-filter: blur(10px);
 }
 .dialog {
+  position: relative;
   width: min(92vw, 640px);
   max-height: 80vh;
   overflow: auto;
@@ -155,10 +156,33 @@
   align-items: flex-end;
   padding: 0;
 }
+/* Close button on the panel's outer frame, top corner, over the panel padding. Dark glass keeps it readable on any photo. */
+.dialogClose {
+  position: absolute;
+  inset-block-start: 8px;
+  /* Logical start: the opposite corner to where it was (the panel is right-to-left, so this is the top-right). */
+  inset-inline-start: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+.dialogClose:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .dialogBottom {
   width: 100%;
   max-height: 85vh;
   border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding-block-start: 0;
   padding-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }
 @keyframes sheetIn {
@@ -192,10 +216,30 @@
     animation-duration: 1ms;
   }
 }
+/* A bottom sheet keeps its close button and title in view while its content scrolls.
+   The head is full width and opaque, so rows scroll under it with no see-through gap at the top. */
+.dialogHead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: calc(var(--space-5) * -1);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  background: var(--card);
+  border-block-end: 1px solid var(--border);
+}
 .dialogTitle {
   margin: 0 0 var(--space-3);
   font-size: 1.4rem;
   font-weight: 600;
+}
+/* With a close button in the corner, the title keeps clear of it (the title starts at the right in RTL). */
+/* Empty row above a photo, the height of the title, when the title is only for screen readers. */
+.titleSpacer {
+  block-size: 36px;
+  margin-block-end: var(--space-3);
+}
+.dialogTitleBesideClose {
+  padding-inline-start: 52px;
 }
 .feedback {
   padding: 5rem 1.5rem;

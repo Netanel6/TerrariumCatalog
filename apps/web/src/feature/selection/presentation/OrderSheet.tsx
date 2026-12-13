@@ -9,41 +9,13 @@ import { Dialog } from '@/core/designsystem/Dialog';
 import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
+import { rememberOrigin } from '@/core/navigation/return-trip';
+import { markLeavingForPage } from '@/core/designsystem/useScrollLock';
 import { useSelection } from './SelectionProvider';
 import styles from './selection.module.css';
 
 /** Time the sheet needs to slide out. Matches the closing animation in primitives.module.css. */
 const CLOSE_MS = 220;
-
-/** Lock body scroll with a fixed position: overflow hidden alone does not work on iOS Safari. */
-function useBodyScrollLock(locked: boolean) {
-  useEffect(() => {
-    if (!locked) return;
-    const scrollY = window.scrollY;
-    const body = document.body;
-    const previous = {
-      position: body.style.position,
-      top: body.style.top,
-      width: body.style.width,
-    };
-    body.dataset.cartOpen = 'true';
-    body.style.position = 'fixed';
-    body.style.top = `-${scrollY}px`;
-    body.style.width = '100%';
-    return () => {
-      // The page sets scroll-behavior: smooth, so restoring the position would animate from the top.
-      delete body.dataset.cartOpen;
-      const html = document.documentElement;
-      const behavior = html.style.scrollBehavior;
-      html.style.scrollBehavior = 'auto';
-      body.style.position = previous.position;
-      body.style.top = previous.top;
-      body.style.width = previous.width;
-      window.scrollTo(0, scrollY);
-      html.style.scrollBehavior = behavior;
-    };
-  }, [locked]);
-}
 
 export function OrderSheet({
   open,
@@ -71,7 +43,6 @@ export function OrderSheet({
     if (open && count === 0) onClose();
   }, [open, count, onClose]);
 
-  useBodyScrollLock(visible);
   return (
     <Dialog
       open={visible}
@@ -88,13 +59,13 @@ export function OrderSheet({
         </div>
       }
     >
-      <SheetContent onClose={onClose} />
+      <SheetContent />
     </Dialog>
   );
 }
 
 /** Mounted only while the sheet is open, so a pending removal resets on close. */
-function SheetContent({ onClose }: { onClose: () => void }) {
+function SheetContent() {
   const router = useRouter();
   const { lines, total, inc, dec, remove } = useSelection();
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -119,7 +90,9 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 )
               )
                 return;
-              onClose();
+              // The cart stays as it is: the plant page hides it, and going back brings it back.
+              rememberOrigin(line.slug, 'cart');
+              markLeavingForPage();
               router.push(`/catalog/${line.slug}`);
             }}
           >
@@ -130,7 +103,10 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 <Link
                   href={`/catalog/${line.slug}`}
                   className={styles.sheetName}
-                  onClick={onClose}
+                  onClick={() => {
+                    rememberOrigin(line.slug, 'cart');
+                    markLeavingForPage();
+                  }}
                 >
                   {line.name}
                 </Link>
@@ -138,8 +114,7 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 <span className={styles.sheetName}>{line.name}</span>
               )}
               <span className={styles.perUnit}>
-                <Price price={line.regularPrice} salePrice={line.unitPrice} />{' '}
-                ליחידה
+                <Price price={line.regularPrice} salePrice={line.unitPrice} />
               </span>
             </div>
             <div
@@ -173,13 +148,20 @@ function SheetContent({ onClose }: { onClose: () => void }) {
             </button>
             {confirmId === line.plantId ? (
               <span className={styles.confirm}>
-                להסיר את {line.name} מההזמנה?{' '}
-                <Button variant="primary" onClick={() => remove(line.plantId)}>
-                  הסר
-                </Button>{' '}
-                <Button variant="ghost" onClick={() => setConfirmId(null)}>
-                  ביטול
-                </Button>
+                <span className={styles.confirmText}>
+                  להסיר את {line.name} מההזמנה?
+                </span>
+                <span className={styles.confirmActions}>
+                  <Button
+                    variant="primary"
+                    onClick={() => remove(line.plantId)}
+                  >
+                    הסר
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirmId(null)}>
+                    ביטול
+                  </Button>
+                </span>
               </span>
             ) : null}
           </li>

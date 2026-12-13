@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties } from 'react';
+import { usePathname } from 'next/navigation';
+import { clearReopenCart, hasReopenCart } from '@/core/navigation/return-trip';
 import { useSiteContent } from '@/core/content/useSiteContent';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
@@ -17,6 +19,35 @@ export function SelectionBar() {
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  // Back from a plant opened from the cart: the catalog reopens the cart once per visit.
+  const [seenPath, setSeenPath] = useState<string | null>(null);
+  // The cart was open when a line opened its plant page. It waits there, hidden, and comes back on the catalog.
+  const [resumeCart, setResumeCart] = useState(false);
+  // True while the cart waits hidden on a plant page; a tap on the bar's cart button shows it there.
+  const [hiddenOnPlant, setHiddenOnPlant] = useState(false);
+  const onPlantPage = (pathname ?? '').startsWith('/catalog/');
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    if (onPlantPage) {
+      if (open) {
+        setResumeCart(true);
+        setHiddenOnPlant(true);
+      }
+    } else if (pathname === '/catalog') {
+      if (resumeCart || hasReopenCart()) setOpen(true);
+      setResumeCart(false);
+      setHiddenOnPlant(false);
+    } else {
+      // Any other page closes the cart, so it never comes back uninvited.
+      setOpen(false);
+      setResumeCart(false);
+      setHiddenOnPlant(false);
+    }
+  }
+  useEffect(() => {
+    if (pathname === '/catalog') clearReopenCart();
+  }, [pathname]);
 
   // Publishes the bar's height so the WhatsApp button can sit above it. Removed when the bar goes.
   useEffect(() => {
@@ -66,6 +97,7 @@ export function SelectionBar() {
               onClick={() => {
                 // The enlarged photo sits over the bar; close it first so the cart can open.
                 setViewing(null);
+                setHiddenOnPlant(false);
                 setOpen(true);
               }}
             >
@@ -120,7 +152,10 @@ export function SelectionBar() {
           ) : null}
         </div>
       ) : null}
-      <OrderSheet open={open} onClose={() => setOpen(false)} />
+      {/* Not mounted while it waits hidden on a plant page, so it cannot sit over the plant. */}
+      {!onPlantPage || (open && !hiddenOnPlant) ? (
+        <OrderSheet open={open} onClose={() => setOpen(false)} />
+      ) : null}
       <PlantViewer line={viewingLine} onClose={() => setViewing(null)} />
     </>
   );

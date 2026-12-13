@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Dialog } from '@/core/designsystem/Dialog';
-import { IconButton } from '@/core/designsystem/IconButton';
 import type { SelectionLine } from '../domain/selection';
 import styles from './selection.module.css';
 
@@ -23,6 +22,7 @@ export function PlantViewer({
       title={line?.name ?? ''}
       onClose={onClose}
       blur
+      showClose
     >
       {line ? <PlantViewerBody key={line.plantId} line={line} /> : null}
     </Dialog>
@@ -36,34 +36,68 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
   const [photo, setPhoto] = useState(0);
   const current = Math.min(photo, Math.max(count - 1, 0));
   const src = photos[current];
+  const photoLabel = line.imageLabels?.[current] ?? '';
+  const swipeStart = useRef<number | null>(null);
+
+  function turn(step: 1 | -1) {
+    setPhoto((current + step + count) % count);
+  }
+
+  // Finger or mouse: a right drag shows the next photo, as on the catalog and the enlarged view.
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    swipeStart.current = event.clientX;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (start === null || count < 2) return;
+    const dx = event.clientX - start;
+    if (Math.abs(dx) > 40) turn(dx > 0 ? 1 : -1);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (count < 2) return;
+    if (event.key === 'ArrowRight') turn(-1);
+    else if (event.key === 'ArrowLeft') turn(1);
+    else return;
+    event.preventDefault();
+  }
 
   return (
     <div className={styles.pviewer}>
-      <div className={styles.pphoto}>
+      <div
+        className={styles.pphoto}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          swipeStart.current = null;
+        }}
+        onKeyDown={onKeyDown}
+      >
         {src ? (
           // Storage photo; next/image would need a loader config for these URLs.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={line.name} className={styles.pimg} />
         ) : null}
+        {photoLabel ? (
+          // The label of the photo on show, centred at the bottom above the dots.
+          <div className={styles.pimageLabelRow} key={current}>
+            <span className={styles.pimageLabel}>{photoLabel}</span>
+          </div>
+        ) : null}
         {count > 1 ? (
           <>
-            <IconButton
-              label="התמונה הקודמת"
-              onClick={() => setPhoto((current - 1 + count) % count)}
-            >
-              ›
-            </IconButton>
-            <IconButton
-              label="התמונה הבאה"
-              onClick={() => setPhoto((current + 1) % count)}
-            >
-              ‹
-            </IconButton>
-            <div className={styles.pdots} aria-hidden="true">
+            <div className={styles.pdots} role="group" aria-label="בחירת תמונה">
               {photos.map((_, i) => (
-                <span
+                <button
                   key={i}
+                  type="button"
                   className={i === current ? styles.pdotOn : styles.pdot}
+                  aria-label={`תמונה ${i + 1}`}
+                  aria-current={i === current ? 'true' : undefined}
+                  onClick={() => setPhoto(i)}
                 />
               ))}
             </div>

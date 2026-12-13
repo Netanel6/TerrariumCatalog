@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/core/designsystem/Button';
 import { Price } from '@/core/designsystem/Price';
 import { Lightbox } from '@/core/media/Lightbox';
 import type { Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
+import { plantShareUrl } from './plant-text';
+import {
+  prepareReturn,
+  rememberPlantVisit,
+} from '@/core/navigation/return-trip';
+import { ShareButton } from './ShareButton';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
 
@@ -39,6 +46,13 @@ export function PlantDetail({
   const [state, setState] = useState<State>({ status: 'loading' });
   const [photo, setPhoto] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
+  const swipeStart = useRef<number | null>(null);
+  const swiped = useRef(false);
+
+  // Record the way back as soon as the page opens, so browser back also returns to this card.
+  useEffect(() => {
+    rememberPlantVisit(slug);
+  }, [slug]);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,44 +81,106 @@ export function PlantDetail({
     url: publicImageUrl(bucket, image.storagePath),
     alt: image.alt || plant.name,
     ...(image.caption ? { caption: image.caption } : {}),
+    ...(image.label ? { label: image.label } : {}),
   }));
   const current = images[photo] ?? images[0];
   const chosen = selection.isSelected(plant.id);
 
   return (
     <article className={styles.detail}>
+      <Link
+        href="/catalog"
+        className={styles.backLink}
+        onClick={(event) => {
+          // Came from the catalog or the cart in this visit: go back in history, exactly as the
+          // browser's back button does, so the catalog is not loaded again from the top.
+          if (prepareReturn(slug) && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+          }
+        }}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M9 6l6 6-6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        חזרה לקטלוג
+      </Link>
       <h1>{plant.name}</h1>
       {current ? (
         <div className={styles.gallery}>
-          <button
-            type="button"
-            className={styles.galleryImage}
-            onClick={() => setZoom(photo)}
-            aria-label={`הגדל את התמונה: ${current.alt}`}
+          <div
+            className={styles.galleryFrame}
+            onPointerDown={(event) => {
+              swipeStart.current = event.clientX;
+              swiped.current = false;
+            }}
+            onPointerUp={(event) => {
+              if (swipeStart.current === null || images.length < 2) return;
+              const dx = event.clientX - swipeStart.current;
+              swipeStart.current = null;
+              if (Math.abs(dx) > 40) {
+                swiped.current = true;
+                setPhoto(
+                  dx > 0
+                    ? (photo + 1) % images.length
+                    : (photo - 1 + images.length) % images.length,
+                );
+              }
+            }}
           >
-            {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.url} alt={current.alt} />
-          </button>
-          {images.length > 1 ? (
-            <div className={styles.galleryNav}>
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  setPhoto((photo - 1 + images.length) % images.length)
+            <button
+              type="button"
+              className={styles.galleryImage}
+              onClick={() => {
+                // A swipe ends on the photo too; it must not open the enlarged view.
+                if (swiped.current) {
+                  swiped.current = false;
+                  return;
                 }
-              >
-                הקודמת
-              </Button>
-              <span aria-live="polite">
-                {photo + 1} / {images.length}
-              </span>
-              <Button
-                variant="ghost"
-                onClick={() => setPhoto((photo + 1) % images.length)}
-              >
-                הבאה
-              </Button>
+                setZoom(photo);
+              }}
+              aria-label={`הגדל את התמונה: ${current.alt}`}
+            >
+              {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={current.url} alt={current.alt} />
+            </button>
+            {current.label ? (
+              // The label of the photo on show; it changes with the photo.
+              <div className={styles.imageLabelLowRow} key={photo}>
+                <span className={styles.imageLabel}>{current.label}</span>
+              </div>
+            ) : null}
+          </div>
+          {images.length > 1 ? (
+            <div
+              className={styles.galleryDots}
+              role="group"
+              aria-label="בחירת תמונה"
+            >
+              {images.map((image, i) => (
+                <button
+                  key={image.url}
+                  type="button"
+                  className={`${styles.dot} ${i === photo ? styles.dotOn : ''}`}
+                  aria-label={`תמונה ${i + 1}`}
+                  aria-current={i === photo ? 'true' : undefined}
+                  onClick={() => setPhoto(i)}
+                />
+              ))}
             </div>
           ) : null}
         </div>
@@ -114,8 +190,17 @@ export function PlantDetail({
         <Price price={plant.price} salePrice={plant.salePrice} />
       </p>
       {plant.description ? (
-        <p className={styles.description}>{plant.description}</p>
+        <p className={styles.detailDescription}>{plant.description}</p>
       ) : null}
+      <div className={styles.detailShare}>
+        <ShareButton
+          url={plantShareUrl(
+            plant,
+            typeof window === 'undefined' ? '' : window.location.origin,
+          )}
+          name={plant.name}
+        />
+      </div>
       {plant.available ? (
         <div className={styles.detailAction}>
           <Button

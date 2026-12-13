@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import styles from './plants.module.css';
 
-export type SliderImage = Readonly<{ url: string; alt: string }>;
+export type SliderImage = Readonly<{
+  url: string;
+  alt: string;
+  label?: string;
+}>;
 
 const AUTO_MS = 3500;
 const SWIPE_PX = 40;
@@ -73,7 +77,7 @@ export function PlantImageSlider({
         startX.current = null;
         if (Math.abs(delta) > SWIPE_PX) {
           swiped.current = true;
-          setIndex((i) => (i + (delta < 0 ? 1 : -1) + count) % count);
+          setIndex((i) => (i + (delta > 0 ? 1 : -1) + count) % count);
         }
       }}
     >
@@ -89,13 +93,18 @@ export function PlantImageSlider({
           onOpen?.(index);
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.sliderImage}
-          src={current.url}
-          alt=""
-          draggable={false}
-        />
+        {/* Photos stack on the same spot and cross-fade; the one on show is opaque. */}
+        {images.map((image, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={image.url}
+            className={`${styles.sliderImage} ${i === index ? styles.sliderImageOn : ''}`}
+            src={image.url}
+            alt=""
+            aria-hidden={i === index ? undefined : true}
+            draggable={false}
+          />
+        ))}
       </button>
       {count > 1 ? (
         <div className={styles.dots} role="group" aria-label="בחירת תמונה">
@@ -109,6 +118,12 @@ export function PlantImageSlider({
               onClick={() => setIndex(i)}
             />
           ))}
+        </div>
+      ) : null}
+      {current.label ? (
+        // The label belongs to the photo on show, so it changes with the photo.
+        <div className={styles.imageLabelRow} key={index}>
+          <span className={styles.imageLabel}>{current.label}</span>
         </div>
       ) : null}
     </div>

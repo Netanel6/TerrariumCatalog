@@ -79,15 +79,21 @@ describe('AboutScreen', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('shows seven slots and turns the ring on the arrows, fading the far slots', () => {
+  it('shows seven slots, fading the far ones, and opens only the front photo', () => {
     render(<AboutScreen content={content()} bucket={BUCKET} />);
     const pos = () =>
       Array.from(
         document.querySelectorAll<HTMLElement>('button[data-pos]'),
       ).map((el) => el.dataset.pos);
     expect(pos()).toEqual(['c0', 'c1', 'c2', 'hidr', 'hidl', 'cm2', 'cm1']);
-    fireEvent.click(screen.getByRole('button', { name: 'תמונה 2 מתוך 7' }));
-    expect(pos()).toEqual(['cm1', 'c0', 'c1', 'c2', 'hidr', 'hidl', 'cm2']);
+    // A side card is not tappable, so the ring stays put.
+    expect(document.querySelector('[data-pos="c1"]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'תמונה 1 מתוך 7' }));
+    expect(pos()).toEqual(['c0', 'c1', 'c2', 'hidr', 'hidl', 'cm2', 'cm1']);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('shows the catalog button from the settings', () => {

@@ -3,7 +3,7 @@
      whole drawing (1000 x 170) stays visible at every width; the cap keeps wide screens sane. */
   position: relative;
   inline-size: 100%;
-  block-size: clamp(64px, 17vw, 200px);
+  block-size: var(--vine-h, clamp(64px, 17vw, 200px));
   overflow: hidden;
   pointer-events: none;
 }
@@ -33,10 +33,7 @@
   }
 }
 @media (max-width: 600px) {
-  /* Taller strip and a 1.3x drawing, anchored at the top edge where the vines hang from. */
-  .clip {
-    block-size: 88px;
-  }
+  /* A 1.3x drawing, anchored at the top edge where the vines hang from. The strip height is set in the header. */
   .vines {
     --sway-deg: 3.5deg;
     transform: scale(1.3);

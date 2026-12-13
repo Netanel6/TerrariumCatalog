@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import styles from './primitives.module.css';
+import { useScrollLock } from './useScrollLock';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -20,6 +21,8 @@ export function Dialog({
   blur = false,
   leading,
   closing = false,
+  showClose = false,
+  hideTitle = false,
 }: {
   open: boolean;
   title: string;
@@ -33,10 +36,16 @@ export function Dialog({
   leading?: ReactNode;
   /** Plays the exit animation. The caller keeps `open` true until it ends. */
   closing?: boolean;
+  /** Puts a close button in the panel's top-end corner, on the frame and not over the content. */
+  showClose?: boolean;
+  /** Keeps the title for screen readers only and leaves its row empty, so the layout does not move. */
+  hideTitle?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
+  // Every dialog (sheet, image viewer, cart photo) locks the page behind it.
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -93,10 +102,48 @@ export function Dialog({
         onClick={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        {leading}
-        <h2 id={titleId} className={styles.dialogTitle}>
-          {title}
-        </h2>
+        {showClose ? (
+          <button
+            type="button"
+            className={styles.dialogClose}
+            aria-label="סגירה"
+            onClick={onClose}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        ) : null}
+        <div className={placement === 'bottom' ? styles.dialogHead : undefined}>
+          {leading}
+          {hideTitle ? (
+            <div className={styles.titleSpacer} aria-hidden="true" />
+          ) : null}
+          <h2
+            id={titleId}
+            className={
+              hideTitle
+                ? styles.visuallyHidden
+                : showClose
+                  ? `${styles.dialogTitle} ${styles.dialogTitleBesideClose}`
+                  : styles.dialogTitle
+            }
+          >
+            {title}
+          </h2>
+        </div>
         {children}
       </div>
     </div>

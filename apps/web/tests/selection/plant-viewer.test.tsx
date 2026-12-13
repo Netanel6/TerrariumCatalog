@@ -27,7 +27,18 @@ describe('PlantViewer', () => {
       'src',
       'https://img/1.jpg',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'התמונה הבאה' }));
+    fireEvent.click(screen.getByRole('button', { name: 'תמונה 2' }));
+    expect(screen.getByRole('img', { name: 'Macodes' })).toHaveAttribute(
+      'src',
+      'https://img/1b.jpg',
+    );
+  });
+
+  it('turns the photo with a finger swipe: right shows the next', () => {
+    const { container } = render(<PlantViewer line={line} onClose={vi.fn()} />);
+    const frame = container.querySelector('[class*="pphoto"]') as HTMLElement;
+    fireEvent.pointerDown(frame, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerUp(frame, { clientX: 200, pointerId: 1 });
     expect(screen.getByRole('img', { name: 'Macodes' })).toHaveAttribute(
       'src',
       'https://img/1b.jpg',
@@ -42,7 +53,7 @@ describe('PlantViewer', () => {
       />,
     );
     expect(
-      screen.queryByRole('button', { name: 'התמונה הבאה' }),
+      screen.queryByRole('group', { name: 'בחירת תמונה' }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText('עלים ירוקים וצפופים')).not.toBeInTheDocument();
   });

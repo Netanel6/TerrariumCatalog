@@ -25,7 +25,7 @@ export function PickupScreen({ content }: { content: SiteContent }) {
         <Group title={content.goodToKnowTitle} items={goodToKnow} />
       ) : null}
       {content.whatsappUrl && content.pickupCallButton ? (
-        <div className={styles.callout}>
+        <div className={styles.callRow}>
           <a
             className={styles.callLink}
             href={content.whatsappUrl}

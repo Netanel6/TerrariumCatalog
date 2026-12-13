@@ -159,6 +159,7 @@
   padding: var(--space-3);
   text-align: center;
 }
+
 .slider {
   position: relative;
   width: 100%;
@@ -167,6 +168,7 @@
   user-select: none;
 }
 .sliderButton {
+  position: relative;
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -179,11 +181,46 @@
   outline: 3px solid var(--focus);
   outline-offset: -3px;
 }
+/* Photos stack on the same spot. The one on show fades in; the rest fade out, so the change is soft, not a jump. */
+/* A full-width row centres the label pill, so the pill sits on the photo's middle line. */
+.imageLabelRow {
+  position: absolute;
+  inset-block-end: 40px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+.imageLabel {
+  max-inline-size: 100%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .sliderImage {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+.sliderImageOn {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sliderImage {
+    transition: none;
+  }
 }
 .dots {
   position: absolute;
@@ -245,11 +282,27 @@
   max-inline-size: 100%;
   max-block-size: min(70vh, 560px);
 }
+.galleryFrame {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-inline-size: 100%;
+  touch-action: pan-y;
+}
+
+/* The dots on the plant page match the card's: one per photo, the one on show filled. */
+.galleryDots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
 .galleryNav {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   color: var(--moss);
+  /* Next on the right, previous on the left, as in the enlarged photo. */
+  direction: rtl;
 }
 .size {
   margin: 0;
@@ -260,7 +313,8 @@
   font-size: 20px;
   font-weight: 600;
 }
-.description {
+/* The plant page shows the whole description; the catalog clamps the shared .description above. */
+.detailDescription {
   margin: 0;
   color: var(--moss);
   white-space: pre-line;
@@ -268,4 +322,37 @@
 
 .detailAction {
   margin-block-start: 10px;
+}
+
+/* Back to the catalog, above the plant's title. Same oval shape as the other call-outs. */
+.backLink {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 18px;
+  border: 1px solid var(--moss);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.backLink:hover {
+  background: var(--sage);
+}
+
+.detailShare {
+  justify-self: start;
+}
+
+/* The plant page has no dots, so its label row sits lower. */
+.imageLabelLowRow {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
 }

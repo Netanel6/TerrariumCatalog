@@ -11,6 +11,7 @@ export type PlantSnapshot = Readonly<{
   regularPrice: number;
   imageUrl: string;
   images: readonly string[];
+  imageLabels?: readonly string[];
   description: string;
   available: boolean;
 }>;
@@ -27,6 +28,7 @@ export function snapshotOf(plant: Plant, bucket: string): PlantSnapshot {
     images: plant.images.map((image) =>
       publicImageUrl(bucket, image.storagePath),
     ),
+    imageLabels: plant.images.map((image) => image.label ?? ''),
     description: plant.description,
     available: plant.available,
   };

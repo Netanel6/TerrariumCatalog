@@ -11,6 +11,15 @@ import { PlantCard } from './PlantCard';
 import { plantShareUrl } from './plant-text';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
+import {
+  clearReturnSlug,
+  readReturnSlug,
+  readReturnY,
+} from '@/core/navigation/return-trip';
+import {
+  scrollElementToCenter,
+  scrollPageTo,
+} from '@/core/designsystem/useScrollLock';
 
 type State =
   | { status: 'loading' }
@@ -49,6 +58,32 @@ export function PlantCatalog({
     index: number;
   } | null>(null);
   const { sync } = selection;
+
+  // Back from a plant page: scroll to that plant's card, then forget the return.
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    const slug = readReturnSlug();
+    if (!slug) return;
+    // Images and fonts settle after the first scroll, so the card is brought back again shortly after.
+    const exactY = readReturnY();
+    const bring = () => {
+      if (exactY !== null) {
+        scrollPageTo(exactY);
+        return;
+      }
+      const card = document.getElementById(`plant-${slug}`);
+      if (card) scrollElementToCenter(card);
+    };
+    bring();
+    const timers = [
+      window.setTimeout(bring, 350),
+      window.setTimeout(() => {
+        bring();
+        clearReturnSlug();
+      }, 900),
+    ];
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [state]);
 
   useEffect(() => {
     let cancelled = false;
@@ -106,12 +141,13 @@ export function PlantCatalog({
       ) : (
         <ul className={styles.grid}>
           {list.map((plant) => (
-            <li key={plant.id}>
+            <li key={plant.id} id={`plant-${plant.slug}`}>
               <PlantCard
                 plant={plant}
                 images={plant.images.map((image) => ({
                   url: publicImageUrl(bucket, image.storagePath),
                   alt: image.alt || plant.name,
+                  ...(image.label ? { label: image.label } : {}),
                 }))}
                 shareUrl={
                   origin
@@ -152,5 +188,6 @@ function cardImages(plant: Plant, bucket: string): LightboxImage[] {
     url: publicImageUrl(bucket, image.storagePath),
     alt: image.alt || plant.name,
     ...(image.caption ? { caption: image.caption } : {}),
+    ...(image.label ? { label: image.label } : {}),
   }));
 }

@@ -52,10 +52,9 @@
   color: var(--ink);
 }
 .sheet {
+  /* No scroller of its own: the dialog scrolls, so the total is one scroll away. */
   display: grid;
   gap: var(--space-4);
-  max-block-size: 80vh;
-  overflow-y: auto;
 }
 .sheetTitle {
   margin: 0;
@@ -88,12 +87,20 @@ a.sheetName:hover {
   gap: var(--space-2);
 }
 .confirm {
+  /* The question sits on its own line; the two buttons share the line below it. */
   grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+.confirmText {
+  display: block;
+}
+.confirmActions {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-2);
-  color: var(--ink);
 }
 .sheetTotal {
   margin: 0;
@@ -117,17 +124,22 @@ a.sheetName:hover {
 .bar {
   justify-content: space-between;
 }
+/* The cart and thumbnails take the space that is left; the button keeps its width. */
 .selGroup {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  flex: 1 1 0;
+  min-inline-size: 0;
 }
 .cta {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   min-block-size: var(--touch-target, 44px);
   padding: var(--space-3) var(--space-5);
+  white-space: nowrap;
   border-radius: var(--radius-pill, 999px);
   background: var(--btn);
   color: var(--on-primary);
@@ -139,8 +151,15 @@ a.sheetName:hover {
   position: relative;
   display: inline-grid;
   place-items: center;
+  /* Always a true circle: the thumbnails shrink, the cart never does. */
+  flex: 0 0 50px;
   inline-size: 50px;
   block-size: 50px;
+  aspect-ratio: 1;
+  min-inline-size: 50px;
+  min-block-size: 50px;
+  max-inline-size: 50px;
+  max-block-size: 50px;
   border: 1.5px solid var(--btn);
   border-radius: 50%;
   background: var(--paper);
@@ -264,32 +283,46 @@ a.sheetName:hover {
   object-fit: cover;
   display: block;
 }
-.pphoto > :global(button) {
+/* Label of the photo on show: a dark pill centred near the bottom, above the dots. */
+.pimageLabelRow {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  inset-block-end: 40px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
 }
-.pphoto > :global(button:first-of-type) {
-  inset-inline-end: 10px;
+.pimageLabel {
+  max-inline-size: 100%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.pphoto > :global(button:nth-of-type(2)) {
-  inset-inline-start: 10px;
-}
+/* Same dots as the catalog card and the enlarged view: 12px, at the bottom, tappable. */
 .pdots {
   position: absolute;
   inset-inline: 0;
-  bottom: 10px;
+  bottom: var(--space-3);
   display: flex;
   justify-content: center;
-  gap: 6px;
-  pointer-events: none;
+  gap: var(--space-2);
 }
 .pdot,
 .pdotOn {
-  inline-size: 8px;
-  block-size: 8px;
+  inline-size: 12px;
+  block-size: 12px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
 }
 .pdotOn {
   background: #fff;
@@ -301,4 +334,16 @@ a.sheetName:hover {
   color: var(--moss);
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* Very narrow phones: a little less padding and type on the button, so its one line still fits. */
+@media (max-width: 360px) {
+  .bar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  .cta {
+    padding-inline: var(--space-4);
+    font-size: 0.92rem;
+  }
 }

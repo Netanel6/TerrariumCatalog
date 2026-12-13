@@ -4,16 +4,67 @@
   gap: var(--space-3);
   justify-items: center;
 }
-.full {
+/* The frame wraps the photo only, so the label sits on the photo's bottom edge. */
+.frame {
+  position: relative;
   max-inline-size: 100%;
-  max-block-size: 70vh;
-  object-fit: contain;
-  border-radius: var(--radius-md, 12px);
+  touch-action: pan-y;
 }
-.controls {
+/* Label of the photo on show: a row across the bottom of the frame that centres the pill. */
+.labelRow {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 0;
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  /* First button (previous) sits on the right in RTL, next on the left. */
-  direction: rtl;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+/* With the dots showing, the label sits above them, as on the catalog card. */
+.labelAboveDots {
+  inset-block-end: 40px;
+}
+/* Dots at the bottom of the photo, same place and look as the card and plant page. */
+.dots {
+  position: absolute;
+  bottom: var(--space-3);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  cursor: pointer;
+}
+.dotOn {
+  background: var(--btn);
+}
+.label {
+  max-inline-size: 100%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A fixed frame: the viewer keeps its size while the photo loads or the next one comes in, so nothing jumps. */
+.full {
+  inline-size: min(92vw, 640px);
+  block-size: min(60vh, 520px);
+  max-inline-size: 100%;
+  /* Fills the frame edge to edge; the frame's rounded corners crop the photo. Cover keeps the ratio, so nothing is distorted. */
+  object-fit: cover;
+  display: block;
+  background: var(--sage);
+  border-radius: var(--radius-md, 12px);
 }
