@@ -25,4 +25,15 @@ describe('decodeSiteContent', () => {
     expect(site.goodToKnow).toEqual([]);
     expect(site.whatsappUrl).toBe('');
   });
+
+  it('turns the local shop number into international digits, and keeps catalog text', () => {
+    const site = decodeSiteContent({
+      whatsappPhoneNumber: '052-538-1565',
+      catalogTitle: 'הקטלוג',
+      catalogIntro: 'סמנו',
+    });
+    expect(site.whatsappPhone).toBe('972525381565');
+    expect(site.catalogTitle).toBe('הקטלוג');
+    expect(decodeSiteContent({}).whatsappPhone).toBe('');
+  });
 });

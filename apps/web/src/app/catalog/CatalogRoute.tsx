@@ -10,12 +10,17 @@ import { useSelection } from '@/feature/selection/presentation/SelectionProvider
 export function CatalogRoute() {
   const { isSelected, toggle, sync } = useSelection();
   const site = useSiteContent();
+  const content = site.status === 'ready' ? site.content : null;
   return (
-    <PlantCatalog
-      repository={getPlantRepository()}
-      bucket={firebaseWebConfig.storageBucket}
-      selection={{ isSelected, toggle, sync }}
-      whatsappUrl={site.status === 'ready' ? site.content.whatsappUrl : ''}
-    />
+    <>
+      {content?.catalogTitle ? <h1>{content.catalogTitle}</h1> : null}
+      {content?.catalogIntro ? <p>{content.catalogIntro}</p> : null}
+      <PlantCatalog
+        repository={getPlantRepository()}
+        bucket={firebaseWebConfig.storageBucket}
+        selection={{ isSelected, toggle, sync }}
+        whatsappUrl={content?.whatsappUrl ?? ''}
+      />
+    </>
   );
 }

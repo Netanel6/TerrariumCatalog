@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { shop } from '@/core/config/shop';
 import { decodeSiteContent } from '@/core/content/SiteContent';
 import { isActivePath, SiteNav } from '@/feature/shell/presentation/SiteNav';
 import { WhatsAppFab } from '@/feature/shell/presentation/WhatsAppFab';
@@ -89,11 +88,5 @@ describe('WhatsAppFab', () => {
     siteState = { status: 'loading' };
     const again = render(<WhatsAppFab />);
     expect(again.container).toBeEmptyDOMElement();
-  });
-});
-
-describe('shop config', () => {
-  it('keeps the store number used for order messages', () => {
-    expect(shop.whatsappNumber).toBe('972525381565');
   });
 });

@@ -18,6 +18,8 @@ const WHATSAPP_URL =
 
 const fields = {
   whatsappUrl: str(WHATSAPP_URL),
+  catalogTitle: str('הקטלוג'),
+  catalogIntro: str('סמנו צמחים שמעניינים אתכם ושלחו את הרשימה לווטסאפ.'),
   aboutText: str(''),
   aboutCallText: str('ראיתם צמח שמעניין אתכם? רוצים להתייעץ?'),
   aboutCallButton: str('דברו איתי בוואטסאפ'),
