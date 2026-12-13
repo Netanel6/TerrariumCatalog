@@ -7,6 +7,7 @@ import type { Plant } from '../domain/Plant';
 import { DescriptionClamp } from './DescriptionClamp';
 import { PlantImageSlider } from './PlantImageSlider';
 import type { SliderImage } from './PlantImageSlider';
+import { rememberOrigin } from '@/core/navigation/return-trip';
 import { ShareButton } from './ShareButton';
 import styles from './plants.module.css';
 
@@ -43,7 +44,11 @@ export function PlantCard({
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>
-          <Link href={`/catalog/${plant.slug}`} className={styles.titleLink}>
+          <Link
+            href={`/catalog/${plant.slug}`}
+            className={styles.titleLink}
+            onClick={() => rememberOrigin(plant.slug, 'catalog')}
+          >
             {plant.name}
           </Link>
         </h3>

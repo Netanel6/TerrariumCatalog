@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties } from 'react';
+import { usePathname } from 'next/navigation';
+import { clearReopenCart, hasReopenCart } from '@/core/navigation/return-trip';
 import { useSiteContent } from '@/core/content/useSiteContent';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
@@ -17,6 +19,16 @@ export function SelectionBar() {
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  // Back from a plant opened from the cart: the catalog reopens the cart once per visit.
+  const [seenPath, setSeenPath] = useState<string | null>(null);
+  if (pathname !== seenPath) {
+    setSeenPath(pathname);
+    if (pathname === '/catalog' && hasReopenCart()) setOpen(true);
+  }
+  useEffect(() => {
+    if (pathname === '/catalog') clearReopenCart();
+  }, [pathname]);
 
   // Publishes the bar's height so the WhatsApp button can sit above it. Removed when the bar goes.
   useEffect(() => {

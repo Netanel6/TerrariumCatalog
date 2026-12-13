@@ -33,7 +33,10 @@ function renderBar() {
 
 const site = vi.hoisted(() => ({ value: null as unknown }));
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
+  usePathname: () => '/about',
+}));
 
 vi.mock('@/core/content/useSiteContent', () => ({
   useSiteContent: () => site.value,

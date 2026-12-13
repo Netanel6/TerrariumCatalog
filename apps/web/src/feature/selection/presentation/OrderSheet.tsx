@@ -9,6 +9,7 @@ import { Dialog } from '@/core/designsystem/Dialog';
 import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
+import { rememberOrigin } from '@/core/navigation/return-trip';
 import { useSelection } from './SelectionProvider';
 import styles from './selection.module.css';
 
@@ -120,6 +121,7 @@ function SheetContent({ onClose }: { onClose: () => void }) {
               )
                 return;
               onClose();
+              rememberOrigin(line.slug, 'cart');
               router.push(`/catalog/${line.slug}`);
             }}
           >
@@ -130,7 +132,10 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 <Link
                   href={`/catalog/${line.slug}`}
                   className={styles.sheetName}
-                  onClick={onClose}
+                  onClick={() => {
+                    rememberOrigin(line.slug, 'cart');
+                    onClose();
+                  }}
                 >
                   {line.name}
                 </Link>

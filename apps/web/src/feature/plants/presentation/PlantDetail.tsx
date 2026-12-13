@@ -10,6 +10,7 @@ import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
 import { DescriptionClamp } from './DescriptionClamp';
 import { plantShareUrl } from './plant-text';
+import { prepareReturn } from '@/core/navigation/return-trip';
 import { ShareButton } from './ShareButton';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
@@ -77,7 +78,11 @@ export function PlantDetail({
 
   return (
     <article className={styles.detail}>
-      <Link href="/catalog" className={styles.backLink}>
+      <Link
+        href="/catalog"
+        className={styles.backLink}
+        onClick={() => prepareReturn(slug)}
+      >
         חזרה לקטלוג
         <svg
           viewBox="0 0 24 24"
