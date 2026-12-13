@@ -24,18 +24,25 @@ export function SelectionBar() {
   const [seenPath, setSeenPath] = useState<string | null>(null);
   // The cart was open when a line opened its plant page. It waits there, hidden, and comes back on the catalog.
   const [resumeCart, setResumeCart] = useState(false);
+  // True while the cart waits hidden on a plant page; a tap on the bar's cart button shows it there.
+  const [hiddenOnPlant, setHiddenOnPlant] = useState(false);
   const onPlantPage = (pathname ?? '').startsWith('/catalog/');
   if (pathname !== seenPath) {
     setSeenPath(pathname);
     if (onPlantPage) {
-      if (open) setResumeCart(true);
+      if (open) {
+        setResumeCart(true);
+        setHiddenOnPlant(true);
+      }
     } else if (pathname === '/catalog') {
       if (resumeCart || hasReopenCart()) setOpen(true);
       setResumeCart(false);
+      setHiddenOnPlant(false);
     } else {
       // Any other page closes the cart, so it never comes back uninvited.
       setOpen(false);
       setResumeCart(false);
+      setHiddenOnPlant(false);
     }
   }
   useEffect(() => {
@@ -90,6 +97,7 @@ export function SelectionBar() {
               onClick={() => {
                 // The enlarged photo sits over the bar; close it first so the cart can open.
                 setViewing(null);
+                setHiddenOnPlant(false);
                 setOpen(true);
               }}
             >
@@ -144,10 +152,10 @@ export function SelectionBar() {
           ) : null}
         </div>
       ) : null}
-      {/* Not mounted on a plant page, so it cannot sit over the plant. Its state stays in this bar. */}
-      {onPlantPage ? null : (
+      {/* Not mounted while it waits hidden on a plant page, so it cannot sit over the plant. */}
+      {!onPlantPage || (open && !hiddenOnPlant) ? (
         <OrderSheet open={open} onClose={() => setOpen(false)} />
-      )}
+      ) : null}
       <PlantViewer line={viewingLine} onClose={() => setViewing(null)} />
     </>
   );
