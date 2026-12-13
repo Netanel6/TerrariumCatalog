@@ -60,4 +60,16 @@ describe('SelectionBar stack', () => {
     ).toBeInTheDocument();
     expect(within(dialog).queryByText(/₪/)).not.toBeInTheDocument();
   });
+
+  it('publishes the bar height for the WhatsApp button and removes it when the bar unmounts', async () => {
+    const { unmount } = renderBar();
+    await screen.findByRole('button', { name: /פתיחת ההזמנה/ });
+    expect(
+      document.documentElement.style.getPropertyValue('--bar-offset'),
+    ).toBe('0px');
+    unmount();
+    expect(
+      document.documentElement.style.getPropertyValue('--bar-offset'),
+    ).toBe('');
+  });
 });

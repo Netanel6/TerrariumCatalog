@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { shop } from '@/core/config/shop';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
@@ -13,6 +13,23 @@ export function SelectionBar() {
   const { lines, count, total } = useSelection();
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
+
+  // Publishes the bar's height so the WhatsApp button can sit above it. Removed when the bar goes.
+  useEffect(() => {
+    if (!barEl) return;
+    const root = document.documentElement;
+    const apply = () =>
+      root.style.setProperty('--bar-offset', `${barEl.offsetHeight}px`);
+    apply();
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(apply);
+    observer?.observe(barEl);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty('--bar-offset');
+    };
+  }, [barEl]);
   if (count === 0) return null;
 
   // Every selected plant gets a thumbnail. The overlap grows with the count so the stack stays inside the bar.
@@ -30,7 +47,12 @@ export function SelectionBar() {
 
   return (
     <>
-      <div className={styles.bar} role="region" aria-label="ההזמנה שלך">
+      <div
+        ref={setBarEl}
+        className={styles.bar}
+        role="region"
+        aria-label="ההזמנה שלך"
+      >
         <div className={styles.selGroup}>
           <button
             type="button"
