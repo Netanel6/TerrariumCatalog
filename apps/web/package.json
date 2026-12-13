@@ -19,13 +19,14 @@
     "test:watch": "vitest",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-orstinyverse \"vitest run --config vitest.rules.config.ts\"",
     "test:e2e": "node scripts/e2e.mjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run contrast && npm test && npm run build",
     "docs:check": "node scripts/check-docs.mjs",
     "starter:copy": "node scripts/copy-starter.mjs",
     "startDev": "node scripts/server.mjs start dev",
     "startProd": "node scripts/server.mjs start prod",
     "stopDev": "node scripts/server.mjs stop dev",
-    "stopProd": "node scripts/server.mjs stop prod"
+    "stopProd": "node scripts/server.mjs stop prod",
+    "contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "next": "16.5.1",
