@@ -20,6 +20,7 @@ export function Dialog({
   blur = false,
   leading,
   closing = false,
+  showClose = false,
 }: {
   open: boolean;
   title: string;
@@ -33,6 +34,8 @@ export function Dialog({
   leading?: ReactNode;
   /** Plays the exit animation. The caller keeps `open` true until it ends. */
   closing?: boolean;
+  /** Puts a close button in the panel's top-end corner, on the frame and not over the content. */
+  showClose?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -93,6 +96,30 @@ export function Dialog({
         onClick={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
+        {showClose ? (
+          <button
+            type="button"
+            className={styles.dialogClose}
+            aria-label="סגירה"
+            onClick={onClose}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M6 6l12 12M18 6L6 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        ) : null}
         <div className={placement === 'bottom' ? styles.dialogHead : undefined}>
           {leading}
           <h2 id={titleId} className={styles.dialogTitle}>

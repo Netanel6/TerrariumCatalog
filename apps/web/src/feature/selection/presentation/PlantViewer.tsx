@@ -23,6 +23,7 @@ export function PlantViewer({
       title={line?.name ?? ''}
       onClose={onClose}
       blur
+      showClose
     >
       {line ? <PlantViewerBody key={line.plantId} line={line} /> : null}
     </Dialog>

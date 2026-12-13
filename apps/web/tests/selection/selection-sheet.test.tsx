@@ -84,7 +84,7 @@ describe('SelectionBar and order sheet', () => {
     expect(open).toHaveFocus();
   });
 
-  it('links the plant name to its page and closes the sheet on the way (selection stays)', async () => {
+  it('links the plant name to its page and keeps the selection (the cart waits for the way back)', async () => {
     renderBar();
     fireEvent.click(
       await screen.findByRole('button', { name: /פתיחת ההזמנה/ }),
@@ -94,9 +94,6 @@ describe('SelectionBar and order sheet', () => {
     });
     expect(link).toHaveAttribute('href', '/catalog/macodes');
     fireEvent.click(link);
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
-    );
     expect(
       screen.getByRole('button', { name: /פתיחת ההזמנה: 2 פריטים/ }),
     ).toBeInTheDocument();

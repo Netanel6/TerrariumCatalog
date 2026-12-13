@@ -22,9 +22,21 @@ export function SelectionBar() {
   const pathname = usePathname();
   // Back from a plant opened from the cart: the catalog reopens the cart once per visit.
   const [seenPath, setSeenPath] = useState<string | null>(null);
+  // The cart was open when a line opened its plant page. It waits there, hidden, and comes back on the catalog.
+  const [resumeCart, setResumeCart] = useState(false);
+  const onPlantPage = (pathname ?? '').startsWith('/catalog/');
   if (pathname !== seenPath) {
     setSeenPath(pathname);
-    if (pathname === '/catalog' && hasReopenCart()) setOpen(true);
+    if (onPlantPage) {
+      if (open) setResumeCart(true);
+    } else if (pathname === '/catalog') {
+      if (resumeCart || hasReopenCart()) setOpen(true);
+      setResumeCart(false);
+    } else {
+      // Any other page closes the cart, so it never comes back uninvited.
+      setOpen(false);
+      setResumeCart(false);
+    }
   }
   useEffect(() => {
     if (pathname === '/catalog') clearReopenCart();
@@ -132,7 +144,10 @@ export function SelectionBar() {
           ) : null}
         </div>
       ) : null}
-      <OrderSheet open={open} onClose={() => setOpen(false)} />
+      {/* Not mounted on a plant page, so it cannot sit over the plant. Its state stays in this bar. */}
+      {onPlantPage ? null : (
+        <OrderSheet open={open} onClose={() => setOpen(false)} />
+      )}
       <PlantViewer line={viewingLine} onClose={() => setViewing(null)} />
     </>
   );

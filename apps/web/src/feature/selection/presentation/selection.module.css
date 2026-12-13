@@ -124,17 +124,22 @@ a.sheetName:hover {
 .bar {
   justify-content: space-between;
 }
+/* The cart and thumbnails take the space that is left; the button keeps its width. */
 .selGroup {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  flex: 1 1 0;
+  min-inline-size: 0;
 }
 .cta {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   min-block-size: var(--touch-target, 44px);
   padding: var(--space-3) var(--space-5);
+  white-space: nowrap;
   border-radius: var(--radius-pill, 999px);
   background: var(--btn);
   color: var(--on-primary);
@@ -308,4 +313,16 @@ a.sheetName:hover {
   color: var(--moss);
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* Very narrow phones: a little less padding and type on the button, so its one line still fits. */
+@media (max-width: 360px) {
+  .bar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  .cta {
+    padding-inline: var(--space-4);
+    font-size: 0.92rem;
+  }
 }

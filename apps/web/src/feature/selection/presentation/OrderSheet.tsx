@@ -101,13 +101,13 @@ export function OrderSheet({
         </div>
       }
     >
-      <SheetContent onClose={onClose} />
+      <SheetContent />
     </Dialog>
   );
 }
 
 /** Mounted only while the sheet is open, so a pending removal resets on close. */
-function SheetContent({ onClose }: { onClose: () => void }) {
+function SheetContent() {
   const router = useRouter();
   const { lines, total, inc, dec, remove } = useSelection();
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -132,7 +132,7 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 )
               )
                 return;
-              onClose();
+              // The cart stays as it is: the plant page hides it, and going back brings it back.
               rememberOrigin(line.slug, 'cart');
               leavingForPlant = true;
               router.push(`/catalog/${line.slug}`);
@@ -148,7 +148,6 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                   onClick={() => {
                     rememberOrigin(line.slug, 'cart');
                     leavingForPlant = true;
-                    onClose();
                   }}
                 >
                   {line.name}

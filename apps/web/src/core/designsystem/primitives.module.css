@@ -156,6 +156,27 @@
   align-items: flex-end;
   padding: 0;
 }
+/* Close button on the panel's outer frame, top-end corner, over the panel padding. Dark glass keeps it readable on any photo. */
+.dialogClose {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  cursor: pointer;
+}
+.dialogClose:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
 .dialogBottom {
   width: 100%;
   max-height: 85vh;

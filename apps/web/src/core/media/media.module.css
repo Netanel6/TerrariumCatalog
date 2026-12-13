@@ -4,28 +4,6 @@
   gap: var(--space-3);
   justify-items: center;
 }
-/* Close button on the viewer's outer frame, in the panel's top corner (the panel is the positioned
-   ancestor). It is outside the photo box, so the photo's size and crop do not change. Dark glass keeps it readable. */
-.close {
-  position: absolute;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(31 51 39 / 0.72);
-  color: #fff;
-  cursor: pointer;
-}
-.close:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 /* A fixed frame: the viewer keeps its size while the photo loads or the next one comes in, so nothing jumps. */
 .full {
   inline-size: min(92vw, 640px);
