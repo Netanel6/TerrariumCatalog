@@ -88,12 +88,20 @@ a.sheetName:hover {
   gap: var(--space-2);
 }
 .confirm {
+  /* The question sits on its own line; the two buttons share the line below it. */
   grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+.confirmText {
+  display: block;
+}
+.confirmActions {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-2);
-  color: var(--ink);
 }
 .sheetTotal {
   margin: 0;
@@ -301,4 +309,11 @@ a.sheetName:hover {
   color: var(--moss);
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* Line total, shown only when more than one is selected. */
+.lineTotal {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }

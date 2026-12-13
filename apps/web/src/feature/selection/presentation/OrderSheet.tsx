@@ -141,6 +141,15 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 <Price price={line.regularPrice} salePrice={line.unitPrice} />{' '}
                 ליחידה
               </span>
+              {line.quantity > 1 ? (
+                <span className={styles.lineTotal}>
+                  סה״כ לשורה:{' '}
+                  <Price
+                    price={line.regularPrice * line.quantity}
+                    salePrice={line.unitPrice * line.quantity}
+                  />
+                </span>
+              ) : null}
             </div>
             <div
               className={styles.qty}
@@ -173,13 +182,20 @@ function SheetContent({ onClose }: { onClose: () => void }) {
             </button>
             {confirmId === line.plantId ? (
               <span className={styles.confirm}>
-                להסיר את {line.name} מההזמנה?{' '}
-                <Button variant="primary" onClick={() => remove(line.plantId)}>
-                  הסר
-                </Button>{' '}
-                <Button variant="ghost" onClick={() => setConfirmId(null)}>
-                  ביטול
-                </Button>
+                <span className={styles.confirmText}>
+                  להסיר את {line.name} מההזמנה?
+                </span>
+                <span className={styles.confirmActions}>
+                  <Button
+                    variant="primary"
+                    onClick={() => remove(line.plantId)}
+                  >
+                    הסר
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirmId(null)}>
+                    ביטול
+                  </Button>
+                </span>
               </span>
             ) : null}
           </li>
