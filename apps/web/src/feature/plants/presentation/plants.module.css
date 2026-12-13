@@ -265,11 +265,39 @@
   max-inline-size: 100%;
   max-block-size: min(70vh, 560px);
 }
+.galleryFrame {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-inline-size: 100%;
+}
+/* The label on the plant page sits at the bottom centre of the photo; there are no dots here. */
+.imageLabelLow {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 24px);
+  margin-block: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .galleryNav {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   color: var(--moss);
+  /* Next on the right, previous on the left, as in the enlarged photo. */
+  direction: rtl;
 }
 .size {
   margin: 0;

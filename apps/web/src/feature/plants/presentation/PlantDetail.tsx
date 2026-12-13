@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/core/designsystem/Button';
+import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
 import { Lightbox } from '@/core/media/Lightbox';
 import type { Plant } from '../domain/Plant';
@@ -71,6 +72,7 @@ export function PlantDetail({
     url: publicImageUrl(bucket, image.storagePath),
     alt: image.alt || plant.name,
     ...(image.caption ? { caption: image.caption } : {}),
+    ...(image.label ? { label: image.label } : {}),
   }));
   const current = images[photo] ?? images[0];
   const chosen = selection.isSelected(plant.id);
@@ -103,35 +105,44 @@ export function PlantDetail({
       <h1>{plant.name}</h1>
       {current ? (
         <div className={styles.gallery}>
-          <button
-            type="button"
-            className={styles.galleryImage}
-            onClick={() => setZoom(photo)}
-            aria-label={`הגדל את התמונה: ${current.alt}`}
-          >
-            {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.url} alt={current.alt} />
-          </button>
+          <div className={styles.galleryFrame}>
+            <button
+              type="button"
+              className={styles.galleryImage}
+              onClick={() => setZoom(photo)}
+              aria-label={`הגדל את התמונה: ${current.alt}`}
+            >
+              {/* Full-size Storage photo; next/image would need a loader config for these URLs. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={current.url} alt={current.alt} />
+            </button>
+            {current.label ? (
+              // The label of the photo on show; it changes with the photo.
+              <p className={styles.imageLabelLow} key={photo}>
+                {current.label}
+              </p>
+            ) : null}
+          </div>
           {images.length > 1 ? (
             <div className={styles.galleryNav}>
-              <Button
-                variant="ghost"
+              {/* Same arrows as the enlarged photo: next on the right, previous on the left. */}
+              <IconButton
+                label="התמונה הבאה"
+                onClick={() => setPhoto((photo + 1) % images.length)}
+              >
+                ‹
+              </IconButton>
+              <span aria-live="polite" dir="ltr">
+                {photo + 1} / {images.length}
+              </span>
+              <IconButton
+                label="התמונה הקודמת"
                 onClick={() =>
                   setPhoto((photo - 1 + images.length) % images.length)
                 }
               >
-                הקודמת
-              </Button>
-              <span aria-live="polite">
-                {photo + 1} / {images.length}
-              </span>
-              <Button
-                variant="ghost"
-                onClick={() => setPhoto((photo + 1) % images.length)}
-              >
-                הבאה
-              </Button>
+                ›
+              </IconButton>
             </div>
           ) : null}
         </div>
