@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   clearReopenCart,
+  prepareReturn,
   clearReturnSlug,
   hasReopenCart,
   readReturnSlug,
+  readReturnY,
   rememberOrigin,
   rememberPlantVisit,
 } from '@/core/navigation/return-trip';
@@ -19,6 +21,7 @@ describe('return trip', () => {
     rememberOrigin('macodes', 'catalog');
     rememberPlantVisit('macodes');
     expect(readReturnSlug()).toBe('macodes');
+    expect(readReturnY()).toBe(0);
     expect(hasReopenCart()).toBe(false);
   });
 
@@ -27,6 +30,12 @@ describe('return trip', () => {
     rememberPlantVisit('macodes');
     expect(readReturnSlug()).toBe('macodes');
     expect(hasReopenCart()).toBe(true);
+  });
+
+  it('the back link returns true only when the visitor came from the catalog', () => {
+    rememberOrigin('macodes', 'catalog');
+    expect(prepareReturn('macodes')).toBe(true);
+    expect(prepareReturn('labisia')).toBe(false);
   });
 
   it('records nothing for a plant the visitor did not come from', () => {

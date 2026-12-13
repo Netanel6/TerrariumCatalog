@@ -11,8 +11,15 @@ import { PlantCard } from './PlantCard';
 import { plantShareUrl } from './plant-text';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
-import { clearReturnSlug, readReturnSlug } from '@/core/navigation/return-trip';
-import { scrollElementToCenter } from '@/core/designsystem/useScrollLock';
+import {
+  clearReturnSlug,
+  readReturnSlug,
+  readReturnY,
+} from '@/core/navigation/return-trip';
+import {
+  scrollElementToCenter,
+  scrollPageTo,
+} from '@/core/designsystem/useScrollLock';
 
 type State =
   | { status: 'loading' }
@@ -58,7 +65,12 @@ export function PlantCatalog({
     const slug = readReturnSlug();
     if (!slug) return;
     // Images and fonts settle after the first scroll, so the card is brought back again shortly after.
+    const exactY = readReturnY();
     const bring = () => {
+      if (exactY !== null) {
+        scrollPageTo(exactY);
+        return;
+      }
       const card = document.getElementById(`plant-${slug}`);
       if (card) scrollElementToCenter(card);
     };

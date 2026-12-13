@@ -91,7 +91,14 @@ export function PlantDetail({
       <Link
         href="/catalog"
         className={styles.backLink}
-        onClick={() => prepareReturn(slug)}
+        onClick={(event) => {
+          // Came from the catalog or the cart in this visit: go back in history, exactly as the
+          // browser's back button does, so the catalog is not loaded again from the top.
+          if (prepareReturn(slug) && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+          }
+        }}
       >
         <svg
           viewBox="0 0 24 24"

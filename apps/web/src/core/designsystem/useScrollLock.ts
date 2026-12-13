@@ -71,3 +71,17 @@ export function scrollElementToCenter(element: HTMLElement): void {
   lockedY = target;
   document.body.style.top = `-${target}px`;
 }
+
+/** Puts the page back at an exact scroll place (the one the visitor left from). */
+export function scrollPageTo(y: number): void {
+  if (lockedY !== null) {
+    lockedY = y;
+    document.body.style.top = `-${y}px`;
+    return;
+  }
+  const html = document.documentElement;
+  const behavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = 'auto';
+  window.scrollTo(0, y);
+  html.style.scrollBehavior = behavior;
+}
