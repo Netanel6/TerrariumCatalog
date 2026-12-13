@@ -1,0 +1,16 @@
+/** One pickup option or tip, as stored in the site settings. */
+export type PickupItem = Readonly<{
+  title: string;
+  subtitle: string;
+  /** Short icon label or emoji, as entered in the settings. */
+  icon: string;
+}>;
+
+export type PickupContent = Readonly<{
+  options: readonly PickupItem[];
+  goodToKnow: readonly PickupItem[];
+}>;
+
+export interface PickupRepository {
+  load(): Promise<PickupContent>;
+}
