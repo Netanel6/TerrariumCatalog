@@ -88,19 +88,33 @@ export function Lightbox({
               className={styles.full}
             />
             {current.label ? (
-              <div className={styles.labelRow} key={safeIndex}>
+              <div
+                className={`${styles.labelRow} ${count > 1 ? styles.labelAboveDots : ''}`}
+                key={safeIndex}
+              >
                 <span className={styles.label}>{current.label}</span>
+              </div>
+            ) : null}
+            {count > 1 ? (
+              <div
+                className={styles.dots}
+                role="group"
+                aria-label="בחירת תמונה"
+              >
+                {images.map((image, i) => (
+                  <button
+                    key={image.url}
+                    type="button"
+                    className={`${styles.dot} ${i === safeIndex ? styles.dotOn : ''}`}
+                    aria-label={`תמונה ${i + 1}`}
+                    aria-current={i === safeIndex ? 'true' : undefined}
+                    onClick={() => onIndexChange(i)}
+                  />
+                ))}
               </div>
             ) : null}
           </div>
           {current.caption ? <figcaption>{current.caption}</figcaption> : null}
-          {count > 1 ? (
-            <div className={styles.controls}>
-              <span aria-live="polite" dir="ltr">
-                {safeIndex + 1} / {count}
-              </span>
-            </div>
-          ) : null}
         </figure>
       ) : null}
     </Dialog>

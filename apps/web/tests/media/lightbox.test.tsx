@@ -31,10 +31,11 @@ describe('Lightbox', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    expect(screen.queryByText(/\d+ \/ \d+/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'תמונה 2' })).toBeInTheDocument();
   });
 
-  it('clamps a stale index instead of showing 5 / 2', () => {
+  it('clamps a stale index and marks the last dot', () => {
     render(
       <Lightbox
         images={images}
@@ -43,11 +44,14 @@ describe('Lightbox', () => {
         onClose={vi.fn()}
       />,
     );
-    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'תמונה 2' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
     expect(screen.getByRole('img', { name: 'ב' })).toBeInTheDocument();
   });
 
-  it('has no arrow buttons; the counter shows the position', () => {
+  it('has no arrow buttons and no numeric counter', () => {
     render(
       <Lightbox
         images={images}
@@ -62,7 +66,6 @@ describe('Lightbox', () => {
     expect(
       screen.queryByRole('button', { name: 'התמונה הקודמת' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('1 / 2')).toBeInTheDocument();
   });
 
   it('moves with the keyboard: ArrowRight next, ArrowLeft previous', () => {

@@ -171,7 +171,8 @@
   text-decoration: none;
 }
 .catalogLink {
-  justify-self: end;
+  /* Right edge in RTL, the opposite side from the call button. */
+  justify-self: start;
   color: var(--paper);
   background: var(--btn);
   border-radius: 999px;
