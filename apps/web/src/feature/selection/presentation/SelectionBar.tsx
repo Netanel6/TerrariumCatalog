@@ -1,14 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { shop } from '@/core/config/shop';
 import { Lightbox } from '@/core/media/Lightbox';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
 import { OrderSheet } from './OrderSheet';
 import styles from './selection.module.css';
-
-const MAX_THUMBS = 2;
 
 /** Bottom bar, shown only when something is selected. Matches the mockup's order bar. */
 export function SelectionBar() {
@@ -17,8 +15,16 @@ export function SelectionBar() {
   const [viewing, setViewing] = useState<number | null>(null);
   if (count === 0) return null;
 
-  const thumbs = lines.slice(0, MAX_THUMBS);
-  const extra = lines.length - thumbs.length;
+  // Every selected plant gets a thumbnail. The overlap grows with the count so the stack stays inside the bar.
+  const overlap =
+    lines.length <= 2
+      ? 8
+      : lines.length <= 4
+        ? 14
+        : lines.length <= 6
+          ? 18
+          : 24;
+  const stackStyle = { '--overlap': `${overlap}px` } as CSSProperties;
   const viewerImages = lines.map((line) => ({
     url: line.imageUrl,
     alt: line.name,
@@ -29,22 +35,6 @@ export function SelectionBar() {
     <>
       <div className={styles.bar} role="region" aria-label="ההזמנה שלך">
         <div className={styles.selGroup}>
-          <div className={styles.thumbs}>
-            {thumbs.map((line, index) => (
-              <button
-                key={line.plantId}
-                type="button"
-                className={styles.thumbButton}
-                aria-label={`הגדל את התמונה: ${line.name}`}
-                onClick={() => setViewing(index)}
-              >
-                {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={line.imageUrl} alt="" className={styles.thumb} />
-              </button>
-            ))}
-            {extra > 0 ? <span className={styles.more}>+{extra}</span> : null}
-          </div>
           <button
             type="button"
             className={styles.cart}
@@ -73,6 +63,21 @@ export function SelectionBar() {
               {count}
             </span>
           </button>
+          <div className={styles.thumbs} style={stackStyle}>
+            {lines.map((line, index) => (
+              <button
+                key={line.plantId}
+                type="button"
+                className={styles.thumbButton}
+                aria-label={`הגדל את התמונה: ${line.name}`}
+                onClick={() => setViewing(index)}
+              >
+                {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={line.imageUrl} alt="" className={styles.thumb} />
+              </button>
+            ))}
+          </div>
         </div>
         <a
           className={styles.cta}

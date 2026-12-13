@@ -17,6 +17,7 @@ export function Dialog({
   onClose,
   children,
   placement = 'center',
+  blur = false,
 }: {
   open: boolean;
   title: string;
@@ -24,6 +25,8 @@ export function Dialog({
   children: ReactNode;
   /** 'bottom' anchors the panel to the bottom edge, like a sheet. */
   placement?: 'center' | 'bottom';
+  /** Blurs the page behind the dialog instead of only dimming it (used by the image viewer). */
+  blur?: boolean;
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -71,7 +74,7 @@ export function Dialog({
 
   return (
     <div
-      className={`${styles.dialogBackdrop} ${placement === 'bottom' ? styles.backdropBottom : ''}`}
+      className={`${styles.dialogBackdrop} ${placement === 'bottom' ? styles.backdropBottom : ''} ${blur ? styles.backdropBlur : ''}`}
       onClick={onClose}
     >
       <div
