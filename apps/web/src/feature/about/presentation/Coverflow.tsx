@@ -1,27 +1,39 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent } from 'react';
 import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import styles from './about.module.css';
 
-const INTERVAL_MS = 5000;
+/** Ported from the mockup: seven slots on a ring, autoplay every 3.5 s, swipe threshold 40 px. */
+const SLOTS = 7;
+const INTERVAL_MS = 3500;
+const SWIPE_PX = 40;
 
 export type CoverflowPhoto = Readonly<{ url: string; alt: string }>;
 
+/** Position class for a slot, given its signed distance from the front slot (-3..3). */
+function positionOf(distance: number): string {
+  if (distance === 0) return 'c0';
+  if (Math.abs(distance) > 2) return distance > 0 ? 'hidr' : 'hidl';
+  return distance > 0 ? `c${distance}` : `cm${-distance}`;
+}
+
 /**
- * Three-card coverflow: the active photo in front, neighbours tilted to the sides.
- * Autoplays; pauses on hover or focus, when the tab is hidden, and with reduced motion.
+ * Coverflow gallery: the front photo is large, its neighbours tilt away, and cards beyond
+ * the visible ones fade out and in as the ring turns. Pauses on hover, when the tab is hidden,
+ * and with reduced motion (no autoplay).
  */
 export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
-  const [index, setIndex] = useState(0);
+  const [front, setFront] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
   const count = photos.length;
+  const [swipeStart, setSwipeStart] = useState<number | null>(null);
 
   useEffect(() => {
     if (count < 2 || paused || reduced) return;
     const timer = window.setInterval(() => {
-      setIndex((i) => (i + 1) % count);
+      setFront((f) => (f + 1) % SLOTS);
     }, INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [count, paused, reduced]);
@@ -34,63 +46,55 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
 
   if (count === 0) return null;
 
-  const move = (step: number) => setIndex((i) => (i + step + count) % count);
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    setSwipeStart(event.clientX);
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>) {
+    if (swipeStart === null) return;
+    const dx = event.clientX - swipeStart;
+    setSwipeStart(null);
+    if (Math.abs(dx) > SWIPE_PX) {
+      setFront((f) => (f + (dx < 0 ? 1 : -1) + SLOTS) % SLOTS);
+    }
+  }
 
   return (
     <div
-      className={styles.coverflow}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(document.hidden)}
+      className={styles.gal}
+      data-motion={reduced ? 'reduced' : 'full'}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(document.hidden)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(document.hidden)}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
     >
-      <ul className={styles.stage} aria-label="גלריית תמונות">
-        {photos.map((photo, i) => {
-          // Signed distance from the active photo, wrapped so the ring stays continuous.
-          let offset = i - index;
-          if (offset > count / 2) offset -= count;
-          if (offset < -count / 2) offset += count;
-          const visible = Math.abs(offset) <= 1;
-          return (
-            <li
-              key={photo.url}
-              className={styles.card}
-              data-offset={offset}
-              aria-hidden={visible ? undefined : true}
-              style={{
-                transform: `translateX(${offset * 62}%) scale(${offset === 0 ? 1 : 0.8}) rotateY(${offset * 28}deg)`,
-                zIndex: 10 - Math.abs(offset),
-                opacity: visible ? (offset === 0 ? 1 : 0.7) : 0,
-                transition: reduced ? 'none' : undefined,
-              }}
-            >
-              {/* Storage photo; next/image would need a loader config for these URLs. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt={photo.alt} className={styles.photo} />
-            </li>
-          );
-        })}
-      </ul>
-      {count > 1 ? (
-        <div className={styles.arrows}>
+      {Array.from({ length: SLOTS }, (_, slot) => {
+        // Signed distance from the front slot, wrapped to -3..3 so the ring is continuous.
+        let distance = (slot - front + SLOTS) % SLOTS;
+        if (distance > SLOTS / 2) distance -= SLOTS;
+        const pos = positionOf(distance);
+        const hidden = pos === 'hidr' || pos === 'hidl';
+        const photo = photos[slot % count];
+        if (!photo) return null;
+        return (
           <button
+            key={slot}
             type="button"
-            className={styles.arrow}
-            aria-label="התמונה הקודמת"
-            onClick={() => move(-1)}
+            className={`${styles.slot} ${styles[pos] ?? ''}`}
+            data-pos={pos}
+            tabIndex={hidden ? -1 : 0}
+            aria-hidden={hidden ? true : undefined}
+            aria-label={`תמונה ${slot + 1} מתוך ${SLOTS}`}
+            onClick={() => setFront(slot)}
           >
-            ›
+            {/* Storage photo; next/image would need a loader config for these URLs. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.url} alt={photo.alt} />
           </button>
-          <button
-            type="button"
-            className={styles.arrow}
-            aria-label="התמונה הבאה"
-            onClick={() => move(1)}
-          >
-            ‹
-          </button>
-        </div>
-      ) : null}
+        );
+      })}
     </div>
   );
 }

@@ -23,6 +23,7 @@ const fields = {
   aboutText: str(''),
   aboutCallText: str('ראיתם צמח שמעניין אתכם? רוצים להתייעץ?'),
   aboutCallButton: str('דברו איתי בוואטסאפ'),
+  aboutCatalogButton: str('לקטלוג הצמחים'),
   pickupTitle: str('איסוף'),
   pickupOptionsTitle: str('אפשרויות איסוף'),
   pickupOptions: {

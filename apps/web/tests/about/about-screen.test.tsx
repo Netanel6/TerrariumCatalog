@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { SiteContent } from '@/core/content/SiteContent';
 import { decodeSiteContent } from '@/core/content/SiteContent';
@@ -33,9 +33,9 @@ describe('AboutScreen', () => {
 
   it('shows the gallery from the stored paths', () => {
     render(<AboutScreen content={content()} bucket={BUCKET} />);
-    const list = screen.getByRole('list', { name: 'גלריית תמונות' });
-    expect(list.querySelectorAll('img')).toHaveLength(3);
-    expect(list.querySelector('img')).toHaveAttribute(
+    const slots = document.querySelectorAll('button[data-pos]');
+    expect(slots).toHaveLength(7);
+    expect(slots[0]?.querySelector('img')).toHaveAttribute(
       'src',
       expect.stringContaining(encodeURIComponent('a.jpg')),
     );
@@ -76,15 +76,27 @@ describe('AboutScreen', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('moves the active photo with the arrows and tilts the side cards toward the centre', () => {
+  it('shows seven slots and turns the ring on the arrows, fading the far slots', () => {
     render(<AboutScreen content={content()} bucket={BUCKET} />);
-    const items = () =>
-      Array.from(document.querySelectorAll<HTMLElement>('li[data-offset]'));
-    expect(items()[0]).toHaveAttribute('data-offset', '0');
-    expect(items()[1]?.style.transform).toContain('rotateY(28deg)');
-    fireEvent.click(screen.getByRole('button', { name: 'התמונה הבאה' }));
-    return waitFor(() =>
-      expect(items()[1]).toHaveAttribute('data-offset', '0'),
+    const pos = () =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>('button[data-pos]'),
+      ).map((el) => el.dataset.pos);
+    expect(pos()).toEqual(['c0', 'c1', 'c2', 'hidr', 'hidl', 'cm2', 'cm1']);
+    fireEvent.click(screen.getByRole('button', { name: 'תמונה 2 מתוך 7' }));
+    expect(pos()).toEqual(['cm1', 'c0', 'c1', 'c2', 'hidr', 'hidl', 'cm2']);
+  });
+
+  it('shows the catalog button from the settings', () => {
+    render(
+      <AboutScreen
+        content={content({ aboutCatalogButton: 'לקטלוג הצמחים' })}
+        bucket={BUCKET}
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'לקטלוג הצמחים' })).toHaveAttribute(
+      'href',
+      '/catalog',
     );
   });
 });

@@ -21,6 +21,7 @@ export type SiteContent = Readonly<{
   aboutText: string;
   aboutCallText: string;
   aboutCallButton: string;
+  aboutCatalogButton: string;
   pickupTitle: string;
   pickupOptionsTitle: string;
   pickupOptions: readonly PickupItem[];
@@ -66,6 +67,7 @@ export function decodeSiteContent(data: Record<string, unknown>): SiteContent {
     aboutText: text(data.aboutText),
     aboutCallText: text(data.aboutCallText),
     aboutCallButton: text(data.aboutCallButton),
+    aboutCatalogButton: text(data.aboutCatalogButton),
     pickupTitle: text(data.pickupTitle),
     pickupOptionsTitle: text(data.pickupOptionsTitle),
     pickupOptions: items(data.pickupOptions),

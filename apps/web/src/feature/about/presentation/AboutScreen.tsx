@@ -1,10 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import type { SiteContent } from '@/core/content/SiteContent';
 import { Coverflow, type CoverflowPhoto } from './Coverflow';
 import styles from './about.module.css';
 
-/** About page. Everything except the fixed heading comes from the site settings. */
+/** About page, in the mockup's order: gallery, heading, text, call box, catalog button. */
 export function AboutScreen({
   content,
   bucket,
@@ -20,8 +21,8 @@ export function AboutScreen({
 
   return (
     <div className={styles.page}>
-      <h1>אודות</h1>
       {photos.length > 0 ? <Coverflow photos={photos} /> : null}
+      <h1>אודות</h1>
       {content.aboutText ? (
         <p className={styles.bio}>{content.aboutText}</p>
       ) : null}
@@ -37,6 +38,11 @@ export function AboutScreen({
             {content.aboutCallButton}
           </a>
         </div>
+      ) : null}
+      {content.aboutCatalogButton ? (
+        <Link className={styles.catalogLink} href="/catalog">
+          {content.aboutCatalogButton}
+        </Link>
       ) : null}
     </div>
   );
