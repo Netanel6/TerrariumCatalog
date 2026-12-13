@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFirebaseConfig } from '@/core/config/firebase';
+import { firebaseWebConfig, readFirebaseConfig } from '@/core/config/firebase';
 import type { Category, Plant } from '@/feature/plants/domain/Plant';
 import {
   effectivePrice,
@@ -179,6 +179,19 @@ describe('decodePlant', () => {
     expect(() => decodeCategory('c2', { name: 'x' })).toThrow(
       /order must be a number/,
     );
+  });
+});
+
+describe('firebaseWebConfig', () => {
+  it('points at the orstinyverse project with a complete web config', () => {
+    expect(firebaseWebConfig.projectId).toBe('orstinyverse');
+    expect(firebaseWebConfig.authDomain).toBe('orstinyverse.firebaseapp.com');
+    expect(firebaseWebConfig.storageBucket).toBe(
+      'orstinyverse.firebasestorage.app',
+    );
+    expect(
+      Object.values(firebaseWebConfig).every((value) => value.length > 0),
+    ).toBe(true);
   });
 });
 
