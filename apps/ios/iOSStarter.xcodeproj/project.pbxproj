@@ -7,29 +7,37 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		1E314DC62F24B374E8780C50 /* AdminHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595027EC9BB9B478A15F10EB /* AdminHomeView.swift */; };
 		1FC88A04E3402161E44710B5 /* FirebaseBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA43B2889DB7205D67D5980 /* FirebaseBootstrap.swift */; };
 		21CA9D543C7CF3F243B31C73 /* CatalogFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A0F47E133822FAF3B65185C1 /* CatalogFeature */; };
 		2F7620830EB5A3C31D15BACA /* FirestoreAdminAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEBC3314859F446484F8D528 /* FirestoreAdminAdapters.swift */; };
 		35FAEF2EE07A3DFCE05F7728 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F7E47651E8E68E78843D12BC /* FirebaseCore */; };
 		378ADE4FEE469DD957621F0D /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = DED3413CC80B9247A4915107 /* FirebaseFirestore */; };
 		521C145734E374E12F99CA03 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 4E9DA1123679EE2601E676C7 /* FirebaseStorage */; };
+		544478A3C9BE9F1F265F49F5 /* AdminSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0358E8A640D78AA32AED14 /* AdminSessionStore.swift */; };
 		80772C86A9DC460591117104 /* StarterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA9DFACF907C131E1B5A53C /* StarterApp.swift */; };
 		8A72AFD9B70C4B9F3DAF4804 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8C8950800635C89A0E5549D6 /* FirebaseAuth */; };
 		9488B1C4852A3AA9F1483F09 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 3AC7F62FC41FBC9DC8D1D36E /* SettingsFeature */; };
 		953F6EE82900E3CF114896B6 /* AdminDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 80EC62A2BC8A6E5B845E769D /* AdminDomain */; };
 		A2ECF84F62D4F501531B1F44 /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B580DC19A28003092B99D8 /* CatalogView.swift */; };
 		AACEC60139E2B9651738B71C /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9BC72451FF0BA0DB63F325 /* DesignSystem */; };
+		CB43E5FD2666183762095E3D /* AdminSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBDEF48D103587759E81B51 /* AdminSignInView.swift */; };
 		DCD6A351A8BE808CE94CBDAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CB49CD67228B66E890919B15 /* PrivacyInfo.xcprivacy */; };
+		E4FCEEFF6A4E2354D056DFE5 /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409BC81D3CA5024E8ADBD70C /* AdminRootView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		25B580DC19A28003092B99D8 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
+		409BC81D3CA5024E8ADBD70C /* AdminRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminRootView.swift; sourceTree = "<group>"; };
 		4CF61F0D7DFACD18151630FD /* ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = ios; path = .; sourceTree = SOURCE_ROOT; };
+		595027EC9BB9B478A15F10EB /* AdminHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminHomeView.swift; sourceTree = "<group>"; };
 		5EA9DFACF907C131E1B5A53C /* StarterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarterApp.swift; sourceTree = "<group>"; };
 		86A7F86DFD58D9A1DB344ABF /* iOSStarter.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iOSStarter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		ACA43B2889DB7205D67D5980 /* FirebaseBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseBootstrap.swift; sourceTree = "<group>"; };
+		BCBDEF48D103587759E81B51 /* AdminSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSignInView.swift; sourceTree = "<group>"; };
 		CB49CD67228B66E890919B15 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		FEBC3314859F446484F8D528 /* FirestoreAdminAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreAdminAdapters.swift; sourceTree = "<group>"; };
+		FF0358E8A640D78AA32AED14 /* AdminSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSessionStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,14 +82,26 @@
 				25B580DC19A28003092B99D8 /* CatalogView.swift */,
 				CB49CD67228B66E890919B15 /* PrivacyInfo.xcprivacy */,
 				5EA9DFACF907C131E1B5A53C /* StarterApp.swift */,
+				C0DD518820F2CFDC9823F8EC /* Admin */,
 				D0A6873B2BB628FFD68123A7 /* Firebase */,
 			);
 			path = App;
 			sourceTree = "<group>";
 		};
+		C0DD518820F2CFDC9823F8EC /* Admin */ = {
+			isa = PBXGroup;
+			children = (
+				595027EC9BB9B478A15F10EB /* AdminHomeView.swift */,
+				409BC81D3CA5024E8ADBD70C /* AdminRootView.swift */,
+				BCBDEF48D103587759E81B51 /* AdminSignInView.swift */,
+			);
+			path = Admin;
+			sourceTree = "<group>";
+		};
 		D0A6873B2BB628FFD68123A7 /* Firebase */ = {
 			isa = PBXGroup;
 			children = (
+				FF0358E8A640D78AA32AED14 /* AdminSessionStore.swift */,
 				ACA43B2889DB7205D67D5980 /* FirebaseBootstrap.swift */,
 				FEBC3314859F446484F8D528 /* FirestoreAdminAdapters.swift */,
 			);
@@ -179,6 +199,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1E314DC62F24B374E8780C50 /* AdminHomeView.swift in Sources */,
+				E4FCEEFF6A4E2354D056DFE5 /* AdminRootView.swift in Sources */,
+				544478A3C9BE9F1F265F49F5 /* AdminSessionStore.swift in Sources */,
+				CB43E5FD2666183762095E3D /* AdminSignInView.swift in Sources */,
 				A2ECF84F62D4F501531B1F44 /* CatalogView.swift in Sources */,
 				1FC88A04E3402161E44710B5 /* FirebaseBootstrap.swift in Sources */,
 				2F7620830EB5A3C31D15BACA /* FirestoreAdminAdapters.swift in Sources */,
