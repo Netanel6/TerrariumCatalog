@@ -134,6 +134,7 @@ export function PlantCatalog({
                 images={plant.images.map((image) => ({
                   url: publicImageUrl(bucket, image.storagePath),
                   alt: image.alt || plant.name,
+                  ...(image.label ? { label: image.label } : {}),
                 }))}
                 shareUrl={
                   origin

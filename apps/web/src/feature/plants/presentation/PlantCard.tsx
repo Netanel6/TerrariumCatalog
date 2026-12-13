@@ -52,7 +52,6 @@ export function PlantCard({
             {plant.name}
           </Link>
         </h3>
-        {plant.label ? <p className={styles.label}>{plant.label}</p> : null}
         <DescriptionClamp text={plant.description} />
         <div className={styles.footer}>
           <Price price={plant.price} salePrice={plant.salePrice} />

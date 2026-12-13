@@ -10,7 +10,6 @@ export type PlantDocument = {
   available: unknown;
   description?: unknown;
   size?: unknown;
-  label?: unknown;
   shareUrl?: unknown;
   images?: unknown;
 };
@@ -61,6 +60,11 @@ function decodeImages(documentId: string, value: unknown): PlantImage[] {
       `images[${index}].caption`,
       image.caption,
     );
+    const label = optionalText(
+      documentId,
+      `images[${index}].label`,
+      image.label,
+    );
     return {
       storagePath: text(
         documentId,
@@ -69,6 +73,7 @@ function decodeImages(documentId: string, value: unknown): PlantImage[] {
       ),
       alt: text(documentId, `images[${index}].alt`, image.alt ?? ''),
       ...(caption !== undefined ? { caption } : {}),
+      ...(label !== undefined ? { label } : {}),
     };
   });
 }
@@ -97,13 +102,11 @@ export function decodePlant(documentId: string, data: PlantDocument): Plant {
       ? undefined
       : number(documentId, 'salePrice', data.salePrice);
   const size = optionalText(documentId, 'size', data.size);
-  const label = optionalText(documentId, 'label', data.label);
   const shareUrl = optionalText(documentId, 'shareUrl', data.shareUrl);
   return {
     ...plant,
     ...(salePrice !== undefined ? { salePrice } : {}),
     ...(size !== undefined ? { size } : {}),
-    ...(label !== undefined ? { label } : {}),
     ...(shareUrl !== undefined ? { shareUrl } : {}),
   };
 }

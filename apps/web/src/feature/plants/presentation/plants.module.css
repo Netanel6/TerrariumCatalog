@@ -159,6 +159,26 @@
   padding: var(--space-3);
   text-align: center;
 }
+/* Free-text label of the photo on show: a dark pill centred near the bottom, above the dots. */
+.imageLabel {
+  position: absolute;
+  inset-block-end: 40px;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 24px);
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  pointer-events: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .slider {
   position: relative;
   width: 100%;

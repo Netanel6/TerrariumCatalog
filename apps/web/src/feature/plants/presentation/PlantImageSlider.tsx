@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import styles from './plants.module.css';
 
-export type SliderImage = Readonly<{ url: string; alt: string }>;
+export type SliderImage = Readonly<{
+  url: string;
+  alt: string;
+  label?: string;
+}>;
 
 const AUTO_MS = 3500;
 const SWIPE_PX = 40;
@@ -110,6 +114,12 @@ export function PlantImageSlider({
             />
           ))}
         </div>
+      ) : null}
+      {current.label ? (
+        // The label belongs to the photo on show, so it changes with the photo.
+        <p className={styles.imageLabel} key={index}>
+          {current.label}
+        </p>
       ) : null}
     </div>
   );

@@ -3,6 +3,8 @@ export type PlantImage = Readonly<{
   storagePath: string;
   alt: string;
   caption?: string;
+  /** Free-text label shown on the card while this photo is the one on show. */
+  label?: string;
 }>;
 
 export type Plant = Readonly<{
@@ -19,8 +21,6 @@ export type Plant = Readonly<{
   available: boolean;
   description: string;
   size?: string;
-  /** Free-text label shown on the card. */
-  label?: string;
   /** Editable share link. When missing, the site shares its own URL. */
   shareUrl?: string;
   images: readonly PlantImage[];
