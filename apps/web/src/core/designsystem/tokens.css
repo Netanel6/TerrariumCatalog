@@ -1,23 +1,58 @@
+/*
+ * Design tokens, ported from the approved mockup (Hebrew editorial "botanical" direction).
+ * Light theme only in v1. Sizes are in CSS px, where 1 px = 1 dp in the mockup.
+ * Every text and background pair used by a component is checked by `npm run contrast`.
+ */
 :root {
-  color-scheme: light dark;
-  --background: #f9f8f5;
-  --surface: #fffefa;
-  --muted-surface: #efeee9;
-  --text: #242722;
-  --muted: #65685f;
-  --border: #dcded5;
-  --accent: #b84c2e;
-  --focus: #7a492c;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #191c19;
-    --surface: #222722;
-    --muted-surface: #2b302b;
-    --text: #f1f2eb;
-    --muted: #b4bcaf;
-    --border: #3d443c;
-    --accent: #f29b77;
-    --focus: #f6b291;
-  }
+  color-scheme: light;
+
+  /* Palette */
+  --paper: #f4f1e6;
+  --card: #fbfaf4;
+  --ink: #1f3327;
+  --moss: #3e5c45;
+  --sage: #dfe7d4;
+  --line: #cfd8c1;
+  --btn: #2d4a35;
+  --sale: #b5562f;
+  --photo: #b9d2ad;
+  --unavailable-bg: #ece8dc;
+  --unavailable-text: #6b6150;
+  --checked: #173820;
+  --focus: #3e5c45;
+
+  /* Text on coloured surfaces */
+  --on-primary: #f4f1e6;
+  --on-sale: #ffffff;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radii */
+  --radius-sm: 12px;
+  --radius-tile: 24px;
+  --radius-card: 28px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-control: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-fab: 0 6px 18px rgba(0, 0, 0, 0.2);
+  --shadow-dialog: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  /* Minimum touch target */
+  --touch-target: 44px;
+
+  /* Semantic aliases used by global styles */
+  --background: var(--paper);
+  --surface: var(--card);
+  --muted-surface: var(--sage);
+  --text: var(--ink);
+  --muted: var(--moss);
+  --border: var(--line);
+  --accent: var(--sale);
 }
