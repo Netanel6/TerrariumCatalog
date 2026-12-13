@@ -37,6 +37,7 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
   const [photo, setPhoto] = useState(0);
   const current = Math.min(photo, Math.max(count - 1, 0));
   const src = photos[current];
+  const photoLabel = line.imageLabels?.[current] ?? '';
 
   return (
     <div className={styles.pviewer}>
@@ -45,6 +46,12 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
           // Storage photo; next/image would need a loader config for these URLs.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={line.name} className={styles.pimg} />
+        ) : null}
+        {photoLabel ? (
+          // The label of the photo on show, centred at the bottom above the dots.
+          <p className={styles.pimageLabel} key={current}>
+            {photoLabel}
+          </p>
         ) : null}
         {count > 1 ? (
           <>

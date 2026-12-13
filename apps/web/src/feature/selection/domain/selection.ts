@@ -12,6 +12,8 @@ export type SelectionLine = Readonly<{
   imageUrl: string;
   /** Every photo of the plant, in catalog order. */
   images: readonly string[];
+  /** Label of each photo, same order as images; "" for none. Missing in selections saved before labels. */
+  imageLabels?: readonly string[];
   description: string;
   quantity: number;
 }>;
@@ -27,6 +29,7 @@ export type PlantSnapshot = Readonly<{
   regularPrice: number;
   imageUrl: string;
   images: readonly string[];
+  imageLabels?: readonly string[];
   description: string;
   available: boolean;
 }>;
@@ -63,6 +66,7 @@ export function selectionReducer(
         regularPrice: plant.regularPrice,
         imageUrl: plant.imageUrl,
         images: plant.images,
+        ...(plant.imageLabels ? { imageLabels: plant.imageLabels } : {}),
         description: plant.description,
         quantity: 1,
       };
@@ -102,6 +106,7 @@ export function selectionReducer(
           regularPrice: plant.regularPrice,
           imageUrl: plant.imageUrl,
           images: plant.images,
+          ...(plant.imageLabels ? { imageLabels: plant.imageLabels } : {}),
           description: plant.description,
         });
       }
@@ -149,6 +154,14 @@ export function parseStoredLines(raw: unknown): SelectionLine[] {
       : [];
     const description =
       typeof value.description === 'string' ? value.description : '';
+    // Labels are optional: older selections have none. Kept in step with the photos.
+    const storedLabels = Array.isArray(value.imageLabels)
+      ? value.imageLabels
+      : [];
+    const imageLabels = images.map((_, i) => {
+      const label = storedLabels[i];
+      return typeof label === 'string' ? label : '';
+    });
     if (
       typeof plantId !== 'string' ||
       typeof name !== 'string' ||
@@ -178,6 +191,7 @@ export function parseStoredLines(raw: unknown): SelectionLine[] {
       regularPrice,
       imageUrl,
       images: images.length > 0 ? images : imageUrl ? [imageUrl] : [],
+      imageLabels: images.length > 0 ? imageLabels : [],
       description,
       quantity,
     });
