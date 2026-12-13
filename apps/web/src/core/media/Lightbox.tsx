@@ -86,6 +86,7 @@ export function Lightbox({
               src={current.url}
               alt={current.alt || 'תמונה'}
               className={styles.full}
+              draggable={false}
             />
             {current.label ? (
               <div

@@ -2,6 +2,10 @@
 * {
   box-sizing: border-box;
 }
+/* While the catalog returns to the place it was left (set by the head script), the page stays hidden. */
+html[data-returning] body {
+  visibility: hidden;
+}
 html {
   scroll-behavior: smooth;
   /* Keeps headings clear of the sticky menu when a page or anchor is scrolled to. */

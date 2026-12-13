@@ -8,6 +8,7 @@ import {
 import { visibleCategories } from '@/feature/plants/domain/categories';
 import {
   decodeCategory,
+  decodeMiscItem,
   decodePlant,
   PlantDataError,
 } from '@/feature/plants/data/plant-mapper';
@@ -21,7 +22,7 @@ function plant(overrides: Partial<Plant> = {}): Plant {
     id: 'p1',
     slug: 'sample-plant',
     name: 'Sample',
-    categoryId: 'orchids',
+    categoryIds: ['orchids'],
     price: 100,
     available: true,
     description: '',
@@ -77,8 +78,34 @@ describe('validatePlants', () => {
   });
 
   it('rejects an unknown category', () => {
-    const issues = validatePlants([plant({ categoryId: 'nope' })], categories);
+    const issues = validatePlants(
+      [plant({ categoryIds: ['nope'] })],
+      categories,
+    );
     expect(issues[0]?.message).toBe('unknown category "nope"');
+  });
+
+  it('accepts a plant in several categories and reports each unknown one', () => {
+    expect(
+      validatePlants(
+        [plant({ categoryIds: ['orchids', 'ferns'] })],
+        categories,
+      ),
+    ).toEqual([]);
+    const issues = validatePlants(
+      [plant({ categoryIds: ['orchids', 'nope', 'zzz'] })],
+      categories,
+    );
+    expect(issues.map((i) => i.message)).toEqual([
+      'unknown category "nope"',
+      'unknown category "zzz"',
+    ]);
+  });
+
+  it('rejects a plant with no category', () => {
+    expect(
+      validatePlants([plant({ categoryIds: [] })], categories)[0]?.message,
+    ).toBe('plant has no category');
   });
 
   it('rejects a sale price that is not lower than the price', () => {
@@ -120,6 +147,16 @@ describe('effectivePrice', () => {
 });
 
 describe('visibleCategories', () => {
+  it('shows a category when at least one plant lists it, even with others', () => {
+    const onlyMulti: Plant[] = [
+      plant({ id: 'x', categoryIds: ['mosses', 'climbers'] }),
+    ];
+    expect(visibleCategories(categories, onlyMulti).map((c) => c.id)).toEqual([
+      'mosses',
+      'climbers',
+    ]);
+  });
+
   it('hides categories with no plants and keeps display order', () => {
     const visible = visibleCategories(categories, seedDecoded).map(
       (c) => c.name,
@@ -127,6 +164,62 @@ describe('visibleCategories', () => {
     expect(visible).toEqual(['סחלבים', 'טחבים', 'שרכים', 'מטפסים', 'אחר']);
     expect(visible).not.toContain('מיניאטוריים');
     expect(visible).not.toContain('שונות');
+  });
+});
+
+describe('decodePlant categories', () => {
+  const base = { slug: 's', name: 'n', price: 10, available: true };
+
+  it('reads the categoryIds array and drops duplicates', () => {
+    expect(
+      decodePlant('m1', { ...base, categoryIds: ['a', 'b', 'a'] }).categoryIds,
+    ).toEqual(['a', 'b']);
+  });
+
+  it('reads an old single categoryId as a one-item list', () => {
+    expect(decodePlant('m2', { ...base, categoryId: 'a' }).categoryIds).toEqual(
+      ['a'],
+    );
+  });
+
+  it('prefers categoryIds when both fields exist', () => {
+    expect(
+      decodePlant('m3', { ...base, categoryId: 'old', categoryIds: ['new'] })
+        .categoryIds,
+    ).toEqual(['new']);
+  });
+
+  it('rejects an empty categoryIds list and a non-text entry', () => {
+    expect(() => decodePlant('m4', { ...base, categoryIds: [] })).toThrow(
+      /categoryIds must not be empty/,
+    );
+    expect(() => decodePlant('m5', { ...base, categoryIds: [1] })).toThrow(
+      /categoryIds\[0\] must be text/,
+    );
+  });
+});
+
+describe('decodeMiscItem', () => {
+  it('decodes a misc item without categories', () => {
+    const item = decodeMiscItem('pot-1', {
+      slug: 'clay-pot',
+      name: 'עציץ חרס',
+      price: 25,
+      salePrice: 20,
+      available: true,
+      description: 'עציץ קטן',
+    });
+    expect(item).toEqual({
+      id: 'pot-1',
+      slug: 'clay-pot',
+      name: 'עציץ חרס',
+      price: 25,
+      salePrice: 20,
+      available: true,
+      description: 'עציץ קטן',
+      images: [],
+    });
+    expect(item).not.toHaveProperty('categoryIds');
   });
 });
 

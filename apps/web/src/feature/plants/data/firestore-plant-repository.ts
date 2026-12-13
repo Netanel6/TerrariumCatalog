@@ -5,10 +5,11 @@ import {
   where,
   type Firestore,
 } from 'firebase/firestore';
-import type { Category, Plant } from '../domain/Plant';
+import type { Category, MiscItem, Plant } from '../domain/Plant';
 import type { PlantRepository } from '../domain/PlantRepository';
 import {
   decodeCategory,
+  decodeMiscItem,
   decodePlant,
   isShownOnWebsite,
   type PlantDocument,
@@ -30,6 +31,14 @@ export class FirestorePlantRepository implements PlantRepository {
     return snapshot.docs
       .filter((doc) => isShownOnWebsite(doc.id, doc.data()))
       .map((doc) => decodePlant(doc.id, doc.data() as PlantDocument));
+  }
+
+  /** Non-plant items from the `misc` collection. Hidden items are left out, as for plants. */
+  async listMisc(): Promise<MiscItem[]> {
+    const snapshot = await getDocs(collection(this.db, 'misc'));
+    return snapshot.docs
+      .filter((doc) => isShownOnWebsite(doc.id, doc.data()))
+      .map((doc) => decodeMiscItem(doc.id, doc.data() as PlantDocument));
   }
 
   async findPlantBySlug(slug: string): Promise<Plant | undefined> {

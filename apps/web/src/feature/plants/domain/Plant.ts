@@ -13,7 +13,8 @@ export type Plant = Readonly<{
   /** Unique, URL-safe, used in the detail route. */
   slug: string;
   name: string;
-  categoryId: string;
+  /** Categories this plant is listed under. At least one; a plant can be in several. */
+  categoryIds: readonly string[];
   /** Whole NIS. */
   price: number;
   /** Whole NIS. Valid only when lower than price. */
@@ -25,6 +26,9 @@ export type Plant = Readonly<{
   shareUrl?: string;
   images: readonly PlantImage[];
 }>;
+
+/** Non-plant item (pots, tools, ...). Lives in the `misc` collection and has no categories. */
+export type MiscItem = Omit<Plant, 'categoryIds'>;
 
 export type Category = Readonly<{
   id: string;

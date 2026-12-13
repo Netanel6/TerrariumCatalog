@@ -129,4 +129,22 @@ describe('Lightbox', () => {
     fireEvent.pointerUp(frame, { clientX: 110 });
     expect(onIndexChange).not.toHaveBeenCalled();
   });
+
+  it('the enlarged photo cannot be dragged as an image, so a mouse drag swipes it', () => {
+    const onIndexChange = vi.fn();
+    const { container } = render(
+      <Lightbox
+        images={images}
+        index={0}
+        onIndexChange={onIndexChange}
+        onClose={vi.fn()}
+      />,
+    );
+    const img = container.querySelector('img') as HTMLImageElement;
+    expect(img).toHaveAttribute('draggable', 'false');
+    const frame = container.querySelector('figure > div') as HTMLElement;
+    fireEvent.pointerDown(frame, { clientX: 300, pointerType: 'mouse' });
+    fireEvent.pointerUp(frame, { clientX: 100, pointerType: 'mouse' });
+    expect(onIndexChange).toHaveBeenLastCalledWith(1);
+  });
 });

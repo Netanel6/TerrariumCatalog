@@ -18,6 +18,7 @@ function repo(found: boolean): PlantRepository {
   return {
     listCategories: async () => [],
     listPlants: async () => [],
+    listMisc: async () => [],
     findPlantBySlug: async () => (found ? plant : undefined),
   };
 }
