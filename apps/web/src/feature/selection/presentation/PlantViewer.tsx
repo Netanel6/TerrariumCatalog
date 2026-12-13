@@ -46,7 +46,13 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
   // Finger or mouse: a right drag shows the next photo, as on the catalog and the enlarged view.
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swipeStart.current = event.clientX;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  // Captures the pointer only after a real move, so the dots and taps keep their clicks.
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (swipeStart.current === null) return;
+    if (Math.abs(event.clientX - swipeStart.current) > 8)
+      event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -70,6 +76,7 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
       <div
         className={styles.pphoto}
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
           swipeStart.current = null;

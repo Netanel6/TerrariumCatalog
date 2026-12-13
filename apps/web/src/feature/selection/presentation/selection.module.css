@@ -326,7 +326,7 @@ a.sheetName:hover {
   cursor: pointer;
 }
 .pdotOn {
-  background: #fff;
+  background: var(--btn);
 }
 .pdesc {
   margin: 0;
