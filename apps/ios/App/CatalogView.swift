@@ -53,4 +53,4 @@ struct CatalogView: View {
     }
 }
 
-#Preview { RootView(repository: DemoCatalogRepository()) }
+#Preview { CatalogView(repository: DemoCatalogRepository()) }
