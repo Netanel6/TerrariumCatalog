@@ -97,7 +97,7 @@ describe('PlantDetail', () => {
 
   it('opens the lightbox on the current photo and closes it with Escape', async () => {
     renderDetail();
-    fireEvent.click(await screen.findByRole('button', { name: 'התמונה הבאה' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'תמונה 2' }));
     fireEvent.click(
       screen.getByRole('button', { name: /הגדל את התמונה: תמונה ב/ }),
     );

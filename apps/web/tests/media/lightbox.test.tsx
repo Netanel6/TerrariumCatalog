@@ -47,7 +47,7 @@ describe('Lightbox', () => {
     expect(screen.getByRole('img', { name: 'ב' })).toBeInTheDocument();
   });
 
-  it('puts next first (right in RTL) and previous second (left)', () => {
+  it('has no arrow buttons; the counter shows the position', () => {
     render(
       <Lightbox
         images={images}
@@ -56,16 +56,16 @@ describe('Lightbox', () => {
         onClose={vi.fn()}
       />,
     );
-    const prev = screen.getByRole('button', { name: 'התמונה הקודמת' });
-    const next = screen.getByRole('button', { name: 'התמונה הבאה' });
     expect(
-      next.compareDocumentPosition(prev) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(prev.textContent).toBe('›');
-    expect(next.textContent).toBe('‹');
+      screen.queryByRole('button', { name: 'התמונה הבאה' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'התמונה הקודמת' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
   });
 
-  it('moves to the next image from the next button', () => {
+  it('moves with the keyboard: ArrowRight next, ArrowLeft previous', () => {
     const onIndexChange = vi.fn();
     render(
       <Lightbox
@@ -75,8 +75,22 @@ describe('Lightbox', () => {
         onClose={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'התמונה הבאה' }));
-    expect(onIndexChange).toHaveBeenCalledWith(1);
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(onIndexChange).toHaveBeenLastCalledWith(1);
+  });
+
+  it('moves back with ArrowLeft', () => {
+    const onIndexChange = vi.fn();
+    render(
+      <Lightbox
+        images={images}
+        index={1}
+        onIndexChange={onIndexChange}
+        onClose={vi.fn()}
+      />,
+    );
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(onIndexChange).toHaveBeenLastCalledWith(0);
   });
   it('moves with a finger swipe: right shows the next, left the previous', () => {
     const onIndexChange = vi.fn();

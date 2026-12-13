@@ -1,8 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Dialog } from '@/core/designsystem/Dialog';
-import { IconButton } from '@/core/designsystem/IconButton';
 import styles from './media.module.css';
 
 export type LightboxImage = Readonly<{
@@ -40,6 +39,17 @@ export function Lightbox({
       : Math.min(Math.max(index, 0), count - 1);
   const current = safeIndex === null ? undefined : images[safeIndex];
   const open = safeIndex !== null && current !== undefined;
+  // Keyboard: the right arrow shows the next photo, the left arrow the previous, as a swipe to the right does.
+  useEffect(() => {
+    if (safeIndex === null || count < 2) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') onIndexChange((safeIndex + 1) % count);
+      if (event.key === 'ArrowLeft')
+        onIndexChange((safeIndex - 1 + count) % count);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [safeIndex, count, onIndexChange]);
   return (
     <Dialog
       open={open}
@@ -86,21 +96,9 @@ export function Lightbox({
           {current.caption ? <figcaption>{current.caption}</figcaption> : null}
           {count > 1 ? (
             <div className={styles.controls}>
-              <IconButton
-                label="התמונה הבאה"
-                onClick={() => onIndexChange((safeIndex + 1) % count)}
-              >
-                ‹
-              </IconButton>
               <span aria-live="polite" dir="ltr">
                 {safeIndex + 1} / {count}
               </span>
-              <IconButton
-                label="התמונה הקודמת"
-                onClick={() => onIndexChange((safeIndex - 1 + count) % count)}
-              >
-                ›
-              </IconButton>
             </div>
           ) : null}
         </figure>

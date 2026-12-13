@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/core/designsystem/Button';
-import { IconButton } from '@/core/designsystem/IconButton';
 import { Price } from '@/core/designsystem/Price';
 import { Lightbox } from '@/core/media/Lightbox';
 import type { Plant } from '../domain/Plant';
@@ -151,28 +150,6 @@ export function PlantDetail({
               </div>
             ) : null}
           </div>
-          {images.length > 1 ? (
-            <div className={styles.galleryNav}>
-              {/* Same arrows as the enlarged photo: next on the right, previous on the left. */}
-              <IconButton
-                label="התמונה הבאה"
-                onClick={() => setPhoto((photo + 1) % images.length)}
-              >
-                ‹
-              </IconButton>
-              <span aria-live="polite" dir="ltr">
-                {photo + 1} / {images.length}
-              </span>
-              <IconButton
-                label="התמונה הקודמת"
-                onClick={() =>
-                  setPhoto((photo - 1 + images.length) % images.length)
-                }
-              >
-                ›
-              </IconButton>
-            </div>
-          ) : null}
           {images.length > 1 ? (
             <div
               className={styles.galleryDots}
