@@ -7,7 +7,9 @@ const DOC = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(
 
 const str = (value) => ({ stringValue: value });
 const item = (title, subtitle, icon) => ({
-  mapValue: { fields: { title: str(title), subtitle: str(subtitle), icon: str(icon) } },
+  mapValue: {
+    fields: { title: str(title), subtitle: str(subtitle), icon: str(icon) },
+  },
 });
 
 const fields = {
@@ -25,7 +27,11 @@ const fields = {
     arrayValue: {
       values: [
         item('ניתן לבקש תמונה', 'של הצמח הספציפי שתקבלו בפרטי', 'photo'),
-        item('רוצים לשמור צמח?', 'שמירת צמחים מתאפשרת לאחר תשלום מראש', 'bookmark'),
+        item(
+          'רוצים לשמור צמח?',
+          'שמירת צמחים מתאפשרת לאחר תשלום מראש',
+          'bookmark',
+        ),
       ],
     },
   },
@@ -33,7 +39,9 @@ const fields = {
 
 const apply = process.argv.includes('--apply');
 const names = Object.keys(fields);
-const mask = names.map((n) => `updateMask.fieldPaths=${encodeURIComponent(n)}`).join('&');
+const mask = names
+  .map((n) => `updateMask.fieldPaths=${encodeURIComponent(n)}`)
+  .join('&');
 
 if (!apply) {
   console.log('Dry run. Would write:', names.join(', '));
@@ -46,7 +54,10 @@ if (!token) throw new Error('ACCESS_TOKEN is required with --apply');
 
 const response = await fetch(`${DOC}?${mask}`, {
   method: 'PATCH',
-  headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  headers: {
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  },
   body: JSON.stringify({ fields }),
 });
 if (!response.ok) {
