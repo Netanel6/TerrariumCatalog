@@ -159,26 +159,7 @@
   padding: var(--space-3);
   text-align: center;
 }
-/* Free-text label of the photo on show: a dark pill centred near the bottom, above the dots. */
-.imageLabel {
-  position: absolute;
-  inset-block-end: 40px;
-  inset-inline: 0;
-  margin-inline: auto;
-  inline-size: fit-content;
-  max-inline-size: calc(100% - 24px);
-  margin-block: 0;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgb(31 51 39 / 0.72);
-  color: #fff;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  pointer-events: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
 .slider {
   position: relative;
   width: 100%;
@@ -201,6 +182,28 @@
   outline-offset: -3px;
 }
 /* Photos stack on the same spot. The one on show fades in; the rest fade out, so the change is soft, not a jump. */
+/* A full-width row centres the label pill, so the pill sits on the photo's middle line. */
+.imageLabelRow {
+  position: absolute;
+  inset-block-end: 40px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+.imageLabel {
+  max-inline-size: 100%;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgb(31 51 39 / 0.72);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .sliderImage {
   position: absolute;
   inset: 0;
@@ -285,26 +288,7 @@
   justify-content: center;
   max-inline-size: 100%;
 }
-/* The label on the plant page sits at the bottom centre of the photo; there are no dots here. */
-.imageLabelLow {
-  position: absolute;
-  inset-block-end: 12px;
-  inset-inline: 0;
-  margin-inline: auto;
-  inline-size: fit-content;
-  max-inline-size: calc(100% - 24px);
-  margin-block: 0;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: rgb(31 51 39 / 0.72);
-  color: #fff;
-  font-size: 0.9rem;
-  line-height: 1.4;
-  pointer-events: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+
 .galleryNav {
   display: flex;
   align-items: center;
@@ -353,4 +337,15 @@
 
 .detailShare {
   justify-self: start;
+}
+
+/* The plant page has no dots, so its label row sits lower. */
+.imageLabelLowRow {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 12px;
+  pointer-events: none;
 }

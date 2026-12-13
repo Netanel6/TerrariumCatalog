@@ -50,9 +50,9 @@ export function Lightbox({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={current.url} alt={current.alt} className={styles.full} />
             {current.label ? (
-              <p className={styles.label} key={safeIndex}>
-                {current.label}
-              </p>
+              <div className={styles.labelRow} key={safeIndex}>
+                <span className={styles.label}>{current.label}</span>
+              </div>
             ) : null}
           </div>
           {current.caption ? <figcaption>{current.caption}</figcaption> : null}

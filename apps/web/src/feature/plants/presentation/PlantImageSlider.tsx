@@ -122,9 +122,9 @@ export function PlantImageSlider({
       ) : null}
       {current.label ? (
         // The label belongs to the photo on show, so it changes with the photo.
-        <p className={styles.imageLabel} key={index}>
-          {current.label}
-        </p>
+        <div className={styles.imageLabelRow} key={index}>
+          <span className={styles.imageLabel}>{current.label}</span>
+        </div>
       ) : null}
     </div>
   );

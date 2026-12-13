@@ -49,9 +49,9 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
         ) : null}
         {photoLabel ? (
           // The label of the photo on show, centred at the bottom above the dots.
-          <p className={styles.pimageLabel} key={current}>
-            {photoLabel}
-          </p>
+          <div className={styles.pimageLabelRow} key={current}>
+            <span className={styles.pimageLabel}>{photoLabel}</span>
+          </div>
         ) : null}
         {count > 1 ? (
           <>

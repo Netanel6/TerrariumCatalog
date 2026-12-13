@@ -118,9 +118,9 @@ export function PlantDetail({
             </button>
             {current.label ? (
               // The label of the photo on show; it changes with the photo.
-              <p className={styles.imageLabelLow} key={photo}>
-                {current.label}
-              </p>
+              <div className={styles.imageLabelLowRow} key={photo}>
+                <span className={styles.imageLabel}>{current.label}</span>
+              </div>
             ) : null}
           </div>
           {images.length > 1 ? (
