@@ -8,8 +8,9 @@ export type OrderMessageLine = Readonly<{
   unitPrice: number;
 }>;
 
-/** Plain text only, no emoji. Exact output is covered by tests. */
+/** Plain text only, no emoji. The greeting comes from site settings. Exact output is covered by tests. */
 export function buildOrderMessage(
+  greeting: string,
   lines: readonly OrderMessageLine[],
   total: number,
 ): string {
@@ -17,13 +18,15 @@ export function buildOrderMessage(
     (line) =>
       `• ${FSI}${line.name}${PDI} × ${line.quantity} = ₪${line.quantity * line.unitPrice}`,
   );
-  return ['שלום, אשמח להזמין:', ...rows, `סה״כ: ₪${total}`].join('\n');
+  const head = greeting ? [greeting] : [];
+  return [...head, ...rows, `סה״כ: ₪${total}`].join('\n');
 }
 
-/** wa.me link to the shop number, with the message prefilled. */
-export function whatsappOrderUrl(
-  whatsappNumber: string,
-  message: string,
-): string {
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+/**
+ * Order link built from the one WhatsApp URL in site settings (https://wa.me/<number>...).
+ * Keeps the number and drops any prefilled text, then sets the order message.
+ */
+export function whatsappOrderUrl(whatsappUrl: string, message: string): string {
+  const base = whatsappUrl.split('?')[0];
+  return `${base}?text=${encodeURIComponent(message)}`;
 }

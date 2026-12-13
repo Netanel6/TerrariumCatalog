@@ -18,6 +18,7 @@ const WHATSAPP_URL =
 
 const fields = {
   whatsappUrl: str(WHATSAPP_URL),
+  orderGreeting: str('שלום, אשמח להזמין:'),
   catalogTitle: str('הקטלוג'),
   catalogIntro: str('סמנו צמחים שמעניינים אתכם ושלחו את הרשימה לווטסאפ.'),
   aboutText: str(''),

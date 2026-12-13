@@ -26,14 +26,14 @@ describe('decodeSiteContent', () => {
     expect(site.whatsappUrl).toBe('');
   });
 
-  it('turns the local shop number into international digits, and keeps catalog text', () => {
+  it('keeps the order greeting and catalog text, empty when missing', () => {
     const site = decodeSiteContent({
-      whatsappPhoneNumber: '052-538-1565',
+      orderGreeting: '  שלום  ',
       catalogTitle: 'הקטלוג',
       catalogIntro: 'סמנו',
     });
-    expect(site.whatsappPhone).toBe('972525381565');
+    expect(site.orderGreeting).toBe('שלום');
     expect(site.catalogTitle).toBe('הקטלוג');
-    expect(decodeSiteContent({}).whatsappPhone).toBe('');
+    expect(decodeSiteContent({}).orderGreeting).toBe('');
   });
 });
