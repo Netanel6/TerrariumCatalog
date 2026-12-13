@@ -99,4 +99,21 @@ describe('AboutScreen', () => {
     render(<AboutScreen repository={failing} bucket={BUCKET} />);
     expect(await screen.findByText(/לא הצלחנו לטעון/)).toBeInTheDocument();
   });
+
+  it('turns the side cards toward the centre card, as in the mockup', async () => {
+    render(
+      <AboutScreen
+        repository={repo({ photoPaths: ['a.jpg', 'b.jpg', 'c.jpg'], bio: '' })}
+        bucket={BUCKET}
+      />,
+    );
+    await screen.findByRole('list', { name: 'גלריית תמונות' });
+    const items = Array.from(
+      document.querySelectorAll<HTMLElement>('li[data-offset]'),
+    );
+    const side = items.find((el) => el.dataset.offset === '1');
+    expect(side?.style.transform).toContain('rotateY(28deg)');
+    const other = items.find((el) => el.dataset.offset === '-1');
+    expect(other?.style.transform).toContain('rotateY(-28deg)');
+  });
 });

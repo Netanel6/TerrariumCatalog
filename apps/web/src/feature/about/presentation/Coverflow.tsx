@@ -58,7 +58,7 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
               data-offset={offset}
               aria-hidden={visible ? undefined : true}
               style={{
-                transform: `translateX(${offset * 62}%) scale(${offset === 0 ? 1 : 0.8}) rotateY(${offset * -28}deg)`,
+                transform: `translateX(${offset * 62}%) scale(${offset === 0 ? 1 : 0.8}) rotateY(${offset * 28}deg)`,
                 zIndex: 10 - Math.abs(offset),
                 opacity: visible ? (offset === 0 ? 1 : 0.7) : 0,
                 transition: reduced ? 'none' : undefined,
