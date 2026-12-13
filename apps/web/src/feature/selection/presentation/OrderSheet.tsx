@@ -89,7 +89,8 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 <span className={styles.sheetName}>{line.name}</span>
               )}
               <span className={styles.perUnit}>
-                <Price price={line.unitPrice} /> ליחידה
+                <Price price={line.regularPrice} salePrice={line.unitPrice} />{' '}
+                ליחידה
               </span>
             </div>
             <div
@@ -114,9 +115,6 @@ function SheetContent({ onClose }: { onClose: () => void }) {
                 +
               </IconButton>
             </div>
-            <span className={styles.rowSum}>
-              <Price price={line.unitPrice * line.quantity} />
-            </span>
             <button
               type="button"
               className={styles.removeLink}

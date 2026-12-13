@@ -8,6 +8,7 @@ export type PlantSnapshot = Readonly<{
   slug: string;
   name: string;
   unitPrice: number;
+  regularPrice: number;
   imageUrl: string;
   images: readonly string[];
   description: string;
@@ -21,6 +22,7 @@ export function snapshotOf(plant: Plant, bucket: string): PlantSnapshot {
     slug: plant.slug,
     name: plant.name,
     unitPrice: effectivePrice(plant),
+    regularPrice: plant.price,
     imageUrl: first ? publicImageUrl(bucket, first.storagePath) : '',
     images: plant.images.map((image) =>
       publicImageUrl(bucket, image.storagePath),

@@ -85,6 +85,33 @@ describe('SelectionBar and order sheet', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows the regular price struck through next to a sale price in the cart', async () => {
+    window.localStorage.setItem(
+      SELECTION_STORAGE_KEY,
+      JSON.stringify([
+        {
+          plantId: '7',
+          slug: 'sale',
+          name: 'Sale plant',
+          unitPrice: 80,
+          regularPrice: 100,
+          imageUrl: '',
+          images: [],
+          description: '',
+          quantity: 1,
+        },
+      ]),
+    );
+    renderBar();
+    fireEvent.click(
+      await screen.findByRole('button', { name: /פתיחת ההזמנה/ }),
+    );
+    const struck = Array.from(document.querySelectorAll('s')).map(
+      (el) => el.textContent,
+    );
+    expect(struck.some((text) => text?.includes('100'))).toBe(true);
+  });
+
   it('asks before removing a line at quantity 1', async () => {
     window.localStorage.setItem(
       SELECTION_STORAGE_KEY,
