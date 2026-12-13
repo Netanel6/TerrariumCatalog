@@ -108,6 +108,21 @@ export function decodePlant(documentId: string, data: PlantDocument): Plant {
   };
 }
 
+/**
+ * Owner's show/hide switch. A missing value means shown. Hidden plants are left out
+ * by FirestorePlantRepository, so they never reach the catalog or a detail route.
+ */
+export function isShownOnWebsite(
+  documentId: string,
+  data: { showOnWebsite?: unknown },
+): boolean {
+  const value = data.showOnWebsite;
+  if (value === undefined || value === null) return true;
+  if (typeof value !== 'boolean')
+    throw new PlantDataError(documentId, 'showOnWebsite must be true or false');
+  return value;
+}
+
 export function decodeCategory(
   documentId: string,
   data: { name?: unknown; order?: unknown },
