@@ -4,10 +4,13 @@
   gap: var(--space-3);
   justify-items: center;
 }
+/* A fixed frame: the viewer keeps its size while the photo loads or the next one comes in, so nothing jumps. */
 .full {
+  inline-size: min(92vw, 640px);
+  block-size: min(60vh, 520px);
   max-inline-size: 100%;
-  max-block-size: 70vh;
   object-fit: contain;
+  background: var(--sage);
   border-radius: var(--radius-md, 12px);
 }
 .controls {
