@@ -9,7 +9,10 @@ import type { Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
 import { plantShareUrl } from './plant-text';
-import { prepareReturn } from '@/core/navigation/return-trip';
+import {
+  prepareReturn,
+  rememberPlantVisit,
+} from '@/core/navigation/return-trip';
 import { ShareButton } from './ShareButton';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
@@ -45,6 +48,11 @@ export function PlantDetail({
   const [zoom, setZoom] = useState<number | null>(null);
   const swipeStart = useRef<number | null>(null);
   const swiped = useRef(false);
+
+  // Record the way back as soon as the page opens, so browser back also returns to this card.
+  useEffect(() => {
+    rememberPlantVisit(slug);
+  }, [slug]);
 
   useEffect(() => {
     let cancelled = false;

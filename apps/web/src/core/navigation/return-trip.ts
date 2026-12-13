@@ -57,6 +57,14 @@ export function prepareReturn(slug: string): void {
   write(REOPEN_CART_KEY, origin.via === 'cart' ? '1' : null);
 }
 
+/**
+ * Called when the plant page opens. Records the return up front, so the browser's own back
+ * button works the same as the site's back link (both bring the visitor to the same card).
+ */
+export function rememberPlantVisit(slug: string): void {
+  prepareReturn(slug);
+}
+
 /** The plant the catalog should scroll to, if the visitor came back from its page. */
 export function readReturnSlug(): string | null {
   return read(RESTORE_KEY);
