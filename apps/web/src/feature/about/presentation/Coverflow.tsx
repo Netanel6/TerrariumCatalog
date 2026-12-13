@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useState, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react';
 import { Lightbox } from '@/core/media/Lightbox';
 import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import styles from './about.module.css';
@@ -29,7 +35,8 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
   const count = photos.length;
-  const [swipeStart, setSwipeStart] = useState<number | null>(null);
+  // Where a finger or mouse went down. A ref, so a quick drag is not lost to a stale render.
+  const swipeStart = useRef<number | null>(null);
   // Index of the photo open in the enlarged view, or null when closed.
   const [viewing, setViewing] = useState<number | null>(null);
 
@@ -52,16 +59,29 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
   if (count === 0) return null;
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
-    setSwipeStart(event.clientX);
+    swipeStart.current = event.clientX;
+    // Keep receiving the move and the release even when the pointer leaves the ring.
+    event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
-    if (swipeStart === null) return;
-    const dx = event.clientX - swipeStart;
-    setSwipeStart(null);
-    if (Math.abs(dx) > SWIPE_PX) {
-      setFront((f) => (f + (dx > 0 ? -1 : 1) + SLOTS) % SLOTS);
-    }
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (start === null) return;
+    const dx = event.clientX - start;
+    if (Math.abs(dx) > SWIPE_PX) turn(dx > 0 ? -1 : 1);
+  }
+
+  /** Moves the ring one card: swipe right and ArrowRight turn it the same way. */
+  function turn(step: 1 | -1) {
+    setFront((f) => (f + step + SLOTS) % SLOTS);
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'ArrowRight') turn(-1);
+    else if (event.key === 'ArrowLeft') turn(1);
+    else return;
+    event.preventDefault();
   }
 
   const lightboxImages = photos.map((photo) => ({
@@ -84,6 +104,10 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
         onBlur={() => setPaused(document.hidden)}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
+        onPointerCancel={() => {
+          swipeStart.current = null;
+        }}
+        onKeyDown={onKeyDown}
       >
         {Array.from({ length: SLOTS }, (_, slot) => {
           // Signed distance from the front slot, wrapped to -3..3 so the ring is continuous.
