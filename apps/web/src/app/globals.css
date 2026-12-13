@@ -3,8 +3,6 @@
   box-sizing: border-box;
 }
 html {
-  /* Reserves the scrollbar's width even when it is hidden (the cart locks scrolling), so the page does not shift. */
-  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   /* Keeps headings clear of the sticky menu when a page or anchor is scrolled to. */
   scroll-padding-top: 88px;
