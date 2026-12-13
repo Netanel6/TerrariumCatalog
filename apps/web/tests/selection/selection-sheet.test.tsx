@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { decodeSiteContent } from '@/core/content/SiteContent';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SELECTION_STORAGE_KEY } from '@/feature/selection/domain/selection';
 import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
@@ -23,8 +24,17 @@ function renderBar() {
   );
 }
 
+const site = vi.hoisted(() => ({ value: null as unknown }));
+vi.mock('@/core/content/useSiteContent', () => ({
+  useSiteContent: () => site.value,
+}));
+
 describe('SelectionBar and order sheet', () => {
   beforeEach(() => {
+    site.value = {
+      status: 'ready',
+      content: decodeSiteContent({ whatsappPhoneNumber: '0525381565' }),
+    };
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     window.localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(saved));
   });

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { shop } from '@/core/config/shop';
+import { useSiteContent } from '@/core/content/useSiteContent';
 import { Button } from '@/core/designsystem/Button';
 import { Dialog } from '@/core/designsystem/Dialog';
 import { IconButton } from '@/core/designsystem/IconButton';
@@ -60,6 +60,8 @@ function SheetContent({ onClose }: { onClose: () => void }) {
   const { lines, total, inc, dec, remove } = useSelection();
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const message = buildOrderMessage(lines, total);
+  const site = useSiteContent();
+  const phone = site.status === 'ready' ? site.content.whatsappPhone : '';
 
   return (
     <div className={styles.sheet}>
@@ -138,11 +140,11 @@ function SheetContent({ onClose }: { onClose: () => void }) {
       <p className={styles.totalRow}>
         סה״כ לתשלום: <Price price={total} />
       </p>
-      {lines.length > 0 ? (
+      {lines.length > 0 && phone ? (
         <div className={styles.ctaRow}>
           <a
             className={styles.whatsappLink}
-            href={whatsappOrderUrl(shop.whatsappNumber, message)}
+            href={whatsappOrderUrl(phone, message)}
             target="_blank"
             rel="noopener noreferrer"
           >

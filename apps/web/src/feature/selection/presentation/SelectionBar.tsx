@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type CSSProperties } from 'react';
-import { shop } from '@/core/config/shop';
+import { useSiteContent } from '@/core/content/useSiteContent';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
 import { OrderSheet } from './OrderSheet';
@@ -11,6 +11,8 @@ import styles from './selection.module.css';
 /** Bottom bar, shown only when something is selected. Matches the mockup's order bar. */
 export function SelectionBar() {
   const { lines, count, total } = useSelection();
+  const site = useSiteContent();
+  const phone = site.status === 'ready' ? site.content.whatsappPhone : '';
   const [open, setOpen] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [barEl, setBarEl] = useState<HTMLDivElement | null>(null);
@@ -98,14 +100,16 @@ export function SelectionBar() {
             ))}
           </div>
         </div>
-        <a
-          className={styles.cta}
-          href={whatsappOrderUrl(shop.whatsappNumber, message)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          הזמנה בוואטסאפ
-        </a>
+        {phone ? (
+          <a
+            className={styles.cta}
+            href={whatsappOrderUrl(phone, message)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            הזמנה בוואטסאפ
+          </a>
+        ) : null}
       </div>
       <OrderSheet open={open} onClose={() => setOpen(false)} />
       <PlantViewer line={viewingLine} onClose={() => setViewing(null)} />
