@@ -1,0 +1,143 @@
+/** One chosen plant. Name, price and image are a snapshot, refreshed when the catalog loads. */
+export type SelectionLine = Readonly<{
+  plantId: string;
+  name: string;
+  /** Whole NIS, already the sale price when one applies. */
+  unitPrice: number;
+  imageUrl: string;
+  quantity: number;
+}>;
+
+export type SelectionState = Readonly<{ lines: readonly SelectionLine[] }>;
+
+/** What the catalog knows about a plant when it is chosen or refreshed. */
+export type PlantSnapshot = Readonly<{
+  plantId: string;
+  name: string;
+  unitPrice: number;
+  imageUrl: string;
+  available: boolean;
+}>;
+
+export type SelectionAction =
+  | { type: 'add'; plant: PlantSnapshot }
+  | { type: 'inc'; plantId: string }
+  | { type: 'dec'; plantId: string }
+  | { type: 'remove'; plantId: string }
+  | { type: 'clear' }
+  | { type: 'sync'; plants: readonly PlantSnapshot[] }
+  | { type: 'hydrate'; lines: readonly SelectionLine[] };
+
+export const MAX_QUANTITY = 99;
+export const SELECTION_STORAGE_KEY = 'terrarium.selection.v1';
+
+export const initialSelection: SelectionState = { lines: [] };
+
+export function selectionReducer(
+  state: SelectionState,
+  action: SelectionAction,
+): SelectionState {
+  switch (action.type) {
+    case 'add': {
+      const { plant } = action;
+      if (!plant.available) return state;
+      if (state.lines.some((line) => line.plantId === plant.plantId))
+        return state;
+      const line: SelectionLine = {
+        plantId: plant.plantId,
+        name: plant.name,
+        unitPrice: plant.unitPrice,
+        imageUrl: plant.imageUrl,
+        quantity: 1,
+      };
+      return { lines: [...state.lines, line] };
+    }
+    case 'inc':
+      return mapLine(state, action.plantId, (line) =>
+        line.quantity < MAX_QUANTITY
+          ? { ...line, quantity: line.quantity + 1 }
+          : line,
+      );
+    case 'dec':
+      // Going below 1 is not a decrement: the sheet asks first, then uses remove.
+      return mapLine(state, action.plantId, (line) =>
+        line.quantity > 1 ? { ...line, quantity: line.quantity - 1 } : line,
+      );
+    case 'remove':
+      return {
+        lines: state.lines.filter((line) => line.plantId !== action.plantId),
+      };
+    case 'clear':
+      return initialSelection;
+    case 'sync': {
+      const byId = new Map(
+        action.plants.map((plant) => [plant.plantId, plant]),
+      );
+      const lines: SelectionLine[] = [];
+      for (const line of state.lines) {
+        const plant = byId.get(line.plantId);
+        // Dropped when the plant is gone or no longer available.
+        if (!plant || !plant.available) continue;
+        lines.push({
+          ...line,
+          name: plant.name,
+          unitPrice: plant.unitPrice,
+          imageUrl: plant.imageUrl,
+        });
+      }
+      return { lines };
+    }
+    case 'hydrate':
+      return { lines: action.lines };
+  }
+}
+
+function mapLine(
+  state: SelectionState,
+  plantId: string,
+  change: (line: SelectionLine) => SelectionLine,
+): SelectionState {
+  let changed = false;
+  const lines = state.lines.map((line) => {
+    if (line.plantId !== plantId) return line;
+    const next = change(line);
+    if (next !== line) changed = true;
+    return next;
+  });
+  return changed ? { lines } : state;
+}
+
+export function selectionCount(lines: readonly SelectionLine[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+export function selectionTotal(lines: readonly SelectionLine[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0);
+}
+
+/** Reads the saved selection. Anything that does not match the shape is dropped. */
+export function parseStoredLines(raw: unknown): SelectionLine[] {
+  if (!Array.isArray(raw)) return [];
+  const lines: SelectionLine[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'object' || item === null) continue;
+    const value = item as Record<string, unknown>;
+    const { plantId, name, unitPrice, imageUrl, quantity } = value;
+    if (
+      typeof plantId !== 'string' ||
+      typeof name !== 'string' ||
+      typeof unitPrice !== 'number' ||
+      !Number.isInteger(unitPrice) ||
+      typeof imageUrl !== 'string' ||
+      typeof quantity !== 'number' ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > MAX_QUANTITY
+    ) {
+      continue;
+    }
+    if (lines.some((line) => line.plantId === plantId)) continue;
+    lines.push({ plantId, name, unitPrice, imageUrl, quantity });
+  }
+  return lines;
+}

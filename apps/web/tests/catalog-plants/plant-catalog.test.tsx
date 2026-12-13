@@ -18,11 +18,18 @@ function repository(overrides: Partial<PlantRepository> = {}): PlantRepository {
   };
 }
 
+const noSelection = {
+  isSelected: () => false,
+  toggle: () => undefined,
+  sync: () => undefined,
+};
+
 function renderCatalog(repo: PlantRepository = repository()) {
   return render(
     <PlantCatalog
       repository={repo}
       bucket="orstinyverse.firebasestorage.app"
+      selection={noSelection}
     />,
   );
 }

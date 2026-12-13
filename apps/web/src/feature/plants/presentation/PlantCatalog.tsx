@@ -7,6 +7,7 @@ import type { Category, Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
 import { visibleCategories } from '../domain/categories';
+import { effectivePrice } from '../domain/plant-invariants';
 import { PlantCard } from './PlantCard';
 import { plantShareUrl } from './plant-text';
 import styles from './plants.module.css';
@@ -18,26 +19,45 @@ type State =
 
 const ALL = 'all';
 
+/** What the catalog needs from the shared selection. Passed in by the route. */
+export type SelectionPort = Readonly<{
+  isSelected: (plantId: string) => boolean;
+  toggle: (plant: PlantSnapshot) => void;
+  sync: (plants: readonly PlantSnapshot[]) => void;
+}>;
+
+export type PlantSnapshot = Readonly<{
+  plantId: string;
+  name: string;
+  unitPrice: number;
+  imageUrl: string;
+  available: boolean;
+}>;
+
 /**
- * Catalog grid. The repository is passed in by the route, so this component does not
- * import the data layer. Selection is local for now; C5 moves it into the shared provider.
+ * Catalog grid. The repository and selection are passed in by the route, so this component
+ * imports neither the data layer nor the selection feature.
  */
 export function PlantCatalog({
   repository,
   bucket,
+  selection,
 }: {
   repository: PlantRepository;
   bucket: string;
+  selection: SelectionPort;
 }) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [category, setCategory] = useState<string>(ALL);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const { sync } = selection;
 
   useEffect(() => {
     let cancelled = false;
     Promise.all([repository.listCategories(), repository.listPlants()])
       .then(([categories, plants]) => {
-        if (!cancelled) setState({ status: 'ready', categories, plants });
+        if (cancelled) return;
+        setState({ status: 'ready', categories, plants });
+        sync(plants.map((plant) => snapshotOf(plant, bucket)));
       })
       .catch(() => {
         if (!cancelled) setState({ status: 'error' });
@@ -45,7 +65,7 @@ export function PlantCatalog({
     return () => {
       cancelled = true;
     };
-  }, [repository]);
+  }, [repository, bucket, sync]);
 
   if (state.status === 'loading') return <p role="status">טוען את הקטלוג…</p>;
   if (state.status === 'error') {
@@ -62,12 +82,8 @@ export function PlantCatalog({
   );
 
   function toggle(id: string) {
-    setSelected((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const plant = plants.find((item) => item.id === id);
+    if (plant) selection.toggle(snapshotOf(plant, bucket));
   }
 
   return (
@@ -103,7 +119,7 @@ export function PlantCatalog({
                     ? plantShareUrl(plant, origin)
                     : `/catalog/${plant.slug}`
                 }
-                selected={selected.has(plant.id)}
+                selected={selection.isSelected(plant.id)}
                 onToggle={toggle}
               />
             </li>
@@ -119,4 +135,15 @@ export function PlantCatalog({
       </p>
     </>
   );
+}
+
+function snapshotOf(plant: Plant, bucket: string): PlantSnapshot {
+  const first = plant.images[0];
+  return {
+    plantId: plant.id,
+    name: plant.name,
+    unitPrice: effectivePrice(plant),
+    imageUrl: first ? publicImageUrl(bucket, first.storagePath) : '',
+    available: plant.available,
+  };
 }

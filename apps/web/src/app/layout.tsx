@@ -4,6 +4,8 @@ import { shop } from '@/core/config/shop';
 import { VinesHeader } from '@/feature/vines/presentation/VinesHeader';
 import { SiteFooter } from '@/feature/shell/presentation/SiteFooter';
 import { SiteHeader } from '@/feature/shell/presentation/SiteHeader';
+import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
+import { SelectionProvider } from '@/feature/selection/presentation/SelectionProvider';
 import { WhatsAppFab } from '@/feature/shell/presentation/WhatsAppFab';
 import './globals.css';
 
@@ -18,15 +20,18 @@ export default function RootLayout({
   return (
     <html lang={product.lang} dir="rtl">
       <body>
-        <a className="skipLink" href="#main">
-          דלג לתוכן
-        </a>
-        <SiteHeader backdrop={<VinesHeader />} />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <SiteFooter />
-        <WhatsAppFab href={shop.whatsappUrl} />
+        <SelectionProvider>
+          <a className="skipLink" href="#main">
+            דלג לתוכן
+          </a>
+          <SiteHeader backdrop={<VinesHeader />} />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <SiteFooter />
+          <WhatsAppFab href={shop.whatsappUrl} />
+          <SelectionBar />
+        </SelectionProvider>
       </body>
     </html>
   );
