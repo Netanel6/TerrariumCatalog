@@ -16,11 +16,14 @@ export function Dialog({
   title,
   onClose,
   children,
+  placement = 'center',
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** 'bottom' anchors the panel to the bottom edge, like a sheet. */
+  placement?: 'center' | 'bottom';
 }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -67,14 +70,17 @@ export function Dialog({
   }
 
   return (
-    <div className={styles.dialogBackdrop} onClick={onClose}>
+    <div
+      className={`${styles.dialogBackdrop} ${placement === 'bottom' ? styles.backdropBottom : ''}`}
+      onClick={onClose}
+    >
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={styles.dialog}
+        className={`${styles.dialog} ${placement === 'bottom' ? styles.dialogBottom : ''}`}
         onClick={(event) => event.stopPropagation()}
         onKeyDown={handleKeyDown}
       >

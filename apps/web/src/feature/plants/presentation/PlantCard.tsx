@@ -15,18 +15,24 @@ export function PlantCard({
   shareUrl,
   selected,
   onToggle,
+  onOpenImage,
 }: {
   plant: Plant;
   images: readonly SliderImage[];
   shareUrl: string;
   selected: boolean;
   onToggle: (id: string) => void;
+  onOpenImage: (index: number) => void;
 }) {
   const onSale = plant.salePrice !== undefined && plant.salePrice < plant.price;
   return (
     <article className={styles.card}>
       <div className={styles.media}>
-        <PlantImageSlider images={images} name={plant.name} />
+        <PlantImageSlider
+          images={images}
+          name={plant.name}
+          onOpen={onOpenImage}
+        />
         <div className={styles.tags}>
           <Tag tone={plant.available ? 'available' : 'unavailable'}>
             {plant.available ? 'זמין' : 'לא זמין'}

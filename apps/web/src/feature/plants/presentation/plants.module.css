@@ -151,6 +151,18 @@
   touch-action: pan-y;
   user-select: none;
 }
+.sliderButton {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.sliderButton:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
 .sliderImage {
   display: block;
   width: 100%;

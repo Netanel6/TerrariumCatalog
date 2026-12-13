@@ -7,6 +7,7 @@ import type { Category, Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
 import { visibleCategories } from '../domain/categories';
+import { Lightbox, type LightboxImage } from '@/core/media/Lightbox';
 import { PlantCard } from './PlantCard';
 import { plantShareUrl } from './plant-text';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
@@ -41,6 +42,10 @@ export function PlantCatalog({
 }) {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [category, setCategory] = useState<string>(ALL);
+  const [viewer, setViewer] = useState<{
+    images: readonly LightboxImage[];
+    index: number;
+  } | null>(null);
   const { sync } = selection;
 
   useEffect(() => {
@@ -113,6 +118,9 @@ export function PlantCatalog({
                 }
                 selected={selection.isSelected(plant.id)}
                 onToggle={toggle}
+                onOpenImage={(index) =>
+                  setViewer({ images: cardImages(plant, bucket), index })
+                }
               />
             </li>
           ))}
@@ -125,6 +133,22 @@ export function PlantCatalog({
           </a>
         ) : null}
       </p>
+      <Lightbox
+        images={viewer?.images ?? []}
+        index={viewer?.index ?? null}
+        onIndexChange={(index) =>
+          setViewer((current) => (current ? { ...current, index } : current))
+        }
+        onClose={() => setViewer(null)}
+      />
     </>
   );
+}
+
+function cardImages(plant: Plant, bucket: string): LightboxImage[] {
+  return plant.images.map((image) => ({
+    url: publicImageUrl(bucket, image.storagePath),
+    alt: image.alt || plant.name,
+    ...(image.caption ? { caption: image.caption } : {}),
+  }));
 }

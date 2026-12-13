@@ -19,6 +19,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang={product.lang} dir="rtl">
+      <head>
+        {/* Opts out of browser auto-darkening, which darkened some cards and not others. */}
+        <meta name="color-scheme" content="light" />
+      </head>
       <body>
         <SelectionProvider>
           <a className="skipLink" href="#main">

@@ -16,9 +16,12 @@ const SWIPE_PX = 40;
 export function PlantImageSlider({
   images,
   name,
+  onOpen,
 }: {
   images: readonly SliderImage[];
   name: string;
+  /** Called with the current photo index when the visitor taps it (not after a swipe). */
+  onOpen?: (index: number) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -26,6 +29,7 @@ export function PlantImageSlider({
   const [hidden, setHidden] = useState(false);
   const reducedMotion = useReducedMotion();
   const startX = useRef<number | null>(null);
+  const swiped = useRef(false);
   const count = images.length;
 
   useEffect(() => {
@@ -61,22 +65,38 @@ export function PlantImageSlider({
       onBlur={() => setFocused(false)}
       onPointerDown={(e) => {
         startX.current = e.clientX;
+        swiped.current = false;
       }}
       onPointerUp={(e) => {
         if (startX.current === null || count < 2) return;
         const delta = e.clientX - startX.current;
         startX.current = null;
-        if (Math.abs(delta) > SWIPE_PX)
+        if (Math.abs(delta) > SWIPE_PX) {
+          swiped.current = true;
           setIndex((i) => (i + (delta < 0 ? 1 : -1) + count) % count);
+        }
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className={styles.sliderImage}
-        src={current.url}
-        alt={current.alt}
-        draggable={false}
-      />
+      <button
+        type="button"
+        className={styles.sliderButton}
+        aria-label={`הגדל את התמונה: ${current.alt}`}
+        onClick={() => {
+          if (swiped.current) {
+            swiped.current = false;
+            return;
+          }
+          onOpen?.(index);
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className={styles.sliderImage}
+          src={current.url}
+          alt=""
+          draggable={false}
+        />
+      </button>
       {count > 1 ? (
         <div className={styles.dots} role="group" aria-label="בחירת תמונה">
           {images.map((image, i) => (
