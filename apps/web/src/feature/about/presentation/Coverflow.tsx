@@ -60,8 +60,13 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swipeStart.current = event.clientX;
-    // Keep receiving the move and the release even when the pointer leaves the ring.
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  // Captures the pointer only once it has really moved, so a tap still reaches the card's click.
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (swipeStart.current === null) return;
+    if (Math.abs(event.clientX - swipeStart.current) > 8)
+      event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -103,6 +108,7 @@ export function Coverflow({ photos }: { photos: readonly CoverflowPhoto[] }) {
         }}
         onBlur={() => setPaused(document.hidden)}
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
           swipeStart.current = null;

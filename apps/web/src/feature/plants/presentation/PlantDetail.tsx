@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/core/designsystem/Button';
 import { Price } from '@/core/designsystem/Price';
 import { Lightbox } from '@/core/media/Lightbox';
+import { PhotoDots } from '@/core/media/PhotoDots';
 import type { Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
@@ -158,6 +159,11 @@ export function PlantDetail({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={current.url} alt={current.alt} draggable={false} />
             </button>
+            <PhotoDots
+              count={images.length}
+              index={photo}
+              onSelect={setPhoto}
+            />
             {current.label ? (
               // The label of the photo on show; it changes with the photo.
               <div className={styles.imageLabelLowRow} key={photo}>
@@ -165,24 +171,6 @@ export function PlantDetail({
               </div>
             ) : null}
           </div>
-          {images.length > 1 ? (
-            <div
-              className={styles.galleryDots}
-              role="group"
-              aria-label="בחירת תמונה"
-            >
-              {images.map((image, i) => (
-                <button
-                  key={image.url}
-                  type="button"
-                  className={`${styles.dot} ${i === photo ? styles.dotOn : ''}`}
-                  aria-label={`תמונה ${i + 1}`}
-                  aria-current={i === photo ? 'true' : undefined}
-                  onClick={() => setPhoto(i)}
-                />
-              ))}
-            </div>
-          ) : null}
         </div>
       ) : null}
       {plant.size ? <p className={styles.size}>{plant.size}</p> : null}

@@ -1,5 +1,6 @@
 'use client';
 
+import { PhotoDots } from '@/core/media/PhotoDots';
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/core/motion/useReducedMotion';
 import styles from './plants.module.css';
@@ -106,20 +107,7 @@ export function PlantImageSlider({
           />
         ))}
       </button>
-      {count > 1 ? (
-        <div className={styles.dots} role="group" aria-label="בחירת תמונה">
-          {images.map((image, i) => (
-            <button
-              key={image.url}
-              type="button"
-              className={`${styles.dot} ${i === index ? styles.dotOn : ''}`}
-              aria-label={`תמונה ${i + 1}`}
-              aria-current={i === index ? 'true' : undefined}
-              onClick={() => setIndex(i)}
-            />
-          ))}
-        </div>
-      ) : null}
+      <PhotoDots count={count} index={index} onSelect={setIndex} />
       {current.label ? (
         // The label belongs to the photo on show, so it changes with the photo.
         <div className={styles.imageLabelRow} key={index}>

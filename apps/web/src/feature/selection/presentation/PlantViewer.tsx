@@ -2,6 +2,7 @@
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Dialog } from '@/core/designsystem/Dialog';
+import { PhotoDots } from '@/core/media/PhotoDots';
 import type { SelectionLine } from '../domain/selection';
 import styles from './selection.module.css';
 
@@ -46,7 +47,13 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
   // Finger or mouse: a right drag shows the next photo, as on the catalog and the enlarged view.
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swipeStart.current = event.clientX;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  // Captures the pointer only after a real move, so the dots and taps keep their clicks.
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (swipeStart.current === null) return;
+    if (Math.abs(event.clientX - swipeStart.current) > 8)
+      event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
@@ -70,6 +77,7 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
       <div
         className={styles.pphoto}
         onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => {
           swipeStart.current = null;
@@ -92,22 +100,7 @@ function PlantViewerBody({ line }: { line: SelectionLine }) {
             <span className={styles.pimageLabel}>{photoLabel}</span>
           </div>
         ) : null}
-        {count > 1 ? (
-          <>
-            <div className={styles.pdots} role="group" aria-label="בחירת תמונה">
-              {photos.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={i === current ? styles.pdotOn : styles.pdot}
-                  aria-label={`תמונה ${i + 1}`}
-                  aria-current={i === current ? 'true' : undefined}
-                  onClick={() => setPhoto(i)}
-                />
-              ))}
-            </div>
-          </>
-        ) : null}
+        <PhotoDots count={count} index={current} onSelect={setPhoto} />
       </div>
       {line.description ? (
         <p className={styles.pdesc}>{line.description}</p>
