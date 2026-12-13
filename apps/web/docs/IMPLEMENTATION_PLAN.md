@@ -55,3 +55,16 @@ CI uses GitHub Actions; adding the workflow locally does not prove a hosted CI r
 Out of scope: deployment, auth, database, offline/PWA, analytics, billing, published UI
 packages or guaranteed minimum-browser support. Add these only against product requirements.
 Accessibility assertions and a visual review do not constitute a formal accessibility audit.
+
+## Terrarium rebuild status (2026-12-13)
+
+Chunks from the plan, by state on `main`:
+
+- C0 to C7: done (baseline, tokens and primitives, shell and routes, plant data, catalog,
+  selection, detail and lightbox, About and Pickup).
+- C8 (vines header): done; the seeded generator replaces `Math.random`.
+- C9 (hardening and QA): in progress. Automated browser smoke at 390 and 1280 passes on
+  Chromium. WebKit, Firefox and a real-device pass are not done.
+
+The Acceptance gates above describe the starter and are kept for history. The
+terrarium site's current gates are in [PROJECT_CONTEXT](PROJECT_CONTEXT.md).
