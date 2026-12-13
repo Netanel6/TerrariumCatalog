@@ -33,7 +33,8 @@ export function SelectionBar() {
       root.style.removeProperty('--bar-offset');
     };
   }, [barEl]);
-  if (count === 0) return null;
+  // Hidden when empty, but kept mounted while the sheet is open so it can close smoothly.
+  const showBar = count > 0;
 
   // Every selected plant gets a thumbnail. The overlap grows with the count so the stack stays inside the bar.
   const overlap =
@@ -50,68 +51,75 @@ export function SelectionBar() {
 
   return (
     <>
-      <div
-        ref={setBarEl}
-        className={styles.bar}
-        role="region"
-        aria-label="ההזמנה שלך"
-      >
-        <div className={styles.selGroup}>
-          <button
-            type="button"
-            className={styles.cart}
-            aria-label={`פתיחת ההזמנה: ${count} ${count === 1 ? 'פריט' : 'פריטים'}`}
-            onClick={() => setOpen(true)}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="22"
-              height="22"
-              aria-hidden="true"
-              focusable="false"
+      {showBar ? (
+        <div
+          ref={setBarEl}
+          className={styles.bar}
+          role="region"
+          aria-label="ההזמנה שלך"
+        >
+          <div className={styles.selGroup}>
+            <button
+              type="button"
+              className={styles.cart}
+              aria-label={`פתיחת ההזמנה: ${count} ${count === 1 ? 'פריט' : 'פריטים'}`}
+              onClick={() => {
+                // The enlarged photo sits over the bar; close it first so the cart can open.
+                setViewing(null);
+                setOpen(true);
+              }}
             >
-              <path
-                d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="10" cy="19.5" r="1.3" fill="currentColor" />
-              <circle cx="17" cy="19.5" r="1.3" fill="currentColor" />
-            </svg>
-            <span className={styles.badge} aria-hidden="true">
-              {count}
-            </span>
-          </button>
-          <div className={styles.thumbs} style={stackStyle}>
-            {lines.map((line) => (
-              <button
-                key={line.plantId}
-                type="button"
-                className={styles.thumbButton}
-                aria-label={`הגדל את התמונה: ${line.name}`}
-                onClick={() => setViewing(line.plantId)}
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                aria-hidden="true"
+                focusable="false"
+                className={styles.cartIcon}
               >
-                {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={line.imageUrl} alt="" className={styles.thumb} />
-              </button>
-            ))}
+                <path
+                  d="M3 4h2l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="19.5" r="1.3" fill="currentColor" />
+                <circle cx="17" cy="19.5" r="1.3" fill="currentColor" />
+              </svg>
+              <span className={styles.badge} aria-hidden="true">
+                {count}
+              </span>
+            </button>
+            <div className={styles.thumbs} style={stackStyle}>
+              {lines.map((line) => (
+                <button
+                  key={line.plantId}
+                  type="button"
+                  className={styles.thumbButton}
+                  aria-label={`הגדל את התמונה: ${line.name}`}
+                  onClick={() => setViewing(line.plantId)}
+                >
+                  {/* Small 40px Storage thumbnails; next/image would need a loader config. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={line.imageUrl} alt="" className={styles.thumb} />
+                </button>
+              ))}
+            </div>
           </div>
+          {whatsappUrl ? (
+            <a
+              className={styles.cta}
+              href={whatsappOrderUrl(whatsappUrl, message)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              הזמנה בוואטסאפ
+            </a>
+          ) : null}
         </div>
-        {whatsappUrl ? (
-          <a
-            className={styles.cta}
-            href={whatsappOrderUrl(whatsappUrl, message)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            הזמנה בוואטסאפ
-          </a>
-        ) : null}
-      </div>
+      ) : null}
       <OrderSheet open={open} onClose={() => setOpen(false)} />
       <PlantViewer line={viewingLine} onClose={() => setViewing(null)} />
     </>

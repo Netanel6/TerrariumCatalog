@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useSiteContent } from '@/core/content/useSiteContent';
 import { Button } from '@/core/designsystem/Button';
@@ -10,6 +11,9 @@ import { Price } from '@/core/designsystem/Price';
 import { buildOrderMessage, whatsappOrderUrl } from '../domain/order-message';
 import { useSelection } from './SelectionProvider';
 import styles from './selection.module.css';
+
+/** Time the sheet needs to slide out. Matches the closing animation in primitives.module.css. */
+const CLOSE_MS = 220;
 
 /** Lock body scroll with a fixed position: overflow hidden alone does not work on iOS Safari. */
 function useBodyScrollLock(locked: boolean) {
@@ -22,14 +26,21 @@ function useBodyScrollLock(locked: boolean) {
       top: body.style.top,
       width: body.style.width,
     };
+    body.dataset.cartOpen = 'true';
     body.style.position = 'fixed';
     body.style.top = `-${scrollY}px`;
     body.style.width = '100%';
     return () => {
+      // The page sets scroll-behavior: smooth, so restoring the position would animate from the top.
+      delete body.dataset.cartOpen;
+      const html = document.documentElement;
+      const behavior = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
       body.style.position = previous.position;
       body.style.top = previous.top;
       body.style.width = previous.width;
       window.scrollTo(0, scrollY);
+      html.style.scrollBehavior = behavior;
     };
   }, [locked]);
 }
@@ -41,14 +52,41 @@ export function OrderSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  useBodyScrollLock(open);
+  const { count } = useSelection();
+  // The sheet stays mounted while it slides out, so the scroll lock and focus return wait for the animation.
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [closing, setClosing] = useState(false);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    setClosing(!open);
+  }
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(() => setClosing(false), CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
+  const visible = open || closing;
+  // Emptying the cart closes the sheet, the same way as the close button.
+  useEffect(() => {
+    if (open && count === 0) onClose();
+  }, [open, count, onClose]);
+
+  useBodyScrollLock(visible);
   return (
     <Dialog
-      open={open}
+      open={visible}
+      closing={closing}
       title="הצמחים שנבחרו"
       onClose={onClose}
       placement="bottom"
       blur
+      leading={
+        <div className={styles.sheetTop}>
+          <Button variant="ghost" onClick={onClose}>
+            סגירה
+          </Button>
+        </div>
+      }
     >
       <SheetContent onClose={onClose} />
     </Dialog>
@@ -57,6 +95,7 @@ export function OrderSheet({
 
 /** Mounted only while the sheet is open, so a pending removal resets on close. */
 function SheetContent({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
   const { lines, total, inc, dec, remove } = useSelection();
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const site = useSiteContent();
@@ -66,14 +105,24 @@ function SheetContent({ onClose }: { onClose: () => void }) {
 
   return (
     <div className={styles.sheet}>
-      <div className={styles.sheetTop}>
-        <Button variant="ghost" onClick={onClose}>
-          סגירה
-        </Button>
-      </div>
       <ul className={styles.sheetList}>
         {lines.map((line) => (
-          <li key={line.plantId} className={styles.sheetRow}>
+          <li
+            key={line.plantId}
+            className={`${styles.sheetRow} ${line.slug ? styles.sheetRowLink : ''}`}
+            onClick={(event) => {
+              // The whole row opens the plant page, except the controls inside it.
+              if (!line.slug) return;
+              if (
+                (event.target as HTMLElement).closest(
+                  'button, a, [role="group"]',
+                )
+              )
+                return;
+              onClose();
+              router.push(`/catalog/${line.slug}`);
+            }}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={line.imageUrl} alt="" className={styles.rowThumb} />
             <div className={styles.rowInfo}>
