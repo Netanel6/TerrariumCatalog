@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '@/core/designsystem/Button';
 import { Price } from '@/core/designsystem/Price';
@@ -7,6 +8,9 @@ import { Lightbox } from '@/core/media/Lightbox';
 import type { Plant } from '../domain/Plant';
 import { publicImageUrl } from '../domain/image-url';
 import type { PlantRepository } from '../domain/PlantRepository';
+import { DescriptionClamp } from './DescriptionClamp';
+import { plantShareUrl } from './plant-text';
+import { ShareButton } from './ShareButton';
 import { snapshotOf, type PlantSnapshot } from './plant-snapshot';
 import styles from './plants.module.css';
 
@@ -73,6 +77,25 @@ export function PlantDetail({
 
   return (
     <article className={styles.detail}>
+      <Link href="/catalog" className={styles.backLink}>
+        חזרה לקטלוג
+        <svg
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M9 6l6 6-6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </Link>
       <h1>{plant.name}</h1>
       {current ? (
         <div className={styles.gallery}>
@@ -113,9 +136,16 @@ export function PlantDetail({
       <p className={styles.detailPrice}>
         <Price price={plant.price} salePrice={plant.salePrice} />
       </p>
-      {plant.description ? (
-        <p className={styles.description}>{plant.description}</p>
-      ) : null}
+      <DescriptionClamp text={plant.description} />
+      <div className={styles.detailShare}>
+        <ShareButton
+          url={plantShareUrl(
+            plant,
+            typeof window === 'undefined' ? '' : window.location.origin,
+          )}
+          name={plant.name}
+        />
+      </div>
       {plant.available ? (
         <div className={styles.detailAction}>
           <Button

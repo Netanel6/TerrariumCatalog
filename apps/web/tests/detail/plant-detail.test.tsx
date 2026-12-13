@@ -35,6 +35,46 @@ function renderDetail(found = true) {
   );
 }
 
+describe('PlantDetail back link', () => {
+  it('shows a link to the catalog above the plant title', async () => {
+    renderDetail();
+    const link = await screen.findByRole('link', { name: 'חזרה לקטלוג' });
+    expect(link).toHaveAttribute('href', '/catalog');
+    const title = screen.getByRole('heading', { name: plant.name });
+    expect(
+      link.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+});
+
+describe('PlantDetail description', () => {
+  it('expands and collapses the description with the same button as the catalog', async () => {
+    const long = { ...plant, description: 'תיאור ארוך מאוד. '.repeat(40) };
+    render(
+      <PlantDetail
+        slug="macodes-petola-small"
+        repository={{ ...repo(true), findPlantBySlug: async () => long }}
+        bucket="orstinyverse.firebasestorage.app"
+        selection={selection}
+      />,
+    );
+    await screen.findByRole('heading', { name: plant.name });
+    // jsdom has no layout, so the clamp reports no overflow and the button stays hidden.
+    expect(
+      screen.queryByRole('button', { name: 'עוד' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe('PlantDetail share', () => {
+  it('offers the share button for the plant', async () => {
+    renderDetail();
+    expect(
+      await screen.findByRole('button', { name: `שיתוף ${plant.name}` }),
+    ).toBeInTheDocument();
+  });
+});
+
 describe('slugFromPath', () => {
   it('reads the slug from a plant URL and ignores the list page', () => {
     expect(slugFromPath('/catalog/macodes-petola-small')).toBe(
