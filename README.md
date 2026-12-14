@@ -1,23 +1,47 @@
 # TerrariumCatalog
 
-Monorepo for the Terrarium Plants Catalog website and app (repo: TerrariumCatalog).
+Or's TinyVerse: a catalog for small terrarium plants, with a public website and an iOS admin app for managing its content.
 
-## Layout
+**Live site:** https://orstinyverse.web.app
+
+## What is in this repo
+
+- **Web catalog** (`apps/web`): a Next.js and TypeScript site built as a static export and hosted on Firebase Hosting. Visitors browse the plant catalog, select plants, and send their list through WhatsApp.
+- **iOS admin app** (`apps/ios`): a SwiftUI app for editing the site's content (plants, categories, images and text).
+- **Data**: Cloud Firestore stores the catalog content, and Firebase Storage stores the images. The website reads the data from Firestore in the browser. Firestore and Storage security rules live in `apps/web`.
+
+## Screenshots
+
+| About | Catalog | Plant detail | Pickup |
+| --- | --- | --- | --- |
+| ![About page](docs/images/about.png) | ![Catalog page](docs/images/catalog.png) | ![Plant detail page](docs/images/plant-detail.png) | ![Pickup page](docs/images/pickup.png) |
+
+Screenshots were taken on a phone-width viewport (500 px wide) from the live site.
+
+## Development setup
+
+Setup steps are kept in the project skills under [`.claude/skills`](.claude/skills), so they are not repeated here:
+
+- `terrarium-web-dev-setup`: running, checking, and smoke-testing the web app in `apps/web`.
+- `terrarium-firebase-data`: data model, security rules, Storage paths and deploy.
+- `terrarium-ios-admin-dev`: building, testing and running the iOS admin app in `apps/ios`.
+- `terrarium-ui-conventions`: UI and display rules for the catalog and plant pages.
+- `general-git-pr-workflow`: branches, draft pull requests and merges.
+
+The app-level READMEs are [`apps/web/README.md`](apps/web/README.md) and [`apps/ios/README.md`](apps/ios/README.md).
+
+## Repository layout
 
 ```
 apps/
-  ios/   Copy of iOSStarter (current default branch, no git history)
-  web/   Copy of WebStarter (current default branch, no git history)
+  web/   Next.js static-export website, Firebase config and rules
+  ios/   SwiftUI admin app (XcodeGen project)
+docs/
+  images/   Screenshots used in this README
+.claude/skills/   Project skills for development tasks
+.github/workflows/   Web checks and Firebase Hosting deploys
 ```
-
-Each folder is a snapshot copy of its starter repo. Their original repos are unchanged:
-- https://github.com/Netanel6/iOSStarter
-- https://github.com/Netanel6/WebStarter
-
-## Reference
-
-The old repo https://github.com/Netanel6/TerrariumPlantsCatalog is the read-only reference for the catalog product. Do not copy from it blindly.
 
 ## Status
 
-Initial import only. Each app's own README and AGENTS.md describe how to build and run it.
+The website is live. The iOS admin app is in development.
