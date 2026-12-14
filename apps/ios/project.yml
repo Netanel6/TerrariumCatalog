@@ -16,7 +16,9 @@ targets:
   iOSStarter:
     type: application
     platform: iOS
-    sources: [App]
+    sources:
+      - path: App
+        excludes: [GoogleService-Info.plist]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.netanel6.orstinyverse.admin

@@ -1,28 +1,27 @@
 import SwiftUI
+import AdminDomain
 
-/// Placeholder after sign-in. No catalog data is loaded or changed yet.
+/// Signed-in home: the read-only catalog, with sign-out in the toolbar.
 struct AdminHomeView: View {
     let session: AdminSessionStore
+    @State private var browse: CatalogBrowseModel
+
+    init(session: AdminSessionStore) {
+        self.session = session
+        _browse = State(initialValue: CatalogBrowseModel(reader: FirebaseBootstrap.catalogReader()))
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 16) {
-                Text("מחובר כמנהל")
-                    .font(.title2.bold())
-                if case .signedIn(let email) = session.status, let email {
-                    Text(email)
-                        .foregroundStyle(.secondary)
+            CatalogBrowseView(model: browse)
+                .navigationTitle("ניהול")
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("התנתקות", role: .destructive) {
+                            session.signOut()
+                        }
+                    }
                 }
-                Button("התנתקות", role: .destructive) {
-                    session.signOut()
-                }
-                .buttonStyle(.borderedProminent)
-                if let message = session.errorMessage {
-                    Text(message).foregroundStyle(.red)
-                }
-            }
-            .padding()
-            .navigationTitle("ניהול")
         }
     }
 }
