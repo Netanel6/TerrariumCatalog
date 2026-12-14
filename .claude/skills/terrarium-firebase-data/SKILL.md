@@ -1,9 +1,9 @@
 ---
-name: firebase-site-data
+name: terrarium-firebase-data
 description: Firestore and Storage data model, security rules, Firebase Hosting deploy and the rule that only the owner writes data. Use when touching plants, categories, siteSettings, misc, Storage images, rules or deploy.
 ---
 
-# Firebase site data (project orstinyverse)
+# TerrariumCatalog Firebase data (project orstinyverse)
 
 Read this before any change to data, rules or hosting. Source of truth in the repo:
 - `apps/web/src/feature/plants/domain/Plant.ts` (types), `plant-invariants.ts` (checks)

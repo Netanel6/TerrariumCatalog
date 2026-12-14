@@ -1,5 +1,5 @@
 ---
-name: ios-admin-dev
+name: terrarium-ios-admin-dev
 description: Build, test and run the iOS admin app in apps/ios (XcodeGen, swift test, simulator build, Firebase sign-in). Use for any change under apps/ios.
 ---
 

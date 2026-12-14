@@ -1,9 +1,9 @@
 ---
-name: web-dev-setup
+name: terrarium-web-dev-setup
 description: Set up and validate the Next.js web app in apps/web (Node version, npm check, browser smoke). Use before running, testing or changing the site.
 ---
 
-# Web dev setup (apps/web)
+# TerrariumCatalog web dev setup (apps/web)
 
 Scope: `apps/web` only. Stack: Next.js 16 static export, React 19, TypeScript strict, Vitest, Playwright, Firebase JS SDK.
 
