@@ -1,9 +1,12 @@
 import SwiftUI
+import AdminDomain
 
 struct AdminSignInView: View {
     let session: AdminSessionStore
     @State private var email = ""
     @State private var password = ""
+    /// Read-only catalog: public data, so it can be viewed before signing in.
+    @State private var browse = CatalogBrowseModel(reader: FirebaseBootstrap.catalogReader())
 
     var body: some View {
         NavigationStack {
@@ -40,6 +43,11 @@ struct AdminSignInView: View {
                 if let message = session.errorMessage {
                     Section {
                         Text(message).foregroundStyle(.red)
+                    }
+                }
+                Section {
+                    NavigationLink("צפייה בקטלוג (קריאה בלבד)") {
+                        CatalogBrowseView(model: browse)
                     }
                 }
             }

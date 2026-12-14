@@ -29,6 +29,21 @@ struct FirestoreCatalogReader: AdminCatalogReading, @unchecked Sendable {
             try PlantMapper.record(id: document.documentID, data: document.data())
         }
     }
+
+    /// Non-plant items. Same field rules as plants.
+    func misc() async throws -> [PlantRecord] {
+        let snapshot = try await db.collection("misc").getDocuments()
+        return try snapshot.documents.map { document in
+            try PlantMapper.record(id: document.documentID, data: document.data())
+        }
+    }
+
+    /// A missing settings document reads as empty settings, as on the website.
+    func siteSettings() async throws -> SiteSettingsRecord {
+        let snapshot = try await db.collection("siteSettings").document("landingPage").getDocument()
+        guard let data = snapshot.data() else { return .empty }
+        return SiteSettingsMapper.record(data: data)
+    }
 }
 
 /// Saves a plant and its slug reservation in one transaction.

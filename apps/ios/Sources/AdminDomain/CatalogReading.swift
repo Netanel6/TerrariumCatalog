@@ -13,8 +13,10 @@ public struct PlantCategory: Equatable, Sendable, Identifiable {
     }
 }
 
-/// Reads the catalog for the admin app. The Firestore adapter lives in the app target, not here.
+/// Reads the catalog for the admin app. Read-only. The Firestore adapter lives in the app target, not here.
 public protocol AdminCatalogReading: Sendable {
     func categories() async throws -> [PlantCategory]
     func plants() async throws -> [PlantRecord]
+    func misc() async throws -> [PlantRecord]
+    func siteSettings() async throws -> SiteSettingsRecord
 }
