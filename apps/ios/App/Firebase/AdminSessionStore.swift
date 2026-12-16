@@ -25,9 +25,9 @@ final class AdminSessionStore {
             status = .unconfigured
             return
         }
-        if let user = Auth.auth().currentUser {
+        if Auth.auth().currentUser != nil {
             status = .signingIn
-            Task { await self.verifyAdmin(user) }
+            Task { await self.verifyAdmin() }
         } else {
             status = .signedOut
         }
@@ -41,8 +41,8 @@ final class AdminSessionStore {
         status = .signingIn
         errorMessage = nil
         do {
-            let result = try await Auth.auth().signIn(withEmail: email, password: password)
-            await verifyAdmin(result.user)
+            _ = try await Auth.auth().signIn(withEmail: email, password: password)
+            await verifyAdmin()
         } catch {
             status = .signedOut
             errorMessage = Self.message(for: error)
@@ -61,8 +61,13 @@ final class AdminSessionStore {
     }
 
     /// Forces a token refresh so the claim is current, then signs out anyone without `admin`.
-    private func verifyAdmin(_ user: User) async {
+    private func verifyAdmin() async {
         do {
+            guard let user = Auth.auth().currentUser else {
+                status = .signedOut
+                errorMessage = "לא הצלחנו לאמת את החשבון. נסה שוב כשיש חיבור."
+                return
+            }
             let token = try await user.getIDTokenResult(forcingRefresh: true)
             guard AdminAccess.isAdmin(claims: token.claims) else {
                 try? Auth.auth().signOut()
