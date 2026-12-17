@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import FirebaseAuth
 import FirebaseCore
+import AdminDomain
 
 /// Email/password sign-in for the admin app. Firebase stays in App/Firebase.
 /// Never stores, logs or displays the password.
@@ -24,7 +25,12 @@ final class AdminSessionStore {
             status = .unconfigured
             return
         }
-        status = Auth.auth().currentUser.map { .signedIn(email: $0.email) } ?? .signedOut
+        if Auth.auth().currentUser != nil {
+            status = .signingIn
+            Task { await self.verifyAdmin() }
+        } else {
+            status = .signedOut
+        }
         listener = Auth.auth().addStateDidChangeListener { [weak self] _, user in
             Task { @MainActor in self?.applyAuthState(user) }
         }
@@ -35,8 +41,8 @@ final class AdminSessionStore {
         status = .signingIn
         errorMessage = nil
         do {
-            let result = try await Auth.auth().signIn(withEmail: email, password: password)
-            status = .signedIn(email: result.user.email)
+            _ = try await Auth.auth().signIn(withEmail: email, password: password)
+            await verifyAdmin()
         } catch {
             status = .signedOut
             errorMessage = Self.message(for: error)
@@ -54,10 +60,31 @@ final class AdminSessionStore {
         }
     }
 
-    private func applyAuthState(_ user: User?) {
-        if let user {
+    /// Forces a token refresh so the claim is current, then signs out anyone without `admin`.
+    private func verifyAdmin() async {
+        do {
+            guard let user = Auth.auth().currentUser else {
+                status = .signedOut
+                errorMessage = "לא הצלחנו לאמת את החשבון. נסה שוב כשיש חיבור."
+                return
+            }
+            let token = try await user.getIDTokenResult(forcingRefresh: true)
+            guard AdminAccess.isAdmin(claims: token.claims) else {
+                try? Auth.auth().signOut()
+                status = .signedOut
+                errorMessage = "החשבון הזה אינו מוגדר כמנהל."
+                return
+            }
             status = .signedIn(email: user.email)
-        } else if case .signedIn = status {
+        } catch {
+            try? Auth.auth().signOut()
+            status = .signedOut
+            errorMessage = "לא הצלחנו לאמת את החשבון. נסה שוב כשיש חיבור."
+        }
+    }
+
+    private func applyAuthState(_ user: User?) {
+        if user == nil, case .signedIn = status {
             status = .signedOut
         }
     }
