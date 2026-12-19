@@ -5,9 +5,15 @@ import FirebaseStorage
 import AdminDomain
 
 enum FirebaseBootstrap {
-    /// Launch argument that turns on saving. Off by default, so a development run never writes to the
-    /// live project by accident. Set it in the scheme ("-AdminWritesEnabled YES") only on purpose.
+    /// Launch argument that turns on saving in Prod. Dev saves without it. Off by default in Prod, so a run
+    /// never writes to the live project by accident. Set it in the scheme ("-AdminWritesEnabled YES") only on purpose.
     static let writesEnabledArgument = "AdminWritesEnabled"
+
+    /// The environment of this build (Info.plist `APP_ENV`). Nil means not configured: Firebase stays off.
+    static let environment = AppEnvironment(infoValue: Bundle.main.object(forInfoDictionaryKey: AppEnvironment.infoKey))
+
+    /// Why Firebase was not configured, when it was refused. Debug builds show it on the sign-in screen.
+    private(set) nonisolated(unsafe) static var notConfiguredReason: String?
 
     /// True once `FirebaseApp.configure()` has run. Reads `allApps`, not `FirebaseApp.app()`: the latter logs
     /// "The default Firebase app has not yet been configured" as an error whenever it is called too early,
@@ -16,11 +22,29 @@ enum FirebaseBootstrap {
         FirebaseApp.allApps?.isEmpty == false
     }
 
-    /// Configures Firebase once. Skips quietly when the plist is not bundled, so the app still launches.
+    /// Configures Firebase once, with the plist that matches `APP_ENV`. Fails closed: an unknown environment,
+    /// or a plist whose project id is not the one this environment expects, leaves Firebase off.
+    /// A missing plist also leaves it off quietly, so the app still launches.
     static func configureIfNeeded() {
-        guard !isConfigured,
-              Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
-        FirebaseApp.configure()
+        guard !isConfigured else { return }
+        guard let environment else {
+            notConfiguredReason = "APP_ENV is missing or not dev/prod"
+            return
+        }
+        guard let path = Bundle.main.path(forResource: environment.plistResourceName, ofType: "plist") else {
+            notConfiguredReason = "\(environment.plistResourceName).plist is not bundled"
+            return
+        }
+        guard let options = FirebaseOptions(contentsOfFile: path) else {
+            notConfiguredReason = "\(environment.plistResourceName).plist cannot be read"
+            return
+        }
+        let check = environment.checkProjectID(options.projectID)
+        guard check.isMatch else {
+            notConfiguredReason = check.reason
+            return
+        }
+        FirebaseApp.configure(options: options)
     }
 
     /// Read-only catalog source for the admin screens. Nil when Firebase is not configured on this device.
@@ -34,7 +58,7 @@ enum FirebaseBootstrap {
     @MainActor
     static func catalogServices(canEdit: Bool) -> CatalogServices {
         let configured = isConfigured
-        let writesOn = UserDefaults.standard.bool(forKey: writesEnabledArgument)
+        let writesOn = environment?.writesEnabled(launchArgument: UserDefaults.standard.bool(forKey: writesEnabledArgument)) ?? false
         let bucket = configured ? FirebaseApp.app()?.options.storageBucket : nil
         var writer: (any PlantWriting)?
         var uploader: (any ImageUploading)?

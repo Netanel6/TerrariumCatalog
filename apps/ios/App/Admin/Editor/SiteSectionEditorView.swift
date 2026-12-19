@@ -79,6 +79,7 @@ struct SiteSectionEditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .toolbarBackground(model.section == .about ? .hidden : .automatic, for: .navigationBar)
+        .environmentBadge()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button(action: close) {

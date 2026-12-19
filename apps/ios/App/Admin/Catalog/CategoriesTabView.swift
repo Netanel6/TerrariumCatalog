@@ -55,6 +55,7 @@ struct CategoriesTabView: View {
             .scrollContentBackground(.hidden)
             .background(AdminColor.paper)
             .navigationTitle("קטגוריות")
+            .environmentBadge()
             .environment(\.editMode, $editMode)
             .toolbar {
                 if services.canEdit {

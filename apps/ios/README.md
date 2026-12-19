@@ -15,7 +15,7 @@ CI fails when the committed project is out of date. To install it: `brew install
 open iOSStarter.xcodeproj
 ```
 
-Select the iOSStarter scheme and an installed iPhone simulator, then Run.
+Select the `Admin-Dev` or `Admin-Prod` scheme and an installed iPhone simulator, then Run (see Environments).
 For a physical iPhone, set your development team and a unique bundle identifier.
 No backend, credentials or signing account is needed for the simulator demo.
 
@@ -23,8 +23,27 @@ No backend, credentials or signing account is needed for the simulator demo.
 ```sh
 swift test
 xcodegen generate
-xcodebuild -project iOSStarter.xcodeproj -scheme iOSStarter -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project iOSStarter.xcodeproj -scheme Admin-Dev -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
+
+## Environments (Dev and Prod)
+Two Firebase projects, two schemes, two apps that install side by side. Design: `docs/dev/env-separation.md`.
+
+| | Admin-Dev (`Debug-Dev`) | Admin-Prod (`Debug-Prod`, `Release-Prod`) |
+| --- | --- | --- |
+| `APP_ENV` (Info.plist) | `dev` | `prod` |
+| Firebase project | `orstinyverse-dev` | `orstinyverse` |
+| Bundle id / name | `com.netanel6.orstinyverse.admin.dev` / Admin DEV | `com.netanel6.orstinyverse.admin` / Admin |
+| Plist in `App/` | `GoogleService-Info-Dev.plist` | `GoogleService-Info-Prod.plist` |
+| Saving | on | off until `-AdminWritesEnabled YES` |
+| DEV badge | yes | no |
+
+The plists are gitignored (never commit them). Download each from the Firebase console of its project
+(or `firebase apps:sdkconfig IOS <app id> --project <project id> --out App/GoogleService-Info-<Dev|Prod>.plist`),
+place them in `App/`, then run `xcodegen generate`. `FirebaseBootstrap` loads the plist that matches `APP_ENV` and
+configures Firebase only when the plist's `PROJECT_ID` equals the expected project (fail closed). A missing plist,
+an unknown `APP_ENV` or a mismatch leaves the app "not configured"; Debug builds show the reason on the sign-in screen.
+The pure logic is `AppEnvironment` in `AdminDomain`. Never tick `-AdminWritesEnabled` on the Prod scheme during development.
 
 ## Adopt
 Copy the folder excluding .git, .build and generated Xcode projects. From a clean working tree,

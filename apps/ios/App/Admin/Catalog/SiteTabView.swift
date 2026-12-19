@@ -47,12 +47,15 @@ struct SiteTabView: View {
             .scrollContentBackground(.hidden)
             .background(AdminColor.paper)
             .navigationTitle("האתר")
+            .environmentBadge()
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Link(destination: URL(string: "https://orstinyverse.web.app")!) {
-                        Image(systemName: "arrow.up.forward.square")
+                if let siteURL = FirebaseBootstrap.environment?.siteURL {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Link(destination: siteURL) {
+                            Image(systemName: "arrow.up.forward.square")
+                        }
+                        .accessibilityLabel("פתיחת האתר")
                     }
-                    .accessibilityLabel("פתיחת האתר")
                 }
             }
             .navigationDestination(for: SiteSection.self) { section in
