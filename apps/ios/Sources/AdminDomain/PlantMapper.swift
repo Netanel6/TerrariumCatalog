@@ -91,7 +91,10 @@ public enum PlantMapper {
             "size": draft.size,
             "shareUrl": draft.shareUrl,
             "images": draft.images.map { image in
-                ["storagePath": image.storagePath, "alt": image.alt, "label": image.label] as [String: Any]
+                var entry: [String: Any] = ["storagePath": image.storagePath, "alt": image.alt, "label": image.label]
+                // The website treats a missing caption and an empty one the same, so none is written when empty.
+                if !image.caption.isEmpty { entry["caption"] = image.caption }
+                return entry
             },
         ]
         if kind == .plant {
@@ -134,7 +137,8 @@ public enum PlantMapper {
             PlantImageDraft(
                 storagePath: try text(item, "storagePath"),
                 alt: (item["alt"] as? String) ?? "",
-                label: (item["label"] as? String) ?? ""
+                label: (item["label"] as? String) ?? "",
+                caption: (item["caption"] as? String) ?? ""
             )
         }
     }

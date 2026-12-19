@@ -19,6 +19,23 @@ public struct CatalogSnapshot: Equatable, Sendable {
         categories.isEmpty && plants.isEmpty && misc.isEmpty
     }
 
+    /// Storage paths used by plants and misc items, except the item with `excludedItemId`, plus the about gallery.
+    /// A file in this set must not be deleted from Storage.
+    public func imagePathsInUse(excludingItemId excludedItemId: String?) -> Set<String> {
+        var paths = Set(settings.aboutPhotoPaths)
+        for item in plants + misc where item.id != excludedItemId {
+            paths.formUnion(item.images.map(\.storagePath))
+        }
+        return paths
+    }
+
+    /// Storage paths used by plants and misc items only. Protects them when the about gallery removes a photo.
+    public var itemImagePaths: Set<String> {
+        var paths = Set<String>()
+        for item in plants + misc { paths.formUnion(item.images.map(\.storagePath)) }
+        return paths
+    }
+
     /// Reads all four sources in parallel. Any failure throws, so the screen never shows a partial catalog.
     public static func load(from reader: any AdminCatalogReading) async throws -> CatalogSnapshot {
         async let categories = reader.categories()
