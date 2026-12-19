@@ -19,9 +19,9 @@ final class AdminSessionStore {
     private(set) var status: Status
     private(set) var errorMessage: String?
     private var listener: AuthStateDidChangeListenerHandle?
-
+    
     init() {
-        guard FirebaseApp.app() != nil else {
+        guard FirebaseBootstrap.isConfigured else {
             status = .unconfigured
             return
         }
