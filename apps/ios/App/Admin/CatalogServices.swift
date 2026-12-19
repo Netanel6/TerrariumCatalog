@@ -5,7 +5,7 @@ import AdminDomain
 struct CatalogServices {
     /// False for the signed-out public browse: rows do not open the editor.
     let canEdit: Bool
-    /// Nil while saving is turned off (see `FirebaseBootstrap.writesEnabledArgument`).
+    /// Nil while saving is turned off (Prod without the launch flag; see `FirebaseBootstrap.writesEnabledArgument`).
     /// The editor still opens and validates, but the save button stays disabled.
     let writer: (any PlantWriting)?
     /// Nil while saving is off. Picked photos then stay on the device.
@@ -36,9 +36,13 @@ enum EditorRoute: Hashable {
     case new(CatalogItemKind)
 }
 
-/// Messages shown while writing is off (the default; see `FirebaseBootstrap.writesEnabledArgument`).
+/// Messages shown while writing is off (the Prod default, or Firebase not configured; see `FirebaseBootstrap.writesEnabledArgument`).
 enum AdminNotice {
-    static let savingOff = "השמירה כבויה. להפעלה: Edit Scheme › Run › סמנו AdminWritesEnabled."
+    static var savingOff: String {
+        FirebaseBootstrap.environment == .dev
+            ? "השמירה כבויה (אין חיבור ל-Firebase)."
+            : "השמירה כבויה בסביבת הייצור. להפעלה: Edit Scheme › Run › סמנו AdminWritesEnabled."
+    }
     /// The message, plus the technical detail in Debug builds only.
     static func withDetail(_ message: String, _ detail: String?) -> String {
         #if DEBUG
@@ -47,5 +51,9 @@ enum AdminNotice {
         return message
     }
 
-    static let deletingOff = "המחיקה כבויה. להפעלה: Edit Scheme › Run › סמנו AdminWritesEnabled."
+    static var deletingOff: String {
+        FirebaseBootstrap.environment == .dev
+            ? "המחיקה כבויה (אין חיבור ל-Firebase)."
+            : "המחיקה כבויה בסביבת הייצור. להפעלה: Edit Scheme › Run › סמנו AdminWritesEnabled."
+    }
 }

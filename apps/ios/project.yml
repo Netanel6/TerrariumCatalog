@@ -2,6 +2,10 @@ name: iOSStarter
 options:
   deploymentTarget:
     iOS: "26.0"
+configs:
+  Debug-Dev: debug
+  Debug-Prod: debug
+  Release-Prod: release
 packages:
   StarterCore:
     path: .
@@ -18,16 +22,36 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [GoogleService-Info.plist]
-      - path: App/GoogleService-Info.plist
+        excludes: [GoogleService-Info.plist, GoogleService-Info-Dev.plist, GoogleService-Info-Prod.plist, Info.plist]
+      # Gitignored, one per Firebase project. FirebaseBootstrap loads the one that matches APP_ENV.
+      - path: App/GoogleService-Info-Dev.plist
+        optional: true
+      - path: App/GoogleService-Info-Prod.plist
         optional: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.netanel6.orstinyverse.admin
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        Debug-Dev:
+          APP_ENV: dev
+          PRODUCT_BUNDLE_IDENTIFIER: com.netanel6.orstinyverse.admin.dev
+          INFOPLIST_KEY_CFBundleDisplayName: Admin DEV
+        Debug-Prod:
+          APP_ENV: prod
+          PRODUCT_BUNDLE_IDENTIFIER: com.netanel6.orstinyverse.admin
+          INFOPLIST_KEY_CFBundleDisplayName: Admin
+        Release-Prod:
+          APP_ENV: prod
+          PRODUCT_BUNDLE_IDENTIFIER: com.netanel6.orstinyverse.admin
+          INFOPLIST_KEY_CFBundleDisplayName: Admin
+    info:
+      path: App/Info.plist
+      properties:
+        # Selects the Firebase project (see AppEnvironment). Set per configuration above.
+        APP_ENV: $(APP_ENV)
     dependencies:
       - package: StarterCore
         product: CatalogFeature
@@ -46,12 +70,35 @@ targets:
       - package: StarterCore
         product: AdminDomain
 schemes:
-  iOSStarter:
+  Admin-Dev:
     build:
       targets:
         iOSStarter: all
     run:
+      config: Debug-Dev
+    test:
+      config: Debug-Dev
+    profile:
+      config: Release-Prod
+    analyze:
+      config: Debug-Dev
+    archive:
+      config: Debug-Dev
+  Admin-Prod:
+    build:
+      targets:
+        iOSStarter: all
+    run:
+      config: Debug-Prod
       # Unticked by default: saving and deleting write to the live Firebase project (orstinyverse).
       # Tick it in Edit Scheme > Run > Arguments only when you mean to write.
       commandLineArguments:
         "-AdminWritesEnabled YES": false
+    test:
+      config: Debug-Prod
+    profile:
+      config: Release-Prod
+    analyze:
+      config: Debug-Prod
+    archive:
+      config: Release-Prod

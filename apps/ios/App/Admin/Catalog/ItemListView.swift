@@ -66,6 +66,7 @@ struct ItemListView: View {
             .scrollContentBackground(.hidden)
             .background(AdminColor.paper)
             .navigationTitle(title)
+            .environmentBadge()
             .searchable(text: $query, prompt: "חיפוש לפי שם")
             .toolbar {
                 if services.canEdit {

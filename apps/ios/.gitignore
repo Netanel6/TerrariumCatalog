@@ -4,6 +4,7 @@ DerivedData/
 /*.xcworkspace/
 xcuserdata/
 GoogleService-Info.plist
+GoogleService-Info-*.plist
 *.p12
 *.mobileprovision
 .env*

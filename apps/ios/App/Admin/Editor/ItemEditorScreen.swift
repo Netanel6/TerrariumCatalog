@@ -125,6 +125,7 @@ struct ItemEditorView: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .tabBar)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .environmentBadge()
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button(action: close) {
@@ -253,7 +254,7 @@ struct ItemEditorView: View {
                 .foregroundStyle(AdminColor.ink)
                 .accessibilityLabel("שם")
             if isPlant {
-                Text(verbatim: "orstinyverse.web.app/catalog/\(model.slug)")
+                Text(verbatim: "\(FirebaseBootstrap.environment?.siteHost ?? "")/catalog/\(model.slug)")
                     .font(AdminFont.regular(13, relativeTo: .footnote))
                     .foregroundStyle(AdminColor.moss)
                     .lineLimit(1)

@@ -14,7 +14,7 @@ struct AdminSignInView: View {
             Form {
                 if session.status == .unconfigured {
                     Section {
-                        Text("Firebase לא מוגדר במכשיר: חסר קובץ GoogleService-Info.plist באפליקציה.")
+                        Text(AdminNotice.withDetail("Firebase לא מוגדר במכשיר: חסר קובץ GoogleService-Info.plist מתאים באפליקציה.", FirebaseBootstrap.notConfiguredReason))
                     }
                 } else {
                     Section {
@@ -51,6 +51,7 @@ struct AdminSignInView: View {
                 }
             }
             .navigationTitle("כניסה למנהל")
+            .environmentBadge()
         }
         // The tabs bring their own navigation stacks, so the catalog opens as a cover, not a push.
         .fullScreenCover(isPresented: $showCatalog) {
