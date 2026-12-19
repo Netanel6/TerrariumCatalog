@@ -1,0 +1,221 @@
+# Environment separation: dev and prod (two Firebase projects)
+
+Status: implement (phase P0/P5: provisioning in the Firebase console, owner) (design rev. 3 approved 2026-12-19)
+
+## Brief
+
+- **User:** the owner/developer, who develops the web site and the iOS admin app.
+- **Outcome:** two Firebase projects with the same structure:
+  - **prod** = the existing project `orstinyverse` (Firestore, Storage, Auth, Hosting `orstinyverse.web.app`). Its data, rules and live site do not change. It is read only for the copy.
+  - **dev** = a new project, working id `orstinyverse-dev` (to be checked for availability). It is a **mirror** of prod: same Firestore collections and documents, same Storage paths and files, same rules, same region, its own Auth, Hosting, web app and iOS app. Dev data is a copy taken once, and it can be refreshed later by a script.
+- **Why:** today a development run of the iOS admin and every PR preview read and can write to production data. Separate projects isolate data, rules, quotas, billing and keys.
+- **MVP:**
+  1. Create the dev project, with the same region as prod, and copy prod data and Storage files into it once. Prod is only read.
+  2. Web: the Firebase config is selected by environment at build time. Local runs and PR previews go to dev. A merge to `main` deploys to dev only. Prod is released by an explicit step.
+  3. iOS: Dev and Prod build configurations, with a separate plist and bundle ID, and a visible environment marker. Writes are open by default in Dev and closed by default in Prod.
+  4. Scripts and deploys always name the target project explicitly.
+- **Non-goals:** a staging environment, automatic sync from dev to prod, copying Auth users, App Check, Cloud Functions, changes to the data model.
+
+## Current state (observed in code, `main`, 2026-12-19)
+
+| Area | What exists today | Where |
+| --- | --- | --- |
+| Web config | `firebaseWebConfig` is hardcoded to `orstinyverse`. `readFirebaseConfig(env)` reads `NEXT_PUBLIC_FIREBASE_*` but is used only in tests | `apps/web/src/core/config/firebase.ts` |
+| Web clients | `initializeApp(firebaseWebConfig)` in two places | `core/content/site-content-client.ts`, `feature/plants/data/plant-client.ts` |
+| Image URLs | Built from `storageBucket` in the config, so they follow the project automatically | `feature/plants/domain/image-url.ts`, `AboutScreen.tsx` |
+| Firebase CLI | `.firebaserc` has only `default: orstinyverse` | `apps/web/.firebaserc` |
+| CI | merge to `main` deploys `live` to prod. A PR deploys a preview channel **on prod**, reading prod data. Secret: `FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE` | `.github/workflows/firebase-hosting-*.yml` |
+| Rules tests | emulator with `demo-orstinyverse`, no cloud | `package.json` → `test:rules` |
+| Migration script | `PROJECT = 'orstinyverse'` hardcoded | `apps/web/scripts/migration/seed-site-content.mjs` |
+| CSP | `connect-src https://*.googleapis.com`, `img-src https://firebasestorage.googleapis.com`: works for both projects | `apps/web/firebase.json` |
+| iOS config | one `GoogleService-Info.plist` (gitignored); `FirebaseApp.configure()` with no options | `apps/ios/App/` |
+| iOS bundle | `com.netanel6.orstinyverse.admin`, one scheme, writes flag `-AdminWritesEnabled` off by default | `apps/ios/project.yml` |
+| iOS hardcoded links | `https://orstinyverse.web.app` in the site screen and the slug preview | `SiteTabView.swift`, `ItemEditorScreen.swift` (iOS branch) |
+| Auth | email/password; writes need the `admin` custom claim | `AdminSessionStore.swift`, `firestore.rules`, `storage.rules` |
+
+Note: the iOS admin code (`FirebaseBootstrap`, the editors) is on the `ios-admin-photos-sheet` branch and not yet on `main`. It will be merged at the start of P4, as the owner decided.
+
+## Acceptance criteria
+
+1. **AC1 – dev project:** `orstinyverse-dev` exists in the same region as prod, on Blaze with a budget alert. Firestore, Storage, email/password Auth and Hosting are enabled. A web app and an iOS app (`…admin.dev`) are registered.
+2. **AC2 – data mirror:** document counts in `plants`, `misc`, `categories`, `siteSettings`, `slugIndex`, `pickup` match prod at the copy time, and a sample of documents is equal field by field. The Storage file count and sizes match, and a sample of `storagePath` values opens from the dev bucket. Prod's usage shows reads only during the copy.
+3. **AC3 – rules:** `firestore.rules` and `storage.rules` deployed to dev are byte-identical to the files in the repo, which are the ones deployed to prod. A user without the `admin` claim cannot write in dev. The dev admin can write.
+4. **AC4 – local web:** `npm run dev` and `npm run build` with no environment variable build **dev**. The Network tab shows requests only to `orstinyverse-dev`.
+5. **AC5 – web prod release:** prod is built with `NEXT_PUBLIC_APP_ENV=prod` and deployed to `orstinyverse` only by the explicit release step. The live site shows prod data (smoke on `/`, `/catalog`, a plant page, images).
+6. **AC6 – merge and PR:** a merge to `main` and a PR both deploy **only to dev** (live channel and preview channel). No automatic step touches prod.
+7. **AC7 – iOS Dev:** the Dev scheme installs `Admin DEV` (`…admin.dev`), connects to `orstinyverse-dev`, shows a DEV marker, and allows writes without a launch flag.
+8. **AC8 – iOS Prod:** the Prod scheme connects to `orstinyverse`, keeps writes closed until `-AdminWritesEnabled YES` is set, and can be installed next to the Dev app.
+9. **AC9 – wrong-config guard:** a build or launch whose plist `PROJECT_ID` does not match its environment fails, instead of silently using the other project.
+10. **AC10 – scripts:** every script (`seed-site-content.mjs`, the refresh script) requires `--project dev|prod`. A write to prod also requires `--apply`, and the script prints the project id before writing.
+11. **AC11 – docs:** README, `terrarium-firebase-data`, `terrarium-ios-admin-dev` and `PROJECT_CONTEXT` describe both projects. Each detail has one owner.
+
+## Design (proposed; finalized in the Design phase)
+
+### Key decisions (ADR-lite)
+
+- **D1 – two Firebase projects (owner decision).** `orstinyverse` = prod (existing). `orstinyverse-dev` = dev, a mirror. Full isolation of data, rules, quotas, billing and keys. Rejected: one project with a Firestore database or Storage bucket per environment. It is less isolated and depends on less common features.
+- **D2 – web config selected by `NEXT_PUBLIC_APP_ENV` (`dev` | `prod`, default `dev`).** Two public config constants, committed, with no secrets. The default is `dev`, so a run without the variable never reaches prod. The static export bakes the value in at build time.
+- **D3 – iOS build configurations `Debug-Dev`, `Debug-Prod`, `Release-Prod`.** Each one sets `APP_ENV`. Two plists (`GoogleService-Info-Dev.plist`, `GoogleService-Info-Prod.plist`, gitignored). `FirebaseBootstrap` loads the plist for the `APP_ENV` in the bundle with `FirebaseOptions(contentsOfFile:)`.
+- **D4 – iOS bundle IDs:** Dev `com.netanel6.orstinyverse.admin.dev`, Prod stays `com.netanel6.orstinyverse.admin`. Two side-by-side apps, and a visible DEV badge.
+- **D5 – one-time mirror copy:**
+  - Firestore: `gcloud firestore export` from prod (read), then `gcloud firestore import` into dev.
+  - Storage: `gcloud storage cp -r` from the prod bucket to the dev bucket. Paths stay identical, so `storagePath` values stay valid.
+  - Fallback if export/import is not possible: a read-and-write script with the Admin SDK, for which the target is checked to be `orstinyverse-dev`.
+- **D6 – Auth is not copied.** A dev admin account is created, and the `admin` claim is set in dev only, by a one-off script with `--project dev`.
+- **D7 – CI, per owner decision:**
+  - PR → preview channel on **dev**.
+  - Merge to `main` → **dev live only**.
+  - Prod web: an explicit release job (`workflow_dispatch` or a `v*` tag) that builds with `APP_ENV=prod` and deploys to `orstinyverse`. It uses a GitHub Environment `production` with required reviewers (the owner).
+  - Prod iOS: a `Release-Prod` archive for TestFlight, produced by the same explicit release path, with the prod plist from a secret. The upload needs the owner's approval.
+- **D8 – refresh dev from prod later** is a script, not a schedule. It is opt-in and has a guard: the target must be `orstinyverse-dev`.
+
+### Contracts (the parts other code depends on)
+
+**Environment values**
+
+| Name | dev | prod |
+| --- | --- | --- |
+| Firebase project id | `orstinyverse-dev` | `orstinyverse` |
+| Region (Firestore and Storage) | `europe-west1` | `europe-west1` (observed) |
+| Web `NEXT_PUBLIC_APP_ENV` | `dev` (also the default) | `prod` |
+| Hosting | dev default site (`orstinyverse-dev.web.app`, to be confirmed) | `orstinyverse.web.app` |
+| iOS bundle id | `com.netanel6.orstinyverse.admin.dev` | `com.netanel6.orstinyverse.admin` |
+| iOS display name | `Admin DEV` | `Admin` |
+| iOS plist | `GoogleService-Info-Dev.plist` | `GoogleService-Info-Prod.plist` |
+| iOS writes by default | on (no launch flag) | off (needs `-AdminWritesEnabled YES`) |
+
+**Web (`src/core/config/firebase.ts`)**
+- `selectFirebaseConfig(env)`: returns `FIREBASE_PROD` only when `env.NEXT_PUBLIC_APP_ENV === 'prod'`. Returns `FIREBASE_DEV` when the value is missing, empty or `dev`. Any other value throws at build time. Fail closed on typos: an unknown value never reaches prod, and `prod` must be written exactly.
+- `firebaseWebConfig` stays the export the clients already use, so `site-content-client.ts` and `plant-client.ts` do not change.
+- The `readFirebaseConfig(env)` helper is kept for tests. It is not used at runtime.
+- Optional DEV banner: shown only when the build is `dev`. Hebrew copy, RTL, placed above the header, and never on prod. It belongs to the design-ui review before it is built.
+
+**iOS (`AppEnvironment`, pure type in `AdminDomain`)**
+- Read from the Info.plist key `APP_ENV` (`dev` | `prod`), set per configuration. Any other value is a startup failure in Debug and a non-configured app in Release (fail closed).
+- `expectedProjectID`: `orstinyverse-dev` or `orstinyverse`.
+- `siteURL`: `https://orstinyverse-dev.web.app` or `https://orstinyverse.web.app` (the dev URL to be confirmed).
+- `writesEnabledByDefault`: `true` for dev, `false` for prod.
+
+**iOS bootstrap (`FirebaseBootstrap`)**
+1. Read `AppEnvironment` from the bundle.
+2. Load the matching plist with `FirebaseOptions(contentsOfFile:)`. A missing plist keeps today's behavior: Firebase is not configured and the catalog reader is nil.
+3. Check `options.projectID == expectedProjectID`. On mismatch, **do not configure Firebase**. The admin shows the existing "not configured" state, with the reason in Debug builds. This fails closed, because the risk is a write to the wrong project.
+4. `FirebaseApp.configure(options:)`. Writes are allowed only when `writesEnabledByDefault` is true, or the launch argument `AdminWritesEnabled` is `YES`.
+
+**UI spec: DEV badge (iOS)**
+- A small capsule with the text `DEV` in the navigation bar, trailing side, on every admin screen in the Dev app. Not shown in Prod.
+- Uses an existing design-system token for a caution colour, with contrast checked. The text is not localized (the Latin label is the same in Hebrew and English).
+- VoiceOver: "סביבת פיתוח" as the label.
+
+**CI contract**
+- `pull_request` → `NEXT_PUBLIC_APP_ENV=dev`, dev service account, preview channel on `orstinyverse-dev`.
+- `push main` → `NEXT_PUBLIC_APP_ENV=dev`, dev service account, live channel on `orstinyverse-dev`.
+- `release` (manual or `v*` tag) → `NEXT_PUBLIC_APP_ENV=prod`, GitHub Environment `production` with required reviewers, prod service account, deploy to `orstinyverse` live. The job runs `npm run check` before deploying.
+- Secrets: `FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE_DEV`, `FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE` (prod, only in the release job), and `GOOGLE_SERVICE_INFO_PROD_B64` for the iOS release job.
+
+**Firebase CLI**
+- `apps/web/.firebaserc`: `projects: { dev: "orstinyverse-dev", prod: "orstinyverse" }`, with no `default`. Every deploy names `-P dev` or `-P prod`.
+- `apps/web/firebase.json`: one file. The rules files are the same for both projects, so the byte-identical check in AC3 is simple.
+
+### Firebase setup (owner does it in the console with a checklist from me)
+
+1. Create `orstinyverse-dev`. Upgrade to Blaze and set a budget alert (for example $5).
+2. Choose the **same region as prod** for Firestore. The region cannot be changed later. The owner will decide between US and EU after I check prod's location with `gcloud` (the owner gives approval for that).
+3. Enable Storage (default bucket), email/password Auth and Hosting.
+4. Register a web app → public config for `FIREBASE_DEV`. Register an iOS app `…admin.dev` → `GoogleService-Info-Dev.plist`.
+5. API keys: restrict the dev key to the dev hosting domains and the iOS bundle ID. Check the same for prod (the earlier notes disagree on whether prod's referrer restriction is done).
+6. A deploy service account for dev → GitHub secret `FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE_DEV`. A prod secret is used only by the release job.
+
+### Web (`apps/web`)
+
+- `src/core/config/firebase.ts`: two constants `FIREBASE_DEV` and `FIREBASE_PROD`, and `selectFirebaseConfig(env)`. An unknown value fails the build. `firebaseWebConfig` is the result.
+- `site-content-client.ts` and `plant-client.ts` keep `initializeApp(firebaseWebConfig)`. Their behavior does not change.
+- Tests (`plant-data.test.ts`): default = dev, prod only when asked, an invalid value fails. The tests that check the `orstinyverse` id move to a fixture.
+- `.firebaserc`: `targets` or aliases `dev` → `orstinyverse-dev`, `prod` → `orstinyverse`. Remove `default`, so a deploy without `-P` fails instead of reaching prod.
+- `firebase.json`: one file in `apps/web` (not one per environment at the root), so the content does not drift. Environments are selected with `-P dev|prod`.
+- `scripts/migration/seed-site-content.mjs`: a required `--project` argument instead of the constant.
+- `scripts/e2e.mjs`: check what `live` mode connects to, and make sure it does not read from prod.
+- `package.json`: `build:prod` (`NEXT_PUBLIC_APP_ENV=prod next build`), `deploy:rules:dev` and `deploy:rules:prod`.
+- `.env.example`: document `NEXT_PUBLIC_APP_ENV`.
+- Optional: a visible DEV strip when `APP_ENV=dev`, so a preview is not taken for the live site.
+
+### CI (`.github/workflows`)
+
+- `firebase-hosting-pull-request.yml`: `NEXT_PUBLIC_APP_ENV=dev`, `projectId: orstinyverse-dev`, dev secret.
+- `firebase-hosting-merge.yml`: deploys to **dev live** (`NEXT_PUBLIC_APP_ENV=dev`), with the dev project and secret.
+- New `firebase-hosting-release.yml`: `workflow_dispatch` or `v*` tag, GitHub Environment `production` with required reviewers. Builds with `NEXT_PUBLIC_APP_ENV=prod` and deploys to `orstinyverse` live. A post-deploy check confirms the live bundle has the prod project id and not the dev id.
+- `web-quality.yml`: no change (demo mode and emulators).
+- Rules deploy stays manual, in order: dev first (`-P dev`), then prod (`-P prod`) after the check.
+
+### iOS (`apps/ios`)
+
+- `project.yml`: `configs: Debug-Dev: debug, Debug-Prod: debug, Release-Prod: release`. Each configuration sets `APP_ENV`, `PRODUCT_BUNDLE_IDENTIFIER` and the display name (`Admin DEV` / `Admin`). Schemes `Admin-Dev` and `Admin-Prod`. Both plists are optional sources.
+- `FirebaseBootstrap`: read `APP_ENV` → pick the plist → `FirebaseApp.configure(options:)` → check `options.projectID` against the expected id (AC9). A missing plist keeps today's graceful behavior.
+- Write flag: on for Dev, off by default for Prod (the `-AdminWritesEnabled` argument still applies). The `CatalogServices` messages change to match.
+- Hardcoded links (`SiteTabView`, `ItemEditorScreen`) → `AppEnvironment.siteURL` (dev or prod).
+- DEV badge on the main screen.
+- `swift test` covers the environment selection and the URL logic (a small pure type in `AdminDomain`).
+- README: where the two plists are kept, since they are not in git.
+
+### Docs and skills
+
+- `terrarium-firebase-data`: two projects, which one is the default, deploy per environment.
+- `terrarium-ios-admin-dev`: schemes and plists.
+- README and `PROJECT_CONTEXT.md`: one owner for each detail.
+
+## Risks
+
+| # | Risk | Likelihood / impact | Mitigation |
+| --- | --- | --- | --- |
+| R1 | A dev build connects to prod and writes real data | Low / high (two projects; a wrong config is still possible) | Default = dev on web; AC9 check on iOS; prod writes behind a flag; DEV badge |
+| R2 | A prod release is built with dev config, or dev config reaches the live site | Low / high | Explicit `APP_ENV=prod` in the release job only; post-deploy bundle check; prod deploy only by manual, reviewed release |
+| R3 | An accidental write to prod during the copy | Low / high | Only `export` and `cp` **from** prod; every command with an explicit project id; read-only role on prod if possible |
+| R4 | Different Firestore region in dev (cannot be changed) | Low / medium | Check prod's location first, then create dev in the same one |
+| R5 | Cost: Blaze in dev, export/import, Storage egress | Low / low | Small data; budget alert; delete export files after the copy |
+| R6 | Rules drift between dev and prod | Medium / medium | Deploy from the same files; dev first; the byte-identical check (AC3) |
+| R7 | The `admin` claim is missing in dev, so writes fail and look like a bug | High / low | Step in P1 with a script and AC3 |
+| R8 | API keys without restrictions | Medium / low | Restrictions on dev; verify prod too |
+| R9 | PR previews no longer show prod data | Certain / low | Documented; dev has a copy of prod |
+| R10 | Dev data goes stale | Certain / low | Opt-in refresh script with a target guard (D8) |
+| R11 | Plists are not in git, so a new machine or CI cannot build iOS | Medium / low | README; the CI secret for the prod plist; the app still launches without a plist |
+| R12 | Unmerged iOS work conflicts with P4 | Medium / medium | Merge `ios-admin-photos-sheet` at the start of P4 |
+| R13 | Old prod preview channels stay active | Low / low | Delete them after the CI change |
+| R14 | Personal data (owner contact, WhatsApp number, customer-facing texts) is copied to a second project | Certain / low | Same access rules; dev is not public data for customers; only the owner has access; no new docs or tests with contact details |
+| R15 | The dev Auth admin is the same person as the prod admin, with the same password | Medium / medium | Separate dev account (D6); different password |
+| R16 | Mirror copy misses files or documents | Medium / medium | Counts and checksums in AC2 |
+
+## Open questions
+
+1. Project id `orstinyverse-dev`: the read-only `gcloud projects describe` returns "no permission or may not exist", so it does not prove the id is free. The owner checks it in the console when creating the project.
+2. Hosting site `orstinyverse-dev.web.app`: confirm it is free when creating the project.
+
+Closed in this design:
+- Region: prod Firestore is `europe-west1` (Standard edition) and the prod Storage bucket is `europe-west1` (region type). Dev uses `europe-west1`, so the US/EU question is closed by the facts.
+- Prod Storage, read only: about 47 MB and 57 files (8 under `landing/`, 49 under `plants/`). The exact count and checksums are checked in AC2.
+- Two projects, dev is a mirror (D1). `main` deploys to dev only (D7). `ios-admin-photos-sheet` is merged at the start of P4.
+
+## Implementation phases (proposed)
+
+- [x] **P0 – provisioning (owner in console + me for steps 6–10, 2026-12-19):** project, Blaze and budget, Firestore in the prod region, Storage, Auth, Hosting, app registrations, key restrictions, CI secret. *Verification:* AC1 (see the verification log for the deviations).
+- [ ] **P1 – mirror copy and rules:** export/import, Storage copy, rules deploy to dev, dev admin account and claim. *Verification:* AC2, AC3.
+- [ ] **P2 – web config and scripts:** `selectFirebaseConfig`, tests, `.firebaserc` targets, `--project` in scripts. *Verification:* `npm run check`, `npm run test:rules`, AC4, AC10, and a browser-pane check that requests go to dev.
+- [ ] **P3 – CI:** PR and merge → dev only; the release job for prod with the reviewer gate. *Verification:* AC6 on a test PR (you approve the push); AC5 on a release you approve.
+- [ ] **P4 – iOS:** merge `ios-admin-photos-sheet` first; configurations, schemes, bootstrap with the project check, write flag per environment, links, DEV badge. *Verification:* `swift test`, simulator builds for both schemes, AC7–AC9.
+- [ ] **P5 – docs and skills.** *Verification:* AC11, `npm run docs:check`.
+
+## Verification log
+
+- 2026-12-19, P1 step 1 (owner approved the Storage region exception and the start of P1): `firebase deploy --only firestore:rules,storage --project orstinyverse-dev` from `apps/web` on `main`; both rules files compiled and were released to `orstinyverse-dev` only. Anonymous probes against dev: read of `plants` 200, read of an unlisted collection 403, write to `plants/rulesprobe` 403 (the document does not exist afterwards, 404), Storage upload 403. This closes the test-mode exposure. Not yet done: byte-identical comparison with the files deployed to prod (AC3), the dev admin account and claim.
+- 2026-12-19, P0 (read-only checks with `gcloud` and `firebase`, then the writes below on `orstinyverse-dev` only; prod was not touched):
+  - Verified: project `orstinyverse-dev` is ACTIVE with billing on. Firestore `(default)` is `europe-west1`, Native, Standard. Hosting site `orstinyverse-dev` (`https://orstinyverse-dev.web.app`) exists.
+  - **Deviation 1:** the dev Storage bucket `orstinyverse-dev.firebasestorage.app` is in **US-WEST1**, not `europe-west1` as in prod. The bucket location cannot be changed. This does not affect the mirror (paths and files are identical), and it is not a data-residency issue because dev holds a copy of public content. Accepted, to be confirmed by the owner. It only adds a small cross-region copy in P1 (about 47 MB).
+  - **Deviation 2 (needs action in P1):** Firestore and Storage were created in **test mode**, which allows open reads and writes for a limited time. Both are empty now. The first step of P1 is to deploy `firestore.rules` and `storage.rules` to dev, before any data is copied.
+  - Done by me: web app `web-dev` (`1:696666751191:web:ec2c11c42ea0eda774b092`) and iOS app `Admin DEV` (`1:696666751191:ios:51e36b43efc8fa1374b092`, bundle `com.netanel6.orstinyverse.admin.dev`). The dev iOS plist is saved outside the repo in the session scratchpad and has to be placed (and ignored by git) in P4.
+  - Done by me: the dev browser key is limited to `orstinyverse-dev.web.app`, `orstinyverse-dev.firebaseapp.com` and `localhost`. The dev iOS key is limited to the dev bundle id. **Not covered:** PR preview channels (`orstinyverse-dev--<channel>-<hash>.web.app`) cannot be listed with a mid-label wildcard. Decision needed in P3.
+  - Done by me: service account `github-deploy-dev` (roles: Firebase Hosting Admin, Cloud Run Viewer, API Keys Viewer, Service Usage Consumer). Its key was stored directly as the GitHub secret `FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE_DEV` and the local key file was deleted. The key is not in the repo or in this document.
+  - Not verified: the budget alert amount (the owner reported 5 USD, not checked from the CLI), Auth Email/Password provider (reported by the owner, not checked), and that the dev service account can deploy (first proven in P3).
+- 2026-12-19: plan only. Read: `firebase.ts`, `.firebaserc`, `firebase.json`, the rules, the workflows, `seed-site-content.mjs`, `project.yml`, `FirebaseBootstrap.swift`, `AdminSessionStore.swift`. Nothing was run against Firebase.
+
+## Review findings
+
+(none yet)
