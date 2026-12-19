@@ -63,4 +63,21 @@ final class PlantDraftTests: XCTestCase {
         XCTAssertNil(PickupIcon.symbol(for: "unknown"))
         XCTAssertEqual(Set(PickupIcon.options.map(\.key)).count, PickupIcon.options.count)
     }
+
+    func testMiscSkipsCategoryChecks() {
+        let misc = PlantDraft(name: "Pot", categoryIds: [], price: 20)
+        XCTAssertEqual(misc.validate(knownCategoryIds: [], kind: .misc), [])
+        XCTAssertEqual(misc.validate(knownCategoryIds: []), [.noCategory])
+    }
+
+    func testGeneratedAltUsesNameAndLabel() {
+        let draft = PlantDraft(
+            name: "  Begonia  ", categoryIds: ["a"], price: 10,
+            images: [
+                PlantImageDraft(storagePath: "p/1.jpg", alt: "old", label: "פרח"),
+                PlantImageDraft(storagePath: "p/2.jpg", alt: "", label: "  "),
+            ]
+        )
+        XCTAssertEqual(draft.withGeneratedAlts().images.map(\.alt), ["Begonia – פרח", "Begonia"])
+    }
 }

@@ -14,6 +14,34 @@ public struct PlantRecord: Equatable, Sendable {
     public let size: String
     public let shareUrl: String
     public let images: [PlantImageDraft]
+
+    public init(
+        id: String, slug: String, name: String, categoryIds: [String], price: Int, salePrice: Int?,
+        available: Bool, showOnWebsite: Bool, description: String, size: String, shareUrl: String,
+        images: [PlantImageDraft]
+    ) {
+        self.id = id
+        self.slug = slug
+        self.name = name
+        self.categoryIds = categoryIds
+        self.price = price
+        self.salePrice = salePrice
+        self.available = available
+        self.showOnWebsite = showOnWebsite
+        self.description = description
+        self.size = size
+        self.shareUrl = shareUrl
+        self.images = images
+    }
+
+    /// The editable copy of this stored item.
+    public var draft: PlantDraft {
+        PlantDraft(
+            name: name, categoryIds: categoryIds, price: price, salePrice: salePrice,
+            available: available, showOnWebsite: showOnWebsite, description: description,
+            size: size, shareUrl: shareUrl, images: images
+        )
+    }
 }
 
 /// Converts between Firestore field dictionaries and the domain. No Firebase import here, so it can be unit-tested.
@@ -41,7 +69,8 @@ public enum PlantMapper {
             price: try whole(data, "price"),
             salePrice: try optionalWhole(data, "salePrice"),
             available: (data["available"] as? Bool) ?? false,
-            showOnWebsite: (data["showOnWebsite"] as? Bool) ?? false,
+            // A missing value means shown, the same as the website (isShownOnWebsite).
+            showOnWebsite: (data["showOnWebsite"] as? Bool) ?? true,
             description: (data["description"] as? String) ?? "",
             size: (data["size"] as? String) ?? "",
             shareUrl: (data["shareUrl"] as? String) ?? "",
@@ -50,11 +79,11 @@ public enum PlantMapper {
     }
 
     /// Fields to write for a validated draft. Optional text is written as "", and a missing sale price as null.
-    public static func fields(for draft: PlantDraft, slug: String) -> [String: Any] {
+    /// Misc items get no `categoryIds`. The legacy `categoryId` is never written, so a merge keeps it.
+    public static func fields(for draft: PlantDraft, slug: String, kind: CatalogItemKind = .plant) -> [String: Any] {
         var data: [String: Any] = [
             "slug": slug,
             "name": draft.name.trimmingCharacters(in: .whitespacesAndNewlines),
-            "categoryIds": draft.categoryIds,
             "price": draft.price,
             "available": draft.available,
             "showOnWebsite": draft.showOnWebsite,
@@ -65,6 +94,9 @@ public enum PlantMapper {
                 ["storagePath": image.storagePath, "alt": image.alt, "label": image.label] as [String: Any]
             },
         ]
+        if kind == .plant {
+            data["categoryIds"] = draft.categoryIds
+        }
         if let salePrice = draft.salePrice {
             data["salePrice"] = salePrice
         } else {
