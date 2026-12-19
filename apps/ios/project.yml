@@ -50,3 +50,8 @@ schemes:
     build:
       targets:
         iOSStarter: all
+    run:
+      # Unticked by default: saving and deleting write to the live Firebase project (orstinyverse).
+      # Tick it in Edit Scheme > Run > Arguments only when you mean to write.
+      commandLineArguments:
+        "-AdminWritesEnabled YES": false

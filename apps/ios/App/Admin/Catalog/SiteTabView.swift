@@ -1,10 +1,13 @@
 import SwiftUI
 import AdminDomain
 
-/// The site tab: four rows with a status tag. Each row opens a read-only page for now;
-/// the editors come with their writers (HANDOFF step 4). The Facebook export card is step 5.
+/// The site tab: four rows with a status tag, each opening its editor. The Facebook export card is step 5.
 struct SiteTabView: View {
     let settings: SiteSettingsRecord
+    /// Photos of plants and misc items, which the about gallery must never delete from Storage.
+    let protectedImagePaths: Set<String>
+    let services: CatalogServices
+    let reload: () async -> Void
     var onSignOut: (() -> Void)?
 
     var body: some View {
@@ -12,8 +15,15 @@ struct SiteTabView: View {
             List {
                 Section {
                     ForEach(SiteSection.allCases, id: \.self) { section in
-                        NavigationLink(value: section) {
-                            SiteRow(section: section, status: section.status(for: settings))
+                        // Signed-out browsing is read only: no editor behind the row.
+                        Group {
+                            if services.canEdit {
+                                NavigationLink(value: section) {
+                                    SiteRow(section: section, status: section.status(for: settings))
+                                }
+                            } else {
+                                SiteRow(section: section, status: section.status(for: settings))
+                            }
                         }
                         .listRowBackground(AdminColor.card)
                         .listRowSeparatorTint(AdminColor.separator)
@@ -46,7 +56,10 @@ struct SiteTabView: View {
                 }
             }
             .navigationDestination(for: SiteSection.self) { section in
-                SiteSectionDetailView(section: section, settings: settings)
+                SiteSectionEditorScreen(
+                    section: section, settings: settings, protectedImagePaths: protectedImagePaths,
+                    services: services, onSaved: reload
+                )
             }
         }
     }
@@ -99,78 +112,6 @@ private struct SiteRow: View {
         case .catalog: (AdminColor.sage, AdminColor.primary)
         case .about: (Color(red: 0xC9 / 255, green: 0xDB / 255, blue: 0xBD / 255), AdminColor.ink)
         case .pickup: (AdminColor.warningBackground, AdminColor.warningText)
-        }
-    }
-}
-
-/// Read-only fields of one site section. Empty fields are left out, as on the website.
-private struct SiteSectionDetailView: View {
-    let section: SiteSection
-    let settings: SiteSettingsRecord
-
-    var body: some View {
-        Form {
-            switch section {
-            case .whatsapp:
-                Section {
-                    field("מספר וואטסאפ", settings.whatsappPhoneNumber)
-                    field("ברכת פתיחה (כפתורי וואטסאפ באתר)", settings.whatsappGreeting)
-                    field("ברכה בהודעת ההזמנה", settings.orderGreeting)
-                }
-            case .catalog:
-                Section {
-                    field("כותרת", settings.catalogTitle)
-                    field("טקסט פתיחה", settings.catalogIntro)
-                }
-            case .about:
-                Section {
-                    field("טקסט אודות", settings.aboutText)
-                    field("קריאה לפעולה", settings.aboutCallText)
-                    field("כפתור וואטסאפ", settings.aboutCallButton)
-                    field("כפתור קטלוג", settings.aboutCatalogButton)
-                    LabeledContent("תמונות בגלריה", value: "\(settings.aboutPhotoPaths.count)")
-                }
-            case .pickup:
-                Section {
-                    field("כותרת העמוד", settings.pickupTitle)
-                    field("כותרת אפשרויות", settings.pickupOptionsTitle)
-                }
-                Section("אפשרויות איסוף") {
-                    ForEach(Array(settings.pickupOptions.enumerated()), id: \.offset) { _, item in
-                        itemRow(item)
-                    }
-                    field("כפתור התקשרות", settings.pickupCallButton)
-                }
-                Section(settings.goodToKnowTitle.isEmpty ? "חשוב לדעת" : settings.goodToKnowTitle) {
-                    ForEach(Array(settings.goodToKnow.enumerated()), id: \.offset) { _, item in
-                        itemRow(item)
-                    }
-                }
-            }
-        }
-        .font(AdminFont.regular(16))
-        .scrollContentBackground(.hidden)
-        .background(AdminColor.paper)
-        .navigationTitle(section.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
-    }
-
-    @ViewBuilder
-    private func field(_ label: String, _ value: String) -> some View {
-        if !value.isEmpty {
-            LabeledContent(label, value: value)
-        }
-    }
-
-    private func itemRow(_ item: PickupItem) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(item.title).font(AdminFont.bold(16, relativeTo: .headline))
-            if !item.subtitle.isEmpty {
-                Text(item.subtitle)
-                    .font(AdminFont.regular(14, relativeTo: .subheadline))
-                    .foregroundStyle(AdminColor.moss)
-            }
         }
     }
 }

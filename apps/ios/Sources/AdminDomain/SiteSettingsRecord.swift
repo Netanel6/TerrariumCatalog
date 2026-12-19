@@ -80,6 +80,41 @@ public enum SiteSettingsMapper {
         )
     }
 
+    /// The fields one section writes. Only these keys are written, merged into the document.
+    /// Text is trimmed, and pickup options without a title are dropped, as the site does on read.
+    public static func fields(for settings: SiteSettingsRecord, section: SiteSection) -> [String: Any] {
+        func clean(_ value: String) -> String { value.trimmingCharacters(in: .whitespacesAndNewlines) }
+        switch section {
+        case .whatsapp:
+            return [
+                "whatsappPhoneNumber": clean(settings.whatsappPhoneNumber),
+                "whatsappGreeting": clean(settings.whatsappGreeting),
+                "orderGreeting": clean(settings.orderGreeting),
+            ]
+        case .catalog:
+            return [
+                "catalogTitle": clean(settings.catalogTitle),
+                "catalogIntro": clean(settings.catalogIntro),
+            ]
+        case .about:
+            return [
+                "aboutText": clean(settings.aboutText),
+                "aboutCallText": clean(settings.aboutCallText),
+                "aboutCallButton": clean(settings.aboutCallButton),
+                "aboutCatalogButton": clean(settings.aboutCatalogButton),
+                "heroImagePaths": settings.aboutPhotoPaths,
+            ]
+        case .pickup:
+            return [
+                "pickupTitle": clean(settings.pickupTitle),
+                "pickupOptions": settings.pickupOptions
+                    .map { PickupItem(title: clean($0.title), subtitle: clean($0.subtitle), icon: $0.icon) }
+                    .filter(\.isValid)
+                    .map { ["title": $0.title, "subtitle": $0.subtitle, "icon": $0.icon] as [String: Any] },
+            ]
+        }
+    }
+
     private static func text(_ data: [String: Any], _ field: String) -> String {
         (data[field] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
@@ -152,5 +187,48 @@ public enum SiteSection: CaseIterable, Equatable, Sendable {
     private static func filled(_ values: [String], meta: String) -> Status {
         let missing = values.filter(\.isEmpty).count
         return Status(label: missing == 0 ? "מלא" : "חסר \(missing)", needsAttention: missing > 0, meta: meta)
+    }
+}
+
+extension SiteSection {
+    /// How many fields of this section differ, as the save bar counts them.
+    public func changeCount(from old: SiteSettingsRecord, to new: SiteSettingsRecord) -> Int {
+        let checks: [Bool]
+        switch self {
+        case .whatsapp:
+            checks = [old.whatsappPhoneNumber != new.whatsappPhoneNumber, old.whatsappGreeting != new.whatsappGreeting, old.orderGreeting != new.orderGreeting]
+        case .catalog:
+            checks = [old.catalogTitle != new.catalogTitle, old.catalogIntro != new.catalogIntro]
+        case .about:
+            checks = [
+                old.aboutText != new.aboutText, old.aboutCallText != new.aboutCallText,
+                old.aboutCallButton != new.aboutCallButton, old.aboutCatalogButton != new.aboutCatalogButton,
+                old.aboutPhotoPaths != new.aboutPhotoPaths,
+            ]
+        case .pickup:
+            checks = [old.pickupTitle != new.pickupTitle, old.pickupOptions != new.pickupOptions]
+        }
+        return checks.filter { $0 }.count
+    }
+}
+
+/// What the WhatsApp editor previews. The site builds the same wa.me link (SiteContent.ts).
+public enum WhatsAppPreview {
+    /// Digits only, with Israel's 972 prefix for a number that starts with 0. Empty when there are no digits.
+    public static func internationalDigits(_ phone: String) -> String {
+        let digits = phone.filter { $0.isASCII && $0.isNumber }
+        guard !digits.isEmpty else { return "" }
+        return digits.hasPrefix("0") ? "972" + digits.dropFirst() : digits
+    }
+
+    /// "wa.me/972…", or nil when there is no number (the site then hides the WhatsApp buttons).
+    public static func link(phone: String) -> String? {
+        let digits = internationalDigits(phone)
+        return digits.isEmpty ? nil : "wa.me/" + digits
+    }
+
+    public static func orderMessage(greeting: String) -> String {
+        let trimmed = greeting.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (trimmed.isEmpty ? "" : trimmed + "\n") + "• Labisia sp riau\n• Cadetia funiformis"
     }
 }

@@ -11,11 +11,15 @@ public struct PlantImageDraft: Equatable, Sendable {
     public var storagePath: String
     public var alt: String
     public var label: String
+    /// Shown under the photo in the website lightbox. Not edited in the app yet, but kept so a save
+    /// never erases a caption that was written elsewhere.
+    public var caption: String
 
-    public init(storagePath: String, alt: String, label: String = "") {
+    public init(storagePath: String, alt: String, label: String = "", caption: String = "") {
         self.storagePath = storagePath
         self.alt = alt
         self.label = label
+        self.caption = caption
     }
 }
 

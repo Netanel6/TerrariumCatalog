@@ -103,3 +103,66 @@ struct FirestorePlantWriter: PlantWriting, @unchecked Sendable {
         }
     }
 }
+
+/// Category writes. Each call is one batch, so a delete never leaves a plant pointing at a missing category.
+struct FirestoreCategoryWriter: CategoryWriting, @unchecked Sendable {
+    let db: Firestore
+
+    func save(_ category: PlantCategory) async throws {
+        // Merge keeps any field this app does not manage.
+        try await db.collection("categories").document(category.id)
+            .setData(["name": CategoryEditing.cleanName(category.name), "order": category.order], merge: true)
+    }
+
+    func delete(categoryId: String) async throws {
+        let plants = try await db.collection("plants").whereField("categoryIds", arrayContains: categoryId).getDocuments()
+        let batch = db.batch()
+        for document in plants.documents {
+            batch.updateData(["categoryIds": FieldValue.arrayRemove([categoryId])], forDocument: document.reference)
+        }
+        batch.deleteDocument(db.collection("categories").document(categoryId))
+        try await batch.commit()
+    }
+
+    func reorder(_ orderedIds: [String]) async throws {
+        let batch = db.batch()
+        for (index, id) in orderedIds.enumerated() {
+            batch.updateData(["order": index + 1], forDocument: db.collection("categories").document(id))
+        }
+        try await batch.commit()
+    }
+}
+
+/// Deletes an item and its slug reservation in one transaction. Storage files are not deleted.
+struct FirestoreItemDeleter: ItemDeleting, @unchecked Sendable {
+    let db: Firestore
+
+    func delete(id: String, kind: CatalogItemKind, slug: String) async throws {
+        let itemRef = db.collection(FirestorePlantWriter.collection(for: kind)).document(id)
+        let slugRef = db.collection("slugIndex").document(slug)
+        _ = try await db.runTransaction { transaction, errorPointer -> Any? in
+            do {
+                let slugSnapshot = try transaction.getDocument(slugRef)
+                // Only release a slug this item owns.
+                if slugSnapshot.exists, slugSnapshot.data()?["plantId"] as? String == id {
+                    transaction.deleteDocument(slugRef)
+                }
+                transaction.deleteDocument(itemRef)
+                return nil
+            } catch {
+                errorPointer?.pointee = error as NSError
+                return nil
+            }
+        }
+    }
+}
+
+/// Writes one section of `siteSettings/landingPage`, merged, so the other sections stay as they are.
+struct FirestoreSiteSettingsWriter: SiteSettingsWriting, @unchecked Sendable {
+    let db: Firestore
+
+    func write(_ settings: SiteSettingsRecord, section: SiteSection) async throws {
+        let fields = SiteSettingsMapper.fields(for: settings, section: section)
+        try await db.collection("siteSettings").document("landingPage").setData(fields, merge: true)
+    }
+}

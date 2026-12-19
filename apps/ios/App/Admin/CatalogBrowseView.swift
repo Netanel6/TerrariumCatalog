@@ -52,10 +52,13 @@ struct CatalogBrowseView: View {
                 ItemListView(kind: .misc, snapshot: snapshot, services: services, reload: reload)
             }
             Tab("קטגוריות", systemImage: "list.bullet") {
-                CategoriesTabView(snapshot: snapshot)
+                CategoriesTabView(snapshot: snapshot, services: services, reload: reload)
             }
             Tab("האתר", systemImage: "macwindow") {
-                SiteTabView(settings: snapshot.settings, onSignOut: onSignOut)
+                SiteTabView(
+                    settings: snapshot.settings, protectedImagePaths: snapshot.itemImagePaths,
+                    services: services, reload: reload, onSignOut: onSignOut
+                )
             }
         }
         .tint(AdminColor.primary)
