@@ -8,7 +8,7 @@ in Firestore; the site reads it in the browser.
 
 ## Current state (2026-12-13)
 
-- Live at `https://orstinyverse.web.app`, deployed from `main` by Firebase Hosting.
+- Prod is live at `https://orstinyverse.web.app` and is released by hand. A merge to `main` deploys only the dev site `https://orstinyverse-dev.web.app` (project `orstinyverse-dev`, a mirror of prod). Details: the `terrarium-firebase-data` skill.
 - Merged on `main`: the shell and routes, the catalog, selection bar and order sheet,
   plant detail with a live Firestore read, the About and Pickup pages read from settings,
   the header vines, and the order greeting from settings.
@@ -24,7 +24,7 @@ in Firestore; the site reads it in the browser.
 ## Stack and layout
 
 - Next.js 16 static export (`output: 'export'`), React 19, TypeScript strict.
-- Firebase: Firestore (`orstinyverse`) for plants, categories and `siteSettings/landingPage`;
+- Firebase: Firestore (`orstinyverse` in prod, `orstinyverse-dev` in dev, chosen by `NEXT_PUBLIC_APP_ENV` in `src/core/config/firebase.ts`; default dev) for plants, categories and `siteSettings/landingPage`;
   Storage for plant and About photos. The browser reads only; writes are done by the owner
   or by one-off scripts in `scripts/migration`.
 - Layout: `src/app` (routes), `src/core` (config, content, design system, network),
@@ -58,5 +58,5 @@ selection UI, and the WhatsApp floating button label.
 
 - Real-device check on iPhone Safari and Android Chrome (owner).
 - The first-open catalog error reported in production did not reproduce in 12 scripted runs.
-- The Firebase browser key is restricted to the site, its PR previews and localhost (done 2026-12-13).
+- The prod Firebase browser key is restricted to the site, its PR previews and localhost (done 2026-12-13); PR previews no longer exist. The dev browser key is restricted to the dev site and localhost.
   To undo: `gcloud services api-keys update <key-id> --project=orstinyverse --clear-browser-restrictions`.

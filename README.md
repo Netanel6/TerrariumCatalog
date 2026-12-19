@@ -18,6 +18,18 @@ Or's TinyVerse: a catalog for small terrarium plants, with a public website and 
 
 Screenshots were taken on a phone-width viewport (500 px wide) from the live site.
 
+## Environments
+
+Two Firebase projects with the same structure. Dev is a mirror of prod (same collections, files and rules), so a change can be tried without touching real data.
+
+| | Dev | Prod |
+| --- | --- | --- |
+| Firebase project | `orstinyverse-dev` | `orstinyverse` |
+| Web | https://orstinyverse-dev.web.app, updated by every merge to `main` | https://orstinyverse.web.app, released by hand |
+| iOS admin | scheme `Admin-Dev` (`Admin DEV`) | scheme `Admin-Prod` (`Admin`) |
+
+Local web runs use dev unless `NEXT_PUBLIC_APP_ENV=prod` is set. Details live in one place each: Firebase projects, rules, deploy and release in `terrarium-firebase-data`; iOS schemes and plists in [`apps/ios/README.md`](apps/ios/README.md).
+
 ## Development setup
 
 Setup steps are kept in the project skills under [`.claude/skills`](.claude/skills), so they are not repeated here:

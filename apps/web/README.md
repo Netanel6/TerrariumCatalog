@@ -42,8 +42,8 @@ and open a pull request against `main`.
 
 `.gitignore` excludes dependencies, generated output and local environment files;
 `.env.example` and `package-lock.json` are tracked. `.gitattributes` normalizes text
-line endings. The `Quality` workflow in `.github/workflows/ci.yml` runs on pushes and
-pull requests.
+line endings. The `Web quality` workflow in `.github/workflows/web-quality.yml` runs on pushes to `main` and
+on pull requests that change `apps/web`.
 
 A project created with `starter:copy` has no Git history. In that new folder run
 `git init -b main`, `git add .`, and `git commit -m "Initial commit"`, then add your own remote.

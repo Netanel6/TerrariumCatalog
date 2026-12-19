@@ -52,4 +52,6 @@ configuration's plugin ranges support the active ESLint line without overrides.
 - Empty `salePrice` is null. The app treats null as no sale.
 - Owner-only texts stay in code: page titles, navigation, footer, loading and error messages, button labels. Revisit when the owner asks to edit them.
 - WhatsApp: `whatsappPhoneNumber` drives every link. `whatsappUrl` is no longer read. The general links use `whatsappGreeting` as their text.
-- Firebase browser key restricted to the production host, the Firebase hosting domains, PR preview hosts and localhost. One wildcard covers every preview URL, so no separate environments yet (writes are blocked by the rules).
+- Firebase browser key restricted to the production host, the Firebase hosting domains, PR preview hosts and localhost. One wildcard covers every preview URL. The "no separate environments" part was replaced on 2026-12-19 by the next entries.
+- 2026-12-19: two Firebase projects. Prod stays `orstinyverse`; dev is `orstinyverse-dev`, a mirror copied once from prod. The web build selects the project with `NEXT_PUBLIC_APP_ENV` (`prod` only when set exactly; empty or `dev` gives dev; any other value fails the build). The iOS admin has Dev and Prod schemes and refuses to configure Firebase when the plist project does not match.
+- 2026-12-19: a merge to `main` deploys only to dev. Prod web is released by hand (`firebase-hosting-release.yml`, approved in the `production` environment). Pull requests deploy no preview; changes are run locally against dev.

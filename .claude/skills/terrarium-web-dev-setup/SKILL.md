@@ -20,7 +20,7 @@ Run from `apps/web`:
 - `npm test` unit and component tests only.
 - `npm run test:rules` Firestore/Storage rules tests on emulators (project `demo-orstinyverse`). Needs Firebase emulators.
 - `npm run docs:check` checks the docs in `apps/web/docs`.
-- `npm run build` produces the static export in `out/`.
+- `npm run build` produces the static export in `out/`. It uses the dev Firebase project unless `NEXT_PUBLIC_APP_ENV=prod` is set; `npm run build:prod` builds for prod. Which project, and how to deploy, is in `terrarium-firebase-data`.
 - `npm run test:e2e` runs the Playwright suite (`scripts/e2e.mjs`).
 
 CI (`.github/workflows/web-quality.yml`) runs `npm audit --omit=dev --audit-level=high`, `npm run check`, `npm run docs:check`, `npm run test:rules`. The rules job needs the emulators.
