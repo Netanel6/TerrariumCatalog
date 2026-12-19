@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import AdminDomain
 
-/// Loads the catalog once per call for the read-only admin screens. Never writes.
+/// Loads the catalog once per call for the admin screens. Never writes; saves go through the editor.
 @MainActor
 @Observable
 final class CatalogBrowseModel {
@@ -26,7 +26,8 @@ final class CatalogBrowseModel {
             content = .unavailable
             return
         }
-        content = .loading
+        // A reload after a save keeps the current lists on screen instead of flashing a spinner.
+        if case .loaded = content {} else { content = .loading }
         do {
             let snapshot = try await CatalogSnapshot.load(from: reader)
             content = .loaded(snapshot)

@@ -7,6 +7,7 @@ struct AdminSignInView: View {
     @State private var password = ""
     /// Read-only catalog: public data, so it can be viewed before signing in.
     @State private var browse = CatalogBrowseModel(reader: FirebaseBootstrap.catalogReader())
+    @State private var showCatalog = false
 
     var body: some View {
         NavigationStack {
@@ -46,12 +47,21 @@ struct AdminSignInView: View {
                     }
                 }
                 Section {
-                    NavigationLink("צפייה בקטלוג (קריאה בלבד)") {
-                        CatalogBrowseView(model: browse)
-                    }
+                    Button("צפייה בקטלוג (קריאה בלבד)") { showCatalog = true }
                 }
             }
             .navigationTitle("כניסה למנהל")
+        }
+        // The tabs bring their own navigation stacks, so the catalog opens as a cover, not a push.
+        .fullScreenCover(isPresented: $showCatalog) {
+            CatalogBrowseView(model: browse, services: FirebaseBootstrap.catalogServices(canEdit: false))
+                .overlay(alignment: .topLeading) {
+                    Button("סגירה") { showCatalog = false }
+                        .buttonStyle(.borderedProminent)
+                        .tint(AdminColor.primary)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+                }
         }
     }
 

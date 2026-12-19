@@ -1,27 +1,21 @@
 import SwiftUI
 import AdminDomain
 
-/// Signed-in home: the read-only catalog, with sign-out in the toolbar.
+/// Signed-in home: the four admin tabs. Sign-out sits at the bottom of the site tab.
 struct AdminHomeView: View {
     let session: AdminSessionStore
     @State private var browse: CatalogBrowseModel
+    private let services: CatalogServices
 
     init(session: AdminSessionStore) {
         self.session = session
         _browse = State(initialValue: CatalogBrowseModel(reader: FirebaseBootstrap.catalogReader()))
+        services = FirebaseBootstrap.catalogServices(canEdit: true)
     }
 
     var body: some View {
-        NavigationStack {
-            CatalogBrowseView(model: browse)
-                .navigationTitle("ניהול")
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button("התנתקות", role: .destructive) {
-                            session.signOut()
-                        }
-                    }
-                }
+        CatalogBrowseView(model: browse, services: services) {
+            session.signOut()
         }
     }
 }

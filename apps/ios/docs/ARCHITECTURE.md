@@ -18,3 +18,12 @@ write queues, camera/OCR, upload handling and UI automation are not implemented 
 Test strategy: core contract unit tests, simulator compile in CI, then add store and UI
 behavior tests as product workflows are implemented. CI runner/tool versions should be
 pinned after the first successful build establishes a verified baseline.
+
+## Admin app (App/Admin)
+Four tabs (plants, misc, categories, site) read one `CatalogSnapshot` through `CatalogBrowseModel`.
+List rules (status tag, missing fields, chips, summary, site row status) live in `AdminDomain`
+(`CatalogListing`, `SiteSection`) and are unit-tested. Plants and misc share one editor on
+`PlantEditorModel`; `CatalogItemKind` picks the collection and skips category checks for misc.
+Screens get Firebase only through `CatalogServices`, built in `App/Firebase/FirebaseBootstrap.swift`.
+Saving is off unless the app is launched with `-AdminWritesEnabled YES`; without it the editor
+validates but never writes. Theme (palette, Arial) is in `App/Admin/Theme`.
