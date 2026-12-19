@@ -76,4 +76,16 @@ describe('writes', () => {
     const storage = env.unauthenticatedContext().storage();
     await assertFails(deleteObject(ref(storage, 'plants/seed.jpg')));
   });
+
+  it('blocks a signed-in user without the admin claim from deleting', async () => {
+    const storage = env.authenticatedContext('user-1').storage();
+    await assertFails(deleteObject(ref(storage, 'plants/seed.jpg')));
+  });
+
+  it('allows the admin claim to delete an image', async () => {
+    const storage = env
+      .authenticatedContext('owner', { admin: true })
+      .storage();
+    await assertSucceeds(deleteObject(ref(storage, 'plants/seed.jpg')));
+  });
 });
