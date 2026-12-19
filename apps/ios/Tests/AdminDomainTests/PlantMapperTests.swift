@@ -47,4 +47,35 @@ final class PlantMapperTests: XCTestCase {
         let data: [String: Any] = ["slug": "a", "name": "A", "price": 30.0]
         XCTAssertEqual(try PlantMapper.record(id: "1", data: data).price, 30)
     }
+
+    func testMissingShowOnWebsiteReadsAsShown() throws {
+        let data: [String: Any] = ["slug": "a", "name": "A", "price": 30]
+        XCTAssertTrue(try PlantMapper.record(id: "1", data: data).showOnWebsite)
+    }
+
+    func testMiscFieldsHaveNoCategoryIds() {
+        let draft = PlantDraft(name: "Pot", categoryIds: [], price: 20)
+        let data = PlantMapper.fields(for: draft, slug: "pot", kind: .misc)
+        XCTAssertNil(data["categoryIds"])
+        XCTAssertNil(data["categoryId"])
+        XCTAssertEqual(data["name"] as? String, "Pot")
+    }
+
+    func testPlantFieldsNeverWriteLegacyCategoryId() {
+        let data = PlantMapper.fields(for: PlantDraft(name: "A", categoryIds: ["orchids"], price: 30), slug: "a")
+        XCTAssertEqual(data["categoryIds"] as? [String], ["orchids"])
+        XCTAssertNil(data["categoryId"])
+    }
+
+    func testRecordDraftRoundTrip() throws {
+        let draft = PlantDraft(name: "A", categoryIds: ["orchids"], price: 30, salePrice: 20, size: "S")
+        let record = try PlantMapper.record(id: "1", data: PlantMapper.fields(for: draft, slug: "a"))
+        XCTAssertEqual(record.draft, draft)
+    }
+
+    func testAboutPhotosReadFromHeroImagePaths() {
+        let record = SiteSettingsMapper.record(data: ["heroImagePaths": ["a.jpg", "", 3, "b.jpg"], "aboutText": " hi "])
+        XCTAssertEqual(record.aboutPhotoPaths, ["a.jpg", "b.jpg"])
+        XCTAssertEqual(record.aboutText, "hi")
+    }
 }

@@ -1,5 +1,11 @@
 import Foundation
 
+/// Which collection an item lives in. Misc items (pots, tools, ...) have no categories and no page of their own.
+public enum CatalogItemKind: String, Equatable, Sendable {
+    case plant
+    case misc
+}
+
 /// One photo of a plant. The label is per photo and shows on the plant card while this photo is on show.
 public struct PlantImageDraft: Equatable, Sendable {
     public var storagePath: String
@@ -57,16 +63,19 @@ public struct PlantDraft: Equatable, Sendable {
     }
 
     /// Same checks as the website (plant-invariants.ts). An empty list means the draft can be saved.
-    public func validate(knownCategoryIds: Set<String>) -> [PlantValidationIssue] {
+    /// Misc items have no categories, so the category checks apply to plants only.
+    public func validate(knownCategoryIds: Set<String>, kind: CatalogItemKind = .plant) -> [PlantValidationIssue] {
         var issues: [PlantValidationIssue] = []
         if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             issues.append(.emptyName)
         }
-        if categoryIds.isEmpty {
-            issues.append(.noCategory)
-        }
-        for id in categoryIds where !knownCategoryIds.contains(id) {
-            issues.append(.unknownCategory(id))
+        if kind == .plant {
+            if categoryIds.isEmpty {
+                issues.append(.noCategory)
+            }
+            for id in categoryIds where !knownCategoryIds.contains(id) {
+                issues.append(.unknownCategory(id))
+            }
         }
         if price <= 0 {
             issues.append(.priceNotPositive)
@@ -83,6 +92,27 @@ public struct PlantDraft: Equatable, Sendable {
         }
         return issues
     }
+
+    /// The draft with every photo's alt text built from the name and the photo's label (owner's decision:
+    /// the design has no alt field). Called on save, so the alt follows a renamed item.
+    public func withGeneratedAlts() -> PlantDraft {
+        var copy = self
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.images = images.map { image in
+            var updated = image
+            updated.alt = PlantImageDraft.alt(name: trimmedName, label: image.label)
+            return updated
+        }
+        return copy
+    }
+}
+
+extension PlantImageDraft {
+    /// "Name – label", or just the name when the photo has no label.
+    public static func alt(name: String, label: String) -> String {
+        let trimmedLabel = label.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmedLabel.isEmpty ? name : "\(name) – \(trimmedLabel)"
+    }
 }
 
 public enum PlantValidationIssue: Equatable, Sendable {
@@ -93,4 +123,17 @@ public enum PlantValidationIssue: Equatable, Sendable {
     case salePriceNotPositive
     case salePriceNotBelowPrice
     case imageWithoutPath
+
+    /// Short Hebrew text for the save bar. The first three follow the design; the rest are app copy.
+    public var message: String {
+        switch self {
+        case .emptyName: "צריך שם"
+        case .priceNotPositive: "צריך מחיר"
+        case .salePriceNotBelowPrice: "המבצע חייב להיות נמוך מהמחיר"
+        case .salePriceNotPositive: "מחיר המבצע חייב להיות גדול מאפס"
+        case .noCategory: "צריך לבחור קטגוריה"
+        case .unknownCategory: "אחת הקטגוריות כבר לא קיימת"
+        case .imageWithoutPath: "יש תמונה שלא הועלתה"
+        }
+    }
 }
