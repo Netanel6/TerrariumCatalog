@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>אדמין TinyVerse – עיצוב סופי</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2d4a35}a:hover{color:#173820}
+.pscroll{scrollbar-width:none}.pscroll::-webkit-scrollbar{display:none}
+.pin:focus{outline:none}
+.pfocus:focus-visible{outline:3px solid #3e5c45;outline-offset:2px}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #f4f1e6; color: #1f3327; font-family: Arial, Helvetica, sans-serif">
+
+<sc-if value="{{ isList }}" hint-placeholder-val="{{ true }}">
+<div class="pscroll" onClick="{{ closeSwipe }}" style="position: absolute; inset: 0; overflow-y: auto; padding-bottom: 112px; box-sizing: border-box">
+<div style="padding: 58px 20px 0; display: flex; justify-content: space-between; align-items: flex-end">
+<div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #3e5c45"><span style="width: 6px; height: 6px; border-radius: 50%; background: #b5562f"></span>OR’S TINYVERSE</div>
+<h1 style="margin: 4px 0 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">{{ listTitle }}</h1>
+</div>
+<div style="display: flex; gap: 8px; padding-bottom: 2px">
+<button type="button" class="pfocus" onClick="{{ toggleSearch }}" aria-label="חיפוש" aria-pressed="{{ searchingStr }}" style="width: 44px; height: 44px; border-radius: 50%; border: 0.5px solid #d9dfcd; background: #fbfaf4; color: #1f3327; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 10px rgba(31,51,39,0.08)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+<button type="button" class="pfocus" onClick="{{ newItem }}" aria-label="{{ addLabel }}" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #2d4a35; color: #f4f1e6; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(45,74,53,0.3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+</div>
+<sc-if value="{{ searching }}" hint-placeholder-val="{{ false }}">
+<label style="margin: 14px 20px 0; height: 42px; border-radius: 999px; background: #e9e6d9; display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #5d6b5f"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">חיפוש לפי שם</span><input class="pin" type="search" value="{{ query }}" onChange="{{ onQuery }}" placeholder="חיפוש לפי שם" style="flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 17px; color: #1f3327"></label>
+</sc-if>
+<sc-if value="{{ showChips }}" hint-placeholder-val="{{ true }}">
+<div class="pscroll" style="display: flex; gap: 8px; padding: 16px 20px 2px; overflow-x: auto">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="5">
+<button type="button" class="pfocus" onClick="{{ c.pick }}" aria-pressed="{{ c.pressed }}" style="flex-shrink: 0; min-height: 38px; padding: 0 16px; border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; background: {{ c.bg }}; color: {{ c.fg }}; border: {{ c.bd }}; font-weight: {{ c.fw }}">{{ c.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<div style="padding: 12px 20px 8px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: #3e5c45"><span>{{ summary }}</span><span style="display: flex; align-items: center; gap: 4px; white-space: nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>החליקו לפעולות · החזיקו לשינוי סדר</span></div>
+<div style="margin: 0 16px; background: #fbfaf4; border-radius: 22px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+<div style="position: relative; overflow: hidden; height: 88px; box-sizing: border-box; border-bottom: {{ r.border }}; z-index: {{ r.z }}; background: {{ r.rowBg }}; box-shadow: {{ r.sh }}; transform: {{ r.tf }}; transition: {{ r.tr }}">
+<div style="position: absolute; inset-block: 0; left: 0; display: flex; flex-direction: row">
+<button type="button" class="pfocus" onClick="{{ r.toggleAvail }}" style="width: 84px; border: 0; background: #6b6150; color: #fff; font: inherit; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>{{ r.availAction }}</button>
+<button type="button" class="pfocus" onClick="{{ r.remove }}" style="border: 0; background: #b3261e; color: #fff; font: inherit; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; width: {{ r.delW }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>מחיקה</button>
+</div>
+<button type="button" class="pfocus" onClick="{{ r.open }}" onPointerDown="{{ r.down }}" onPointerMove="{{ r.move }}" onPointerUp="{{ r.up }}" onPointerCancel="{{ r.up }}" onContextMenu="{{ r.noMenu }}" aria-label="{{ r.aria }}" style="position: relative; width: 100%; height: 100%; padding: 0 14px; border: 0; -webkit-touch-callout: none; background: #fbfaf4; font: inherit; color: inherit; text-align: right; cursor: pointer; display: flex; align-items: center; gap: 14px; touch-action: pan-y; user-select: none; transform: translateX({{ r.x }}); transition: {{ r.transition }}">
+<span style="position: relative; width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0; overflow: hidden; background: {{ r.photo }}; display: grid; place-items: center; color: #b5562f">
+<sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg></sc-if>
+<span style="position: absolute; inset: 0; background: rgba(236,232,220,0.6); opacity: {{ r.dim }}"></span>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span dir="auto" style="font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; color: {{ r.nameColor }}">{{ r.name }}</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 15px">
+<span style="font-weight: 700; color: {{ r.priceColor }}">{{ r.priceLabel }}</span>
+<s style="font-size: 13px; color: #3e5c45">{{ r.wasLabel }}</s>
+<span style="padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: {{ r.tagBg }}; color: {{ r.tagFg }}; border: {{ r.tagBd }}">{{ r.status }}</span>
+</span>
+<span style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{ r.metaColor }}">{{ r.meta }}</span>
+</span>
+<svg width="8" height="14" viewBox="0 0 9 15" fill="none" stroke="#b1b9a6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.5 1.5 1.5 7.5l6 6"/></svg>
+</button>
+</div>
+</sc-for>
+<sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><div style="padding: 48px 32px; text-align: center; color: #3e5c45; font-size: 15px; line-height: 1.5">לא נמצאו פריטים. נסו חיפוש אחר.</div></sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCats }}" hint-placeholder-val="{{ false }}">
+<div class="pscroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 58px 16px 112px; box-sizing: border-box">
+<div style="padding: 0 4px; display: flex; justify-content: space-between; align-items: flex-end">
+<div><div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #3e5c45"><span style="width: 6px; height: 6px; border-radius: 50%; background: #b5562f"></span>OR’S TINYVERSE</div><h1 style="margin: 4px 0 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">קטגוריות</h1></div>
+<button type="button" class="pfocus" onClick="{{ addCat }}" aria-label="הוספת קטגוריה" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #2d4a35; color: #f4f1e6; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<p style="margin: 10px 4px 14px; font-size: 13px; line-height: 1.45; color: #3e5c45">החזיקו לחיצה ארוכה על קטגוריה וגררו כדי לשנות סדר. הסדר הוא סדר הסינון בראש הקטלוג. קטגוריה בלי צמחים מוסתרת באתר, אבל אפשר לערוך או למחוק אותה.</p>
+<div style="background: #fbfaf4; border-radius: 22px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<sc-for list="{{ catRows }}" as="r" hint-placeholder-count="6">
+<div onPointerDown="{{ r.rDown }}" onPointerMove="{{ r.rMove }}" onPointerUp="{{ r.rUp }}" onPointerCancel="{{ r.rUp }}" onContextMenu="{{ r.noMenu }}" style="touch-action: pan-y; user-select: none; -webkit-touch-callout: none; position: relative; z-index: {{ r.z }}; height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 4px; border-bottom: {{ r.border }}; background: {{ r.bg }}; box-shadow: {{ r.sh }}; transform: {{ r.tf }}; transition: {{ r.tr }}">
+<button type="button" class="pfocus" onClick="{{ r.edit }}" aria-label="עריכת קטגוריה: {{ r.name }}" style="flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: right; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 0 12px">
+<span style="width: 28px; height: 28px; border-radius: 50%; background: #e3e8d8; color: #2d4a35; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex-shrink: 0">{{ r.pos }}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</span><span style="font-size: 13px; color: {{ r.subColor }}">{{ r.sub }}</span></span>
+<svg width="8" height="14" viewBox="0 0 9 15" fill="none" stroke="#b1b9a6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.5 1.5 1.5 7.5l6 6"/></svg>
+</button>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSite }}" hint-placeholder-val="{{ false }}">
+<div class="pscroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 58px 16px 112px; box-sizing: border-box">
+<div style="padding: 0 4px; display: flex; justify-content: space-between; align-items: flex-end">
+<div><div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #3e5c45"><span style="width: 6px; height: 6px; border-radius: 50%; background: #b5562f"></span>OR’S TINYVERSE</div><h1 style="margin: 4px 0 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">האתר</h1></div>
+<a href="https://orstinyverse.web.app" class="pfocus" aria-label="פתיחת האתר" style="width: 44px; height: 44px; border-radius: 50%; border: 0.5px solid #d9dfcd; background: #fbfaf4; color: #1f3327; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+</div>
+<p style="margin: 10px 4px 14px; font-size: 13px; color: #3e5c45">שדה ריק לא מוצג באתר. שמירה מעדכנת את האתר מיד.</p>
+<div style="background: #fbfaf4; border-radius: 22px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<sc-for list="{{ siteRows }}" as="r" hint-placeholder-count="5">
+<button type="button" class="pfocus" onClick="{{ r.open }}" style="width: 100%; min-height: 88px; padding: 12px 14px; border: 0; background: none; font: inherit; color: inherit; text-align: right; cursor: pointer; display: flex; align-items: center; gap: 14px; border-bottom: {{ r.border }}">
+<span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0; display: grid; place-items: center; background: {{ r.iconBg }}; color: {{ r.iconFg }}">
+<sc-if value="{{ r.iWa }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8Z"/></svg></sc-if>
+<sc-if value="{{ r.iCatalog }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg></sc-if>
+<sc-if value="{{ r.iAbout }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg></sc-if>
+<sc-if value="{{ r.iPickup }}" hint-placeholder-val="{{ false }}"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/></svg></sc-if>
+</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 17px; font-weight: 700">{{ r.title }}</span>
+<span style="display: flex"><span style="padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: {{ r.tagBg }}; color: {{ r.tagFg }}">{{ r.status }}</span></span>
+<span style="font-size: 13px; color: #3e5c45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.meta }}</span>
+</span>
+<svg width="8" height="14" viewBox="0 0 9 15" fill="none" stroke="#b1b9a6" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7.5 1.5 1.5 7.5l6 6"/></svg>
+</button>
+</sc-for>
+</div>
+<div style="margin-top: 16px; background: #fbfaf4; border-radius: 22px; border: 0.5px solid #d9dfcd; padding: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; background: #dfe7d4; color: #2d4a35"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">שיתוף לפייסבוק</span><span style="font-size: 13px; line-height: 1.35; color: #3e5c45">שומר לגלריה תמונה לכל צמח, עם השם, המחיר והתיאור עליה.</span></span>
+</div>
+<button type="button" class="pfocus" onClick="{{ openExport }}" style="margin-top: 12px; width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: #2d4a35; color: #f4f1e6; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg>ייצוא לפייסבוק</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasHero }}" hint-placeholder-val="{{ false }}">
+<div class="pscroll" style="position: absolute; inset: 0; overflow-y: auto; padding-bottom: 124px; box-sizing: border-box">
+<div role="button" tabindex="0" aria-label="עריכת תמונות" onKeyDown="{{ heroKey }}" onPointerDown="{{ heroDown }}" onPointerMove="{{ heroMove }}" onPointerUp="{{ heroUp }}" onPointerCancel="{{ heroUp }}" style="position: relative; height: 300px; overflow: hidden; background: #e9e6d9; touch-action: pan-y; user-select: none">
+<div style="display: flex; height: 100%; transform: translateX({{ heroX }}); transition: {{ heroTransition }}">
+<sc-for list="{{ heroSlides }}" as="h" hint-placeholder-count="3"><div style="flex: 0 0 100%; height: 100%; background: {{ h.bg }}"></div></sc-for>
+</div>
+<sc-if value="{{ noPhotos }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; display: grid; place-items: center"><button type="button" class="pfocus" onClick="{{ openPhotos }}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px dashed #2d4a35; background: #fbfaf4; color: #2d4a35; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer">הוספת תמונה ראשונה</button></div></sc-if>
+<sc-if value="{{ heroHasLabel }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; bottom: 42px; left: 14px; padding: 6px 12px; border-radius: 999px; background: rgba(251,250,244,0.94); color: #1f3327; font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(31,51,39,0.15)">{{ heroLabel }}</div></sc-if>
+<sc-if value="{{ hasManyPhotos }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; bottom: 40px; left: 0; right: 0; display: flex; justify-content: center"><div role="tablist" aria-label="בחירת תמונה" style="display: flex; gap: 2px; padding: 2px 6px; border-radius: 999px; background: rgba(31,51,39,0.28)"><sc-for list="{{ heroDots }}" as="d" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ d.selected }}" aria-label="{{ d.label }}" onClick="{{ d.go }}" style="width: 22px; height: 22px; border: 0; padding: 0; background: none; cursor: pointer; display: grid; place-items: center"><span style="height: 7px; border-radius: 4px; width: {{ d.w }}; background: {{ d.bg }}"></span></button></sc-for></div></div>
+</sc-if>
+</div>
+<div style="position: relative; margin-top: -28px; background: #f4f1e6; border-radius: 28px 28px 0 0; padding: 22px 16px 0">
+
+<sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 4px">
+<label style="display: block"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">שם</span><input class="pin" value="{{ draft.name }}" onChange="{{ onName }}" placeholder="{{ namePh }}" dir="auto" style="width: 100%; box-sizing: border-box; border: 0; background: none; padding: 0; font: inherit; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: #1f3327; text-align: right"></label>
+<div dir="{{ linkDir }}" style="text-align: right; margin-top: 4px; font-size: 13px; color: #3e5c45">{{ linkText }}</div>
+</div>
+<div role="radiogroup" aria-label="זמינות" style="margin-top: 16px; padding: 4px; border-radius: 999px; background: #e9e6d9; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+<button type="button" class="pfocus" role="radio" aria-checked="{{ draft.available }}" onClick="{{ setAvailOn }}" style="height: 42px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; background: {{ onBg }}; color: {{ onFg }}; font-weight: {{ onFw }}">זמין להזמנה</button>
+<button type="button" class="pfocus" role="radio" aria-checked="{{ notAvailable }}" onClick="{{ setAvailOff }}" style="height: 42px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; background: {{ offBg }}; color: {{ offFg }}; font-weight: {{ offFw }}">לא זמין</button>
+</div>
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label style="background: #fbfaf4; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border: 0.5px solid #d9dfcd"><span style="font-size: 13px; color: #3e5c45">מחיר (₪)</span><input class="pin" value="{{ draft.price }}" onChange="{{ onPrice }}" inputmode="numeric" placeholder="0" style="border: 0; background: none; padding: 0; font: inherit; font-size: 26px; font-weight: 700; color: #1f3327; width: 100%"></label>
+<label style="background: #fbfaf4; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; border: {{ saleBorder }}"><span style="font-size: 13px; color: #9a4526; display: flex; justify-content: space-between"><span>מבצע (₪)</span><span style="font-weight: 700">{{ discount }}</span></span><input class="pin" value="{{ draft.sale }}" onChange="{{ onSale }}" inputmode="numeric" placeholder="ללא" style="border: 0; background: none; padding: 0; font: inherit; font-size: 26px; font-weight: 700; color: #b5562f; width: 100%"></label>
+</div>
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin: 8px 4px 0; font-size: 13px; color: #b3261e; font-weight: 700">{{ errorText }}</div></sc-if>
+<sc-if value="{{ isPlantDraft }}" hint-placeholder-val="{{ true }}">
+<div style="margin: 20px 4px 0; font-size: 13px; font-weight: 700; color: #3e5c45">קטגוריות</div>
+<div style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ catChips }}" as="c" hint-placeholder-count="5">
+<button type="button" class="pfocus" onClick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" style="min-height: 38px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; background: {{ c.bg }}; color: {{ c.fg }}; border: {{ c.bd }}; font-weight: {{ c.fw }}">{{ c.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<div style="margin: 20px 4px 8px; font-size: 13px; font-weight: 700; color: #3e5c45">פרטים</div>
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<label style="display: block; padding: 12px 14px; border-bottom: 0.5px solid #d9dfcd"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">תיאור</span><textarea class="pin" value="{{ draft.desc }}" onChange="{{ onDesc }}" rows="3" placeholder="כמה מילים על הפריט" style="width: 100%; box-sizing: border-box; border: 0; background: none; resize: none; padding: 0; font: inherit; font-size: 16px; line-height: 1.45; color: #1f3327"></textarea></label>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-bottom: 0.5px solid #d9dfcd"><span style="font-size: 16px; flex: 1">גודל</span><input class="pin" value="{{ draft.size }}" onChange="{{ onSize }}" placeholder="למשל: עציץ 5 ס״מ" style="width: 170px; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327; text-align: left"></label>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px"><span style="font-size: 16px; flex: 1">קישור שיתוף</span><input class="pin" value="{{ draft.shareUrl }}" onChange="{{ onShare }}" placeholder="ברירת מחדל: דף הפריט" dir="ltr" style="width: 170px; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327; text-align: left"></label>
+</div>
+<div style="margin: 18px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 700; color: #3e5c45"><span>תצוגה מקדימה באתר</span><span style="font-weight: 400">מתעדכן תוך כדי הקלדה</span></div>
+<div aria-live="polite" style="background: #fbfaf4; border-radius: 22px; border: 0.5px solid #d9dfcd; padding: 16px 16px 18px">
+<div style="font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2">{{ prevName }}</div>
+<div style="margin-top: 6px; display: flex; gap: 8px; align-items: baseline"><b style="font-size: 18px; color: {{ prevPriceColor }}">{{ prevPrice }}</b><s style="font-size: 14px; color: #6b6150">{{ prevOld }}</s></div>
+<sc-if value="{{ prevHasSize }}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; font-size: 14px; color: #3e5c45">{{ prevSize }}</p></sc-if>
+<sc-if value="{{ prevHasDesc }}" hint-placeholder-val="{{ true }}"><p style="margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: #1f3327; white-space: pre-wrap; overflow-wrap: anywhere">{{ prevDesc }}</p></sc-if>
+<sc-if value="{{ prevNoDesc }}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: #f6e4dc; color: #9a4526; font-size: 13px; line-height: 1.4">אין תיאור, לכן לא יוצג תיאור בדף הצמח באתר.</p></sc-if>
+</div>
+<sc-if value="{{ canDelete }}" hint-placeholder-val="{{ true }}"><button type="button" class="pfocus" onClick="{{ askDelete }}" style="margin: 18px auto 0; display: block; min-height: 44px; padding: 0 18px; border: 0; background: none; color: #b3261e; font: inherit; font-size: 16px; cursor: pointer">מחיקת הפריט</button></sc-if>
+</sc-if>
+
+<sc-if value="{{ isAbout }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 4px"><h2 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">אודות</h2><div style="margin-top: 4px; font-size: 13px; color: #3e5c45">הגלריה מוצגת כקרוסלה של 3 כרטיסים בעמוד האודות</div></div>
+<div style="margin: 20px 4px 8px; font-size: 13px; font-weight: 700; color: #3e5c45">טקסט</div>
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<label style="display: block; padding: 12px 14px; border-bottom: 0.5px solid #d9dfcd"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">טקסט אודות</span><textarea class="pin" value="{{ sd.aboutText }}" onChange="{{ sf.aboutText }}" rows="3" style="width: 100%; box-sizing: border-box; border: 0; background: none; resize: none; padding: 0; font: inherit; font-size: 16px; line-height: 1.45; color: #1f3327"></textarea></label>
+<label style="display: block; padding: 12px 14px"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">קריאה לפעולה</span><input class="pin" value="{{ sd.aboutCallText }}" onChange="{{ sf.aboutCallText }}" style="width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327"></label>
+</div>
+<div style="margin: 20px 4px 8px; font-size: 13px; font-weight: 700; color: #3e5c45">כפתורים</div>
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-bottom: 0.5px solid #d9dfcd"><span style="font-size: 16px; flex: 1">וואטסאפ</span><input class="pin" value="{{ sd.aboutCallButton }}" onChange="{{ sf.aboutCallButton }}" placeholder="ריק = מוסתר" style="width: 170px; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327; text-align: left"></label>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; background: {{ catBtnBg }}"><span style="font-size: 16px; flex: 1; color: {{ catBtnColor }}">{{ catBtnLabel }}</span><input class="pin" value="{{ sd.aboutCatalogButton }}" onChange="{{ sf.aboutCatalogButton }}" placeholder="ריק = מוסתר" style="width: 170px; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327; text-align: left"></label>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="position: absolute; top: 54px; left: 16px; right: 16px; display: flex; justify-content: space-between">
+<button type="button" class="pfocus" onClick="{{ closeHero }}" aria-label="סגירה בלי לשמור" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(251,250,244,0.92); color: #1f3327; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 10px rgba(31,51,39,0.12)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlainSub }}" hint-placeholder-val="{{ false }}">
+<div class="pscroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 54px 16px 124px; box-sizing: border-box">
+<button type="button" class="pfocus" onClick="{{ backToSite }}" aria-label="חזרה לאתר" style="width: 44px; height: 44px; border-radius: 50%; border: 0.5px solid #d9dfcd; background: #fbfaf4; color: #1f3327; display: grid; place-items: center; cursor: pointer"><svg width="10" height="17" viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 7 7-7 7"/></svg></button>
+<h1 style="margin: 14px 4px 0; font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">{{ subTitle }}</h1>
+<p style="margin: 6px 4px 16px; font-size: 13px; color: #3e5c45">{{ subHint }}</p>
+
+<sc-if value="{{ isWa }}" hint-placeholder-val="{{ false }}">
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<label style="display: block; padding: 12px 14px; border-bottom: 0.5px solid #d9dfcd"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">מספר וואטסאפ</span><input class="pin" value="{{ sd.phone }}" onChange="{{ sf.phone }}" inputmode="tel" dir="ltr" placeholder="05X-XXXXXXX" style="width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: 18px; color: #1f3327; text-align: right"></label>
+<label style="display: block; padding: 12px 14px; border-bottom: 0.5px solid #d9dfcd"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">ברכת פתיחה (כפתורי וואטסאפ באתר)</span><input class="pin" value="{{ sd.greeting }}" onChange="{{ sf.greeting }}" style="width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327"></label>
+<label style="display: block; padding: 12px 14px"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">ברכה בהודעת ההזמנה</span><input class="pin" value="{{ sd.orderGreeting }}" onChange="{{ sf.orderGreeting }}" style="width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327"></label>
+</div>
+<div style="margin: 20px 4px 8px; font-size: 13px; font-weight: 700; color: #3e5c45">תצוגה מקדימה</div>
+<div style="background: #e9e6d9; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="align-self: flex-start; max-width: 82%; background: #dcf2d1; border-radius: 16px 16px 16px 4px; padding: 10px 14px; font-size: 15px; line-height: 1.5; white-space: pre-line">{{ orderPreview }}</div>
+<div dir="ltr" style="font-size: 12px; color: #3e5c45; text-align: right">{{ waLink }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCatalog }}" hint-placeholder-val="{{ false }}">
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<label style="display: block; padding: 12px 14px; border-bottom: 0.5px solid #d9dfcd"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">כותרת</span><input class="pin" value="{{ sd.catalogTitle }}" onChange="{{ sf.catalogTitle }}" style="width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: 18px; color: #1f3327"></label>
+<label style="display: block; padding: 12px 14px"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">טקסט פתיחה</span><textarea class="pin" value="{{ sd.catalogIntro }}" onChange="{{ sf.catalogIntro }}" rows="3" style="width: 100%; box-sizing: border-box; border: 0; background: none; resize: none; padding: 0; font: inherit; font-size: 16px; line-height: 1.45; color: #1f3327"></textarea></label>
+</div>
+<div style="margin: 20px 4px 8px; font-size: 13px; font-weight: 700; color: #3e5c45">כך זה ייראה באתר</div>
+<div style="background: #e9e6d9; border-radius: 18px; padding: 18px"><div style="font-size: 28px; font-weight: 700">{{ sd.catalogTitle }}</div><div style="margin-top: 6px; font-size: 15px; line-height: 1.45">{{ sd.catalogIntro }}</div></div>
+</sc-if>
+
+<sc-if value="{{ isPickup }}" hint-placeholder-val="{{ false }}">
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<label style="display: block; padding: 12px 14px"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">כותרת העמוד</span><input class="pin" value="{{ pd.title }}" onChange="{{ pf.title }}" style="width: 100%; border: 0; background: none; padding: 0; font: inherit; font-size: 18px; color: #1f3327"></label>
+</div>
+<div style="margin: 20px 4px 8px; display: flex; justify-content: space-between; align-items: center"><span style="font-size: 13px; font-weight: 700; color: #3e5c45">אפשרויות איסוף</span><button type="button" class="pfocus" onClick="{{ addOption }}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: #2d4a35; color: #f4f1e6; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">+ הוספה</button></div>
+<div style="background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; align-items: center; padding: 10px 6px 10px 14px; border-bottom: {{ o.border }}">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 50%; background: #2d4a35; color: #f4f1e6; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; font-weight: 700">{{ o.pos }}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<input class="pin" aria-label="כותרת אפשרות {{ o.pos }}" value="{{ o.title }}" onChange="{{ o.onTitle }}" placeholder="כותרת" style="border: 0; background: none; padding: 0; font: inherit; font-size: 16px; font-weight: 700; color: #1f3327; width: 100%">
+<input class="pin" aria-label="פרטי אפשרות {{ o.pos }}" value="{{ o.subtitle }}" onChange="{{ o.onSub }}" placeholder="פרטים" style="border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: #3e5c45; width: 100%">
+</span>
+<button type="button" class="pfocus" onClick="{{ o.up }}" disabled="{{ o.first }}" aria-label="הזזה למעלה" style="width: 40px; height: 44px; border: 0; background: none; color: #2d4a35; cursor: pointer; display: grid; place-items: center; opacity: {{ o.upOp }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+<button type="button" class="pfocus" onClick="{{ o.remove }}" aria-label="מחיקת אפשרות" style="width: 40px; height: 44px; border: 0; background: none; color: #b3261e; cursor: pointer; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showSaveBar }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 16px; right: 16px; bottom: 24px; z-index: 3; height: 60px; border-radius: 999px; background: #1f3327; box-shadow: 0 10px 30px rgba(31,51,39,0.3); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 8px 0 20px; box-sizing: border-box">
+<span style="color: #dfe7d4; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ saveLabel }}</span>
+<button type="button" class="pfocus" onClick="{{ save }}" disabled="{{ saveDisabled }}" style="height: 44px; padding: 0 22px; border-radius: 999px; border: 0; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; flex-shrink: 0; background: {{ saveBg }}; color: {{ saveFg }}">שמירה</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ showTabs }}" hint-placeholder-val="{{ true }}">
+<nav aria-label="ניווט ראשי" style="position: absolute; left: 16px; right: 16px; bottom: 22px; height: 64px; border-radius: 999px; background: rgba(251,250,244,0.92); border: 0.5px solid #d9dfcd; box-shadow: 0 10px 30px rgba(31,51,39,0.16); padding: 6px; box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<button type="button" class="pfocus" onClick="{{ goPlants }}" aria-current="{{ tabs.plants.current }}" style="border: 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: inherit; font-size: 11px; cursor: pointer; background: {{ tabs.plants.bg }}; color: {{ tabs.plants.fg }}; font-weight: {{ tabs.plants.fw }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></svg>צמחים</button>
+<button type="button" class="pfocus" onClick="{{ goMisc }}" aria-current="{{ tabs.misc.current }}" style="border: 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: inherit; font-size: 11px; cursor: pointer; background: {{ tabs.misc.bg }}; color: {{ tabs.misc.fg }}; font-weight: {{ tabs.misc.fw }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 7.5 9-4.5 9 4.5v9L12 21l-9-4.5Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg>שונות</button>
+<button type="button" class="pfocus" onClick="{{ goCats }}" aria-current="{{ tabs.cats.current }}" style="border: 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: inherit; font-size: 11px; cursor: pointer; background: {{ tabs.cats.bg }}; color: {{ tabs.cats.fg }}; font-weight: {{ tabs.cats.fw }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>קטגוריות</button>
+<button type="button" class="pfocus" onClick="{{ goSite }}" aria-current="{{ tabs.site.current }}" style="border: 0; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: inherit; font-size: 11px; cursor: pointer; background: {{ tabs.site.bg }}; color: {{ tabs.site.fg }}; font-weight: {{ tabs.site.fw }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M7 13h6M7 16h9"/></svg>האתר</button>
+</nav>
+</sc-if>
+
+<sc-if value="{{ photosOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ closePhotos }}" aria-label="סגירת התמונות" style="position: absolute; inset: 0; z-index: 10; border: 0; background: rgba(31,51,39,0.35); cursor: pointer"></button>
+<div role="dialog" aria-label="תמונות" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; background: #f4f1e6; border-radius: 28px 28px 0 0; padding: 8px 20px 36px; box-shadow: 0 -10px 40px rgba(31,51,39,0.2)">
+<div aria-hidden="true" style="width: 36px; height: 5px; border-radius: 3px; background: #b8bdb0; margin: 0 auto 8px"></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px"><span style="font-size: 22px; font-weight: 700">תמונות</span><button type="button" class="pfocus" onClick="{{ closePhotos }}" style="height: 44px; padding: 0 8px; border: 0; background: none; color: #2d4a35; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">סיום</button></div>
+<div class="pscroll" style="margin-top: 6px; max-height: 392px; overflow-y: auto">
+<sc-for list="{{ photoTiles }}" as="t" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #e0e5d3">
+<span aria-hidden="true" style="width: 60px; height: 60px; border-radius: 14px; flex-shrink: 0; background: {{ t.bg }}"></span>
+<sc-if value="{{ t.showLabel }}" hint-placeholder-val="{{ true }}"><label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-radius: 12px; background: #fbfaf4; border: 0.5px solid #d9dfcd"><span style="font-size: 11px; color: #3e5c45">תווית</span><input class="pin" value="{{ t.label }}" onChange="{{ t.onLabel }}" placeholder="למשל: פרח, עלה" maxlength="30" style="width: 100%; box-sizing: border-box; border: 0; background: none; padding: 0; font: inherit; font-size: 16px; color: #1f3327"></label></sc-if>
+<sc-if value="{{ t.noLabel }}" hint-placeholder-val="{{ false }}"><span style="flex: 1; font-size: 14px; color: #3e5c45">{{ t.posText }}</span></sc-if>
+<button type="button" class="pfocus" onClick="{{ t.primary }}" aria-pressed="{{ t.pressed }}" aria-label="{{ t.primaryLabel }}" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: {{ t.starColor }}; display: grid; place-items: center; cursor: pointer"><svg width="26" height="26" viewBox="0 0 24 24" fill="{{ t.starFill }}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.7l1-5.8L3.5 9.8l5.9-.8Z"/></svg></button>
+<button type="button" class="pfocus" onClick="{{ t.remove }}" aria-label="מחיקת תמונה" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #b3261e; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</div>
+</sc-for>
+<button type="button" class="pfocus" onClick="{{ addPhoto }}" style="margin-top: 10px; width: 100%; min-height: 52px; border-radius: 14px; border: 1.5px dashed #3e5c45; background: none; color: #2d4a35; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת תמונה</button>
+</div>
+<p style="margin: 14px 0 0; font-size: 13px; line-height: 1.4; color: #3e5c45">{{ photosHint }}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ exConfirm }}" hint-placeholder-val="{{ true }}">
+<div role="dialog" aria-label="ייצוא לפייסבוק" style="position: absolute; inset: 0; z-index: 12; background: #f4f1e6; display: flex; flex-direction: column">
+<div style="padding: 54px 16px 0; flex-shrink: 0">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button type="button" class="pfocus" onClick="{{ closeExport }}" aria-label="סגירה" style="width: 44px; height: 44px; border-radius: 50%; border: 0.5px solid #d9dfcd; background: #fbfaf4; color: #1f3327; display: grid; place-items: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<button type="button" class="pfocus" onClick="{{ exToggleAll }}" style="min-height: 44px; padding: 0 6px; border: 0; background: none; color: #2d4a35; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap">{{ exAllLabel }}</button>
+</div>
+<h1 style="margin: 8px 4px 0; font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">ייצוא לפייסבוק</h1>
+<p style="margin: 6px 4px 12px; font-size: 13px; line-height: 1.4; color: #3e5c45">נבחרו <b style="color: #1f3327">{{ exCount }}</b> מתוך {{ exTotal }}. לכל צמח נשמרת תמונה ראשית עם השם, המחיר והתיאור עליה. אפשר להוריד צמחים מהייצוא, ולשנות את הסדר בלחיצה ארוכה וגרירה.</p>
+</div>
+<div class="pscroll" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 14px">
+<div style="background: #fbfaf4; border-radius: 22px; border: 0.5px solid #d9dfcd; overflow: hidden">
+<sc-for list="{{ exTiles }}" as="t" hint-placeholder-count="6">
+<button type="button" class="pfocus" onClick="{{ t.toggle }}" onPointerDown="{{ t.rDown }}" onPointerMove="{{ t.rMove }}" onPointerUp="{{ t.rUp }}" onPointerCancel="{{ t.rUp }}" onContextMenu="{{ t.noMenu }}" aria-pressed="{{ t.pressed }}" aria-label="{{ t.label }}" style="position: relative; z-index: {{ t.z }}; box-shadow: {{ t.sh }}; transform: {{ t.tf }}; transition: {{ t.tr }}; touch-action: pan-y; user-select: none; -webkit-touch-callout: none; width: 100%; height: 112px; box-sizing: border-box; padding: 12px 14px; border: 0; border-bottom: {{ t.border }}; background: {{ t.rowBg }}; font: inherit; color: inherit; text-align: right; cursor: pointer; display: flex; align-items: flex-start; gap: 12px">
+<span aria-hidden="true" style="margin-top: 19px; width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: {{ t.chkBg }}; border: {{ t.chkBd }}; color: #f4f1e6"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="opacity: {{ t.chkOp }}"><path d="m5 12 5 5 9-10"/></svg></span>
+<span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 14px; flex-shrink: 0; background: {{ t.bg }}; opacity: {{ t.opacity }}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; opacity: {{ t.opacity }}">
+<span dir="auto" style="font-size: 16px; font-weight: 700; text-align: right; line-height: 1.25">{{ t.name }}</span>
+<span style="display: flex; gap: 8px; align-items: baseline; font-size: 15px"><b style="color: {{ t.priceColor }}">{{ t.price }}</b><s style="font-size: 13px; color: #6b6150">{{ t.old }}</s></span>
+<span dir="auto" style="font-size: 13px; line-height: 1.4; color: {{ t.descColor }}; text-align: right; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ t.desc }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ exSkipped }}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 4px 0; padding: 10px 12px; border-radius: 12px; background: #f6e4dc; color: #9a4526; font-size: 13px; line-height: 1.4">{{ exSkippedText }}</p></sc-if>
+</div>
+<div style="flex-shrink: 0; padding: 12px 16px 30px; background: #f4f1e6; border-top: 1px solid #dde3d0">
+<button type="button" class="pfocus" onClick="{{ startExport }}" aria-disabled="{{ exNone }}" style="width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: {{ exBtnBg }}; color: {{ exBtnFg }}; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">{{ exBtnLabel }}</button>
+<p style="margin: 8px 0 0; text-align: center; font-size: 12px; color: #6b6150">iOS יבקש רשות לשמור תמונות בפעם הראשונה.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ exSheet }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; z-index: 12; background: rgba(31,51,39,0.35)"></div>
+<div role="dialog" aria-label="ייצוא לפייסבוק" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 13; background: #f4f1e6; border-radius: 28px 28px 0 0; padding: 8px 20px 34px; box-shadow: 0 -10px 40px rgba(31,51,39,0.2)">
+<div aria-hidden="true" style="width: 36px; height: 5px; border-radius: 3px; background: #b8bdb0; margin: 0 auto 8px"></div>
+<div style="height: 44px; display: flex; align-items: center"><span style="font-size: 22px; font-weight: 700">ייצוא לפייסבוק</span></div>
+<sc-if value="{{ exRunning }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 26px 4px 14px; display: flex; flex-direction: column; gap: 14px; align-items: center">
+<span style="font-size: 17px; font-weight: 700">מייצא {{ exDone }} מתוך {{ exCount }}…</span>
+<div style="width: 100%; height: 8px; border-radius: 4px; background: #dfe7d4; overflow: hidden"><div style="height: 100%; width: {{ exPct }}; background: #2d4a35; border-radius: 4px; transition: width 0.25s"></div></div>
+<span style="font-size: 13px; color: #3e5c45">אפשר להשאיר את המסך פתוח עד הסיום</span>
+</div>
+</sc-if>
+<sc-if value="{{ exFinished }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="padding: 14px 4px 0; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center">
+<span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #dfe7d4; color: #2d4a35; display: grid; place-items: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>
+<span style="font-size: 20px; font-weight: 700">הייצוא הושלם</span>
+<span style="font-size: 14px; line-height: 1.4; color: #3e5c45">{{ exCount }} תמונות נשמרו באלבום TinyVerse בגלריה</span>
+</div>
+<button type="button" class="pfocus" onClick="{{ closeExport }}" style="margin-top: 18px; width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: #2d4a35; color: #f4f1e6; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">סיום</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ catSheet }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ closeCat }}" aria-label="סגירה" style="position: absolute; inset: 0; z-index: 10; border: 0; background: rgba(31,51,39,0.35); cursor: pointer"></button>
+<div role="dialog" aria-label="{{ catTitle }}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; background: #f4f1e6; border-radius: 28px 28px 0 0; padding: 8px 20px 30px; box-shadow: 0 -10px 40px rgba(31,51,39,0.2)">
+<div aria-hidden="true" style="width: 36px; height: 5px; border-radius: 3px; background: #b8bdb0; margin: 0 auto 8px"></div>
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px"><span style="font-size: 22px; font-weight: 700">{{ catTitle }}</span><button type="button" class="pfocus" onClick="{{ closeCat }}" style="height: 44px; padding: 0 8px; border: 0; background: none; color: #2d4a35; font: inherit; font-size: 17px; cursor: pointer">ביטול</button></div>
+<label style="margin-top: 10px; display: block; background: #fbfaf4; border-radius: 18px; border: 0.5px solid #d9dfcd; padding: 12px 14px"><span style="display: block; font-size: 13px; color: #3e5c45; margin-bottom: 4px">שם הקטגוריה</span><input class="pin" value="{{ catName }}" onChange="{{ onCatName }}" placeholder="למשל: סחלבים" style="width: 100%; box-sizing: border-box; border: 0; background: none; padding: 0; font: inherit; font-size: 20px; font-weight: 700; color: #1f3327"></label>
+<p style="margin: 10px 4px 0; font-size: 13px; line-height: 1.4; color: {{ catInfoColor }}">{{ catInfo }}</p>
+<sc-if value="{{ catConfirming }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="margin-top: 14px; padding: 14px; border-radius: 16px; background: #f6e4dc; display: flex; flex-direction: column; gap: 10px"><span style="font-size: 15px; line-height: 1.4; color: #7a3519; font-weight: 700">{{ catDelText }}</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button type="button" class="pfocus" onClick="{{ doDelCat }}" style="min-height: 48px; border: 0; border-radius: 14px; background: #b3261e; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">מחיקה</button><button type="button" class="pfocus" onClick="{{ cancelDelCat }}" style="min-height: 48px; border: 0; border-radius: 14px; background: #fbfaf4; color: #1f3327; font: inherit; font-size: 17px; cursor: pointer">ביטול</button></div></div>
+</sc-if>
+<sc-if value="{{ catNotConfirming }}" hint-placeholder-val="{{ true }}">
+<button type="button" class="pfocus" onClick="{{ saveCat }}" aria-disabled="{{ catSaveDisabled }}" style="margin-top: 16px; width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: {{ catSaveBg }}; color: {{ catSaveFg }}; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">שמירה</button>
+<sc-if value="{{ catCanDelete }}" hint-placeholder-val="{{ true }}"><button type="button" class="pfocus" onClick="{{ askDelCat }}" style="margin: 8px auto 0; display: block; min-height: 44px; padding: 0 18px; border: 0; background: none; color: #b3261e; font: inherit; font-size: 16px; cursor: pointer">מחיקת הקטגוריה</button></sc-if>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ leaveOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ stayEditing }}" aria-label="המשך עריכה" style="position: absolute; inset: 0; z-index: 40; border: 0; background: rgba(31,51,39,0.4); cursor: pointer"></button>
+<div role="alertdialog" aria-label="יציאה בלי לשמור" style="position: absolute; left: 10px; right: 10px; bottom: 30px; z-index: 41; display: flex; flex-direction: column; gap: 8px">
+<div style="background: rgba(251,250,244,0.98); border-radius: 16px; overflow: hidden; text-align: center">
+<div style="padding: 16px 16px 14px; border-bottom: 0.5px solid #d9dfcd"><div style="font-size: 17px; font-weight: 700; color: #1f3327">לצאת בלי לשמור?</div><div style="margin-top: 4px; font-size: 13px; line-height: 1.4; color: #3e5c45">השינויים שעשית לא יישמרו ולא יעלו לאתר.</div></div>
+<button type="button" class="pfocus" onClick="{{ leaveNow }}" style="width: 100%; min-height: 56px; border: 0; background: none; color: #b3261e; font: inherit; font-size: 18px; cursor: pointer">יציאה בלי לשמור</button>
+</div>
+<button type="button" class="pfocus" onClick="{{ stayEditing }}" style="min-height: 56px; border: 0; border-radius: 16px; background: #fbfaf4; color: #2d4a35; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">המשך עריכה</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ swipeDelOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ cancelSwipeDel }}" aria-label="ביטול" style="position: absolute; inset: 0; z-index: 40; border: 0; background: rgba(31,51,39,0.4); cursor: pointer"></button>
+<div role="alertdialog" aria-label="מחיקת פריט" style="position: absolute; left: 10px; right: 10px; bottom: 30px; z-index: 41; display: flex; flex-direction: column; gap: 8px">
+<div style="background: rgba(251,250,244,0.98); border-radius: 16px; overflow: hidden; text-align: center">
+<div style="padding: 16px 16px 14px; border-bottom: 0.5px solid #d9dfcd"><div style="font-size: 17px; font-weight: 700; color: #1f3327">{{ swipeDelTitle }}</div><div style="margin-top: 4px; font-size: 13px; line-height: 1.4; color: #3e5c45">הפריט יוסר מהקטלוג ומהאתר.</div></div>
+<button type="button" class="pfocus" onClick="{{ doSwipeDel }}" style="width: 100%; min-height: 56px; border: 0; background: none; color: #b3261e; font: inherit; font-size: 18px; cursor: pointer">מחיקה</button>
+</div>
+<button type="button" class="pfocus" onClick="{{ cancelSwipeDel }}" style="min-height: 56px; border: 0; border-radius: 16px; background: #fbfaf4; color: #2d4a35; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">ביטול</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ confirmDelete }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ cancelDelete }}" aria-label="ביטול" style="position: absolute; inset: 0; z-index: 10; border: 0; background: rgba(31,51,39,0.35); cursor: pointer"></button>
+<div role="alertdialog" aria-label="מחיקת פריט" style="position: absolute; left: 10px; right: 10px; bottom: 30px; z-index: 11; display: flex; flex-direction: column; gap: 8px">
+<div style="background: rgba(251,250,244,0.98); border-radius: 16px; overflow: hidden; text-align: center">
+<div style="padding: 14px 16px; font-size: 13px; color: #3e5c45; border-bottom: 0.5px solid #d9dfcd">הפריט יוסר מהקטלוג ומהאתר.</div>
+<button type="button" class="pfocus" onClick="{{ doDelete }}" style="width: 100%; min-height: 56px; border: 0; background: none; color: #b3261e; font: inherit; font-size: 18px; cursor: pointer">מחיקה</button>
+</div>
+<button type="button" class="pfocus" onClick="{{ cancelDelete }}" style="min-height: 56px; border: 0; border-radius: 16px; background: #fbfaf4; color: #2d4a35; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">ביטול</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; top: 52px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; min-height: 44px; box-sizing: border-box; border-radius: 999px; background: #1f3327; color: #f4f1e6; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 8px 24px rgba(31,51,39,0.3)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b9d2ad" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-inline-start: 6px"><path d="m5 12 5 5 9-10"/></svg>{{ toast }}
+<sc-if value="{{ canUndo }}" hint-placeholder-val="{{ false }}"><button type="button" class="pfocus" onClick="{{ undo }}" style="min-height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: #f4f1e6; color: #1f3327; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">ביטול</button></sc-if>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var PHOTO_COLORS = ['#9fbf91', '#b9d2ad', '#c9dbbd', '#a9c79b', '#c4d8b4', '#b2cda4', '#8fb383', '#d3e0c6'];
+var ON = { bg: '#2d4a35', fg: '#f4f1e6', bd: '0', fw: '700' };
+var OFF = { bg: '#fbfaf4', fg: '#1f3327', bd: '1.5px solid #cfd8c1', fw: '400' };
+var OPEN_X = 168, FULL_X = 240;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function num(v) { var n = parseInt(String(v).replace(/\D/g, ''), 10); return isNaN(n) ? null : n; }
+function slugify(s) { return (s || '').trim().toLowerCase().replace(/[^a-z0-9\u0590-\u05ff]+/g, '-').replace(/^-|-$/g, '') || 'new'; }
+function reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function item(o) { return Object.assign({ sale: '', available: true, cats: [], photos: [], labels: [], desc: '', size: '', shareUrl: '' }, o); }
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = {
+screen: 'plants', filter: 'all', query: '', searching: false,
+swipeId: null, swipeX: 0, openId: null,
+editKind: null, draft: null, orig: null, photoIdx: 0, heroDrag: 0,
+photosOpen: false, exStage: '', exDone: 0, exOff: [], confirmDelete: false, confirmLeave: false, pendingDel: null, catEdit: null, catDrag: null, plDrag: null, exOrder: null, exDrag: null, toast: '', undoData: null, sd: null, pd: null,
+cats: [{ id: 'orch', name: 'סחלבים' }, { id: 'moss', name: 'טחבים' }, { id: 'fern', name: 'שרכים' }, { id: 'climb', name: 'מטפסים' }, { id: 'mini', name: 'מיניאטוריים' }, { id: 'other', name: 'אחר' }],
+items: {
+plants: [
+item({ id: 'p1', name: 'Cadetia funiformis', price: '85', cats: ['orch'], photos: ['#a9c79b', '#c4d8b4'] }),
+item({ id: 'p2', name: 'Oncidium Twinkle', price: '80', sale: '65', cats: ['orch'], photos: ['#c4d8b4', '#9fbf91'] }),
+item({ id: 'p3', name: 'Lepanthes sp.', price: '120', available: false, cats: ['orch', 'mini'], photos: ['#b2cda4'] }),
+item({ id: 'p4', name: 'Labisia sp riau', price: '55', cats: ['mini', 'other'], photos: ['#9fbf91', '#b9d2ad', '#c9dbbd'], desc: 'גדל לאט, עלים קטיפתיים עם עורקים בהירים. מתאים לטרריום סגור ולחות גבוהה.' }),
+item({ id: 'p5', name: 'Selaginella', price: '35', cats: ['moss'], photos: ['#c9dbbd'] }),
+item({ id: 'p6', name: 'Hymenophyllum', price: '70', cats: ['fern'], photos: [] })
+],
+misc: [
+item({ id: 'm1', name: 'עציץ זכוכית קטן', price: '25', photos: ['#d3e0c6'] }),
+item({ id: 'm2', name: 'מרסס מים', price: '18', photos: ['#c9dbbd'] }),
+item({ id: 'm3', name: 'מצע לטרריום', price: '30', available: false, photos: ['#b2cda4'] })
+]
+},
+site: { phone: '050-0000000', greeting: 'היי! הגעתי מהאתר', orderGreeting: 'היי, אשמח להזמין:', catalogTitle: 'הקטלוג', catalogIntro: 'סמנו צמחים שמעניינים אתכם ושלחו את הרשימה לווטסאפ.', aboutPhotos: ['#c9dbbd', '#9fbf91', '#b9d2ad'], aboutText: '[טקסט עמוד האודות]', aboutCallText: '[טקסט קריאה לפעולה]', aboutCallButton: 'דברו איתנו', aboutCatalogButton: '' },
+pickup: { title: 'איסוף', options: [{ title: 'איסוף מרמת גן', subtitle: 'בתיאום מראש' }, { title: 'איסוף מאזור הבורסה', subtitle: 'קו רכבת, בהזמנה ותשלום מראש' }, { title: 'איסוף מראשון לציון', subtitle: 'בסוף"ש, בהזמנה ותשלום מראש' }] }
+};
+}
+componentWillUnmount() { clearTimeout(this._t); clearInterval(this._x); clearTimeout(this._lp); clearTimeout(this._lp2); clearTimeout(this._lp3); this.blockScroll(false); }
+blockScroll(on) { try { if (on && !this._tm) { this._tm = function (e) { e.preventDefault(); }; document.addEventListener('touchmove', this._tm, { passive: false }); } else if (!on && this._tm) { document.removeEventListener('touchmove', this._tm); this._tm = null; } } catch (x) {} }
+flash(msg, undoData) { clearTimeout(this._t); this.setState({ toast: msg, undoData: undoData || null }); this._t = setTimeout(() => this.setState({ toast: '', undoData: null }), undoData ? 4000 : 2200); }
+go(screen) { clearInterval(this._x); this.setState({ exStage: '', screen: screen, openId: null, swipeId: null, photosOpen: false, confirmDelete: false, confirmLeave: false, pendingDel: null, catEdit: null, catDrag: null, plDrag: null, exOrder: null, exDrag: null, query: '', searching: false }); }
+listKind() { return this.state.screen === 'misc' ? 'misc' : 'plants'; }
+setItems(kind, list) { var it = Object.assign({}, this.state.items); it[kind] = list; this.setState({ items: it }); }
+openItem(kind, p) { this.setState({ screen: 'edit', editKind: kind, draft: clone(p), orig: clone(p), photoIdx: 0, heroDrag: 0, openId: null }); }
+setDraft(patch) { this.setState({ draft: Object.assign({}, this.state.draft, patch) }); }
+openSub(kind) { this.setState({ screen: kind, sd: clone(this.state.site), pd: clone(this.state.pickup), photoIdx: 0, heroDrag: 0 }); }
+setPd(fn) { var pd = clone(this.state.pd); fn(pd); this.setState({ pd: pd }); }
+gallery() { return this.state.screen === 'about' ? (this.state.sd ? this.state.sd.aboutPhotos : []) : (this.state.draft ? this.state.draft.photos : []); }
+setGallery(arr, labs) {
+var idx = Math.min(this.state.photoIdx, Math.max(0, arr.length - 1));
+if (this.state.screen === 'about') this.setState({ sd: Object.assign({}, this.state.sd, { aboutPhotos: arr }), photoIdx: idx });
+else this.setState({ draft: Object.assign({}, this.state.draft, { photos: arr, labels: labs || (this.state.draft.labels || []).slice(0, arr.length) }), photoIdx: idx });
+}
+removeItem(kind, p) {
+var list = this.state.items[kind], index = list.findIndex(function (x) { return x.id === p.id; });
+this.setItems(kind, list.filter(function (x) { return x.id !== p.id; }));
+this.setState({ openId: null, swipeId: null });
+this.flash('"' + p.name + '" נמחק', { kind: kind, item: p, index: index });
+}
+
+renderVals() {
+var s = this.state, self = this, motion = !reduced();
+var kind = this.listKind();
+var countBy = {};
+s.items.plants.forEach(function (p) { p.cats.forEach(function (c) { countBy[c] = (countBy[c] || 0) + 1; }); });
+var catName = {}; s.cats.forEach(function (c) { catName[c.id] = c.name; });
+var all = s.items[kind];
+var q = s.query.trim().toLowerCase();
+var visible = all.filter(function (p) { return (kind !== 'plants' || s.filter === 'all' || p.cats.indexOf(s.filter) >= 0) && (!q || p.name.toLowerCase().indexOf(q) >= 0); });
+var offCount = all.filter(function (p) { return !p.available; }).length;
+var saleCount = all.filter(function (p) { var a = num(p.sale), b = num(p.price); return a !== null && b !== null && a < b; }).length;
+
+var chips = [{ id: 'all', label: 'הכל ' + s.items.plants.length }].concat(s.cats.filter(function (c) { return countBy[c.id]; }).map(function (c) { return { id: c.id, label: c.name + ' ' + countBy[c.id] }; }));
+chips = chips.map(function (c) { var on = s.filter === c.id; return Object.assign({}, on ? ON : OFF, { label: c.label, pressed: on ? 'true' : 'false', pick: function () { self.setState({ filter: c.id, openId: null }); } }); });
+
+var ROWP = 88, canReorder = (kind !== 'plants' || s.filter === 'all') && !q;
+var pdI = s.plDrag ? visible.findIndex(function (x) { return x.id === s.plDrag.id; }) : -1;
+var pdT = pdI >= 0 ? Math.max(0, Math.min(visible.length - 1, Math.round(pdI + s.plDrag.dy / ROWP))) : -1;
+var finishReorder = function (id, i) { self.blockScroll(false); var pd1 = self.state.plDrag; if (!pd1 || pd1.id !== id) return; var a = self.state.items[kind].slice(), to = Math.max(0, Math.min(a.length - 1, Math.round(i + pd1.dy / ROWP))); if (to !== i) { var it = a.splice(i, 1)[0]; a.splice(to, 0, it); var m2 = Object.assign({}, self.state.items); m2[kind] = a; self.setState({ items: m2, plDrag: null }); self.flash('סדר הרשימה עודכן · האתר עודכן'); } else self.setState({ plDrag: null }); };
+var rows = visible.map(function (p, i) {
+var rdr = i === pdI, rtf = 'none';
+if (rdr) rtf = 'translateY(' + s.plDrag.dy + 'px)'; else if (pdI >= 0 && i > pdI && i <= pdT) rtf = 'translateY(-' + ROWP + 'px)'; else if (pdI >= 0 && i < pdI && i >= pdT) rtf = 'translateY(' + ROWP + 'px)';
+var sale = num(p.sale), price = num(p.price), onSale = sale !== null && price !== null && sale < price;
+var tag = !p.available ? { status: 'לא זמין', tagBg: '#ece8dc', tagFg: '#6b6150', tagBd: '0' } : onSale ? { status: 'מבצע', tagBg: '#fbfaf4', tagFg: '#b5562f', tagBd: '1px solid #b5562f' } : { status: 'זמין', tagBg: '#dfe7d4', tagFg: '#2d4a35', tagBd: '0' };
+var missing = [];
+if (!p.photos.length) missing.push('תמונה');
+if (price === null) missing.push('מחיר');
+if (kind === 'plants' && !p.cats.length) missing.push('קטגוריה');
+var meta = missing.length ? 'חסר: ' + missing.join(', ') : (kind === 'plants' ? p.cats.map(function (c) { return catName[c]; }).filter(Boolean).join(' · ') : (p.size || 'פריט שונות'));
+var x = s.swipeId === p.id ? s.swipeX : (s.openId === p.id ? OPEN_X : 0);
+return Object.assign(tag, {
+name: p.name || 'ללא שם', photo: p.photos[0] || '#f2e3da', noPhoto: !p.photos.length, dim: p.available ? '0' : '1',
+nameColor: p.available ? '#1f3327' : '#4e5a50',
+priceLabel: onSale ? '₪' + sale : (price !== null ? '₪' + price : '—'), wasLabel: onSale ? '₪' + price : '',
+priceColor: !p.available ? '#6b6150' : onSale ? '#b5562f' : '#1f3327',
+meta: meta, metaColor: missing.length ? '#9a4526' : '#3e5c45',
+aria: (p.name || 'ללא שם') + ', ' + tag.status + '. לחיצה לעריכה, החלקה ימינה למחיקה',
+border: i === visible.length - 1 ? '0' : '1px solid #dde3d0',
+availAction: p.available ? 'לא זמין' : 'זמין',
+z: rdr ? '3' : '1', rowBg: rdr ? '#fbfaf4' : 'transparent', sh: rdr ? '0 8px 24px rgba(31,51,39,0.22)' : 'none', tf: rtf, tr: rdr || !motion ? 'none' : 'transform 0.18s ease',
+noMenu: function (e) { if (e && e.preventDefault) e.preventDefault(); },
+x: x + 'px', delW: Math.max(84, x - 84) + 'px',
+transition: s.swipeId === p.id || !motion ? 'none' : 'transform 0.25s ease',
+down: function (e) {
+var el = e.currentTarget, pid = e.pointerId;
+try { el.setPointerCapture(pid); } catch (err) {}
+self._sx = e.clientX; self._sy = e.clientY; self._sid = p.id; self._dragged = false; self._base = s.openId === p.id ? OPEN_X : 0; self._rdOn = false; clearTimeout(self._lp2);
+if (canReorder && !s.openId) self._lp2 = setTimeout(function () { if (self._dragged) return; self._rdOn = true; self.blockScroll(true); self.setState({ plDrag: { id: p.id, dy: 0 }, swipeId: null }); }, 330);
+},
+move: function (e) {
+if (self._sid !== p.id) return;
+if (self._rdOn) { var pd2 = self.state.plDrag; if (pd2 && pd2.id === p.id) self.setState({ plDrag: { id: p.id, dy: e.clientY - self._sy } }); return; }
+var dx = e.clientX - self._sx;
+if (Math.abs(e.clientY - self._sy) > 8 && !self._dragged) clearTimeout(self._lp2);
+if (Math.abs(dx) > 6) { self._dragged = true; clearTimeout(self._lp2); }
+if (self._dragged) self.setState({ swipeId: p.id, swipeX: Math.max(0, Math.min(300, self._base + dx)) });
+},
+up: function () {
+if (self._sid !== p.id) return;
+self._sid = null; clearTimeout(self._lp2);
+if (self._rdOn) { self._rdOn = false; self._sup2 = true; setTimeout(function () { self._sup2 = false; }, 120); finishReorder(p.id, i); return; }
+if (!self._dragged) return;
+var fx = self.state.swipeX;
+if (fx > FULL_X) { self.setState({ swipeId: null, openId: null, pendingDel: { kind: kind, id: p.id, name: p.name } }); return; }
+self.setState({ swipeId: null, openId: fx > 60 ? p.id : null });
+},
+open: function (e) {
+if (e && e.stopPropagation) e.stopPropagation();
+if (self._dragged) { self._dragged = false; return; }
+if (self._sup2 || self.state.plDrag) return;
+if (self.state.openId) { self.setState({ openId: null }); return; }
+self.openItem(kind, p);
+},
+remove: function (e) { if (e && e.stopPropagation) e.stopPropagation(); self.removeItem(kind, p); },
+toggleAvail: function (e) {
+if (e && e.stopPropagation) e.stopPropagation();
+self.setItems(kind, s.items[kind].map(function (x) { return x.id === p.id ? Object.assign({}, x, { available: !x.available }) : x; }));
+self.setState({ openId: null });
+self.flash(p.available ? 'סומן כלא זמין · האתר עודכן' : 'סומן כזמין · האתר עודכן');
+}
+});
+});
+
+var tabOf = { plants: 'plants', misc: 'misc', cats: 'cats', site: 'site', edit: s.editKind === 'misc' ? 'misc' : 'plants' };
+var activeTab = tabOf[s.screen] || 'site';
+var tabs = {};
+['plants', 'misc', 'cats', 'site'].forEach(function (t) { var on = activeTab === t; tabs[t] = { bg: on ? '#dfe7d4' : 'transparent', fg: on ? '#2d4a35' : '#4e5f51', fw: on ? '700' : '400', current: on ? 'page' : 'false' }; });
+
+var move = function (arr, i, d) { var a = arr.slice(); var t = a[i]; a[i] = a[i + d]; a[i + d] = t; return a; };
+var ROW = 64, nCats = s.cats.length;
+var dragI = s.catDrag ? s.cats.findIndex(function (c) { return c.id === s.catDrag.id; }) : -1;
+var dragT = dragI >= 0 ? Math.max(0, Math.min(nCats - 1, Math.round(dragI + s.catDrag.dy / ROW))) : -1;
+var finishDrag = function (id, i) { self.blockScroll(false); var cd = self.state.catDrag; if (!cd || cd.id !== id) return; var a = self.state.cats.slice(), to = Math.max(0, Math.min(a.length - 1, Math.round(i + cd.dy / ROW))); if (to !== i) { var it = a.splice(i, 1)[0]; a.splice(to, 0, it); self.setState({ cats: a, catDrag: null }); self.flash('סדר הקטגוריות עודכן'); } else self.setState({ catDrag: null }); };
+var catRows = s.cats.map(function (c, i) {
+var n = countBy[c.id] || 0, dragging = i === dragI, tf = 'none';
+if (dragging) tf = 'translateY(' + s.catDrag.dy + 'px)'; else if (dragI >= 0 && i > dragI && i <= dragT) tf = 'translateY(-' + ROW + 'px)'; else if (dragI >= 0 && i < dragI && i >= dragT) tf = 'translateY(' + ROW + 'px)';
+return { name: c.name, pos: i + 1, sub: n ? n + ' צמחים' : 'אין צמחים · מוסתרת באתר', subColor: n ? '#3e5c45' : '#9a4526', border: i === nCats - 1 ? '0' : '1px solid #dde3d0',
+z: dragging ? '3' : '1', bg: dragging ? '#fbfaf4' : 'transparent', sh: dragging ? '0 8px 24px rgba(31,51,39,0.22)' : 'none', tf: tf, tr: dragging || reduced() ? 'none' : 'transform 0.18s ease',
+edit: function () { if (!self.state.catDrag && !self._sup) self.setState({ catEdit: { id: c.id, name: c.name, isNew: false, confirming: false } }); },
+noMenu: function (e) { if (e && e.preventDefault) e.preventDefault(); },
+rDown: function (e) {
+if (e.target && e.target.closest && e.target.closest('[data-grip]')) return;
+var el = e.currentTarget, pid = e.pointerId; self._cy = e.clientY; self._lpOn = false; clearTimeout(self._lp);
+self._lp = setTimeout(function () { self._lpOn = true; try { el.setPointerCapture(pid); } catch (x) {} self.blockScroll(true); self.setState({ catDrag: { id: c.id, dy: 0 } }); }, 330);
+},
+rMove: function (e) {
+if (!self._lpOn) { if (self._lp && Math.abs(e.clientY - self._cy) > 8) { clearTimeout(self._lp); self._lp = null; } return; }
+var cd = self.state.catDrag; if (cd && cd.id === c.id) self.setState({ catDrag: { id: c.id, dy: e.clientY - self._cy } });
+},
+rUp: function () { clearTimeout(self._lp); self._lp = null; if (!self._lpOn) return; self._lpOn = false; self._sup = true; setTimeout(function () { self._sup = false; }, 120); finishDrag(c.id, i); },
+gDown: function (e) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} self._cy = e.clientY; self.blockScroll(true); self.setState({ catDrag: { id: c.id, dy: 0 } }); },
+gMove: function (e) { var cd = self.state.catDrag; if (!cd || cd.id !== c.id) return; self.setState({ catDrag: { id: c.id, dy: e.clientY - self._cy } }); },
+gUp: function () { finishDrag(c.id, i); },
+gKey: function (e) { var d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0; if (!d || i + d < 0 || i + d >= nCats) return; e.preventDefault(); self.setState({ cats: move(self.state.cats, i, d) }); self.flash('סדר הקטגוריות עודכן'); }
+}; });
+var ce = s.catEdit, ceCur = ce && !ce.isNew ? s.cats.filter(function (c) { return c.id === ce.id; })[0] : null;
+var ceN = ceCur ? (countBy[ceCur.id] || 0) : 0, ceName = ce ? ce.name.trim() : '';
+var ceDirty = !!ce && (ce.isNew ? ceName !== '' : (!!ceCur && ceName !== ceCur.name));
+
+var aboutMissingN = ['aboutText', 'aboutCallText', 'aboutCallButton', 'aboutCatalogButton'].filter(function (k) { return !String(s.site[k]).trim(); }).length;
+var exElig = s.items.plants.filter(function (p) { return p.photos.length > 0; }), exSkip = s.items.plants.filter(function (p) { return !p.photos.length; });
+if (s.exOrder) { var ord = s.exOrder; exElig = exElig.slice().sort(function (a, b) { var x = ord.indexOf(a.id), y = ord.indexOf(b.id); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); }); }
+var EXR = 112, exDI = s.exDrag ? exElig.findIndex(function (x) { return x.id === s.exDrag.id; }) : -1;
+var exDT = exDI >= 0 ? Math.max(0, Math.min(exElig.length - 1, Math.round(exDI + s.exDrag.dy / EXR))) : -1;
+var finishEx = function (id, i) { self.blockScroll(false); var cd = self.state.exDrag; if (!cd || cd.id !== id) return; var ids = exElig.map(function (x) { return x.id; }), to = Math.max(0, Math.min(ids.length - 1, Math.round(i + cd.dy / EXR))); if (to !== i) { var it = ids.splice(i, 1)[0]; ids.splice(to, 0, it); self.setState({ exOrder: ids, exDrag: null }); } else self.setState({ exDrag: null }); };
+var exSel = exElig.filter(function (p) { return s.exOff.indexOf(p.id) < 0; });
+var waOk = !!s.site.phone.trim();
+var okTag = { tagBg: '#dfe7d4', tagFg: '#2d4a35' }, warnTag = { tagBg: '#f6e4dc', tagFg: '#9a4526' };
+var siteRows = [
+Object.assign({ title: 'וואטסאפ', status: waOk ? 'פעיל' : 'כבוי', meta: waOk ? s.site.phone + ' · מופיע ב-4 מקומות באתר' : 'בלי מספר, כפתורי וואטסאפ מוסתרים', iWa: true, iconBg: '#2d4a35', iconFg: '#f4f1e6', open: function () { self.openSub('wa'); } }, waOk ? okTag : warnTag),
+Object.assign({ title: 'הקטלוג', status: 'מלא', meta: 'כותרת · טקסט פתיחה', iCatalog: true, iconBg: '#dfe7d4', iconFg: '#2d4a35', open: function () { self.openSub('catalog'); } }, okTag),
+Object.assign({ title: 'אודות', status: aboutMissingN ? 'חסר ' + aboutMissingN : 'מלא', meta: s.site.aboutPhotos.length + ' תמונות · טקסט · 2 כפתורים', iAbout: true, iconBg: '#c9dbbd', iconFg: '#1f3327', open: function () { self.openSub('about'); } }, aboutMissingN ? warnTag : okTag),
+Object.assign({ title: 'איסוף', status: s.pickup.options.length + ' אפשרויות', meta: s.pickup.options.map(function (o) { return o.title; }).join(' · '), iPickup: true, iconBg: '#f6e4dc', iconFg: '#9a4526', open: function () { self.openSub('pickup'); } }, okTag)
+].map(function (r, i, arr) { return Object.assign(r, { iWa: !!r.iWa, iCatalog: !!r.iCatalog, iAbout: !!r.iAbout, iPickup: !!r.iPickup, border: i === arr.length - 1 ? '0' : '0.5px solid #d9dfcd' }); });
+
+var isEdit = s.screen === 'edit' && !!s.draft, isAbout = s.screen === 'about' && !!s.sd;
+var v = {
+isList: s.screen === 'plants' || s.screen === 'misc', isCats: s.screen === 'cats', isSite: s.screen === 'site',
+isEdit: isEdit, isAbout: isAbout, hasHero: isEdit || isAbout,
+isWa: s.screen === 'wa', isCatalog: s.screen === 'catalog', isPickup: s.screen === 'pickup',
+isPlainSub: ['wa', 'catalog', 'pickup'].indexOf(s.screen) >= 0,
+showTabs: ['plants', 'misc', 'cats', 'site'].indexOf(s.screen) >= 0,
+showSaveBar: false,
+listTitle: kind === 'plants' ? 'צמחים' : 'שונות', addLabel: kind === 'plants' ? 'הוספת צמח' : 'הוספת פריט',
+showChips: kind === 'plants', searching: s.searching, searchingStr: s.searching ? 'true' : 'false', query: s.query,
+chips: chips, rows: rows, noResults: rows.length === 0,
+summary: all.length + ' פריטים · ' + offCount + ' לא זמינים · ' + saleCount + ' במבצע',
+tabs: tabs, catRows: catRows, siteRows: siteRows,
+exOpen: !!s.exStage, exConfirm: s.exStage === 'confirm', exSheet: s.exStage === 'run' || s.exStage === 'done', exRunning: s.exStage === 'run', exFinished: s.exStage === 'done',
+exTotal: exElig.length, exCount: exSel.length, exDone: s.exDone, exPct: exSel.length ? Math.round(s.exDone / exSel.length * 100) + '%' : '0%',
+exSkipped: exSkip.length > 0, exSkippedText: exSkip.length === 1 ? 'לא ברשימה: "' + exSkip[0].name + '" (אין תמונה)' : exSkip.length + ' צמחים לא ברשימה כי אין להם תמונה',
+exNone: exSel.length === 0 ? 'true' : 'false', exBtnBg: exSel.length ? '#2d4a35' : '#dfe7d4', exBtnFg: exSel.length ? '#f4f1e6' : '#6b6150',
+exBtnLabel: exSel.length ? 'ייצוא ' + exSel.length + (exSel.length === 1 ? ' תמונה' : ' תמונות') : 'בחרו לפחות תמונה אחת',
+exAllLabel: exSel.length === exElig.length ? 'ביטול הכל' : 'בחירת הכל',
+exToggleAll: function () { self.setState({ exOff: exSel.length === exElig.length ? exElig.map(function (p) { return p.id; }) : [] }); },
+exTiles: exElig.map(function (p, ei) { var on = s.exOff.indexOf(p.id) < 0; var exdr = ei === exDI, extf = 'none';
+if (exdr) extf = 'translateY(' + s.exDrag.dy + 'px)'; else if (exDI >= 0 && ei > exDI && ei <= exDT) extf = 'translateY(-' + EXR + 'px)'; else if (exDI >= 0 && ei < exDI && ei >= exDT) extf = 'translateY(' + EXR + 'px)';
+return { z: exdr ? '3' : '1', sh: exdr ? '0 8px 24px rgba(31,51,39,0.22)' : 'none', tf: extf, tr: exdr || reduced() ? 'none' : 'transform 0.18s ease', rowBg: exdr ? '#fbfaf4' : 'transparent',
+noMenu: function (e) { if (e && e.preventDefault) e.preventDefault(); },
+rDown: function (e) { self._exy = e.clientY; self._exOn = false; clearTimeout(self._lp3); self._lp3 = setTimeout(function () { self._exOn = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} self.blockScroll(true); self.setState({ exDrag: { id: p.id, dy: 0 } }); }, 330); },
+rMove: function (e) { if (!self._exOn) { if (self._lp3 && Math.abs(e.clientY - self._exy) > 8) { clearTimeout(self._lp3); self._lp3 = null; } return; } var cd = self.state.exDrag; if (cd && cd.id === p.id) self.setState({ exDrag: { id: p.id, dy: e.clientY - self._exy } }); },
+rUp: function () { clearTimeout(self._lp3); self._lp3 = null; if (!self._exOn) return; self._exOn = false; self._exSup = true; setTimeout(function () { self._exSup = false; }, 120); finishEx(p.id, ei); },
+border: ei === exElig.length - 1 ? '0' : '1px solid #dde3d0', desc: (p.desc || '').trim() || 'אין תיאור', descColor: (p.desc || '').trim() ? '#3e5c45' : '#9a8f78', bg: p.photos[0], name: p.name, price: '₪' + (p.sale || p.price), old: p.sale ? '₪' + p.price : '', priceColor: p.sale ? '#b5562f' : '#1f3327', pressed: on ? 'true' : 'false', label: p.name + (on ? ', נבחרה' : ', לא נבחרה'), opacity: on ? '1' : '0.5', outline: on ? '2px solid #2d4a35' : 'none', chkBg: on ? '#2d4a35' : 'rgba(251,250,244,0.92)', chkBd: on ? '0' : '1.5px solid #8a9680', chkOp: on ? '1' : '0', toggle: function () { if (self._exSup || self.state.exDrag) return; var off = self.state.exOff.slice(), i = off.indexOf(p.id); if (i >= 0) off.splice(i, 1); else off.push(p.id); self.setState({ exOff: off }); } }; }),
+openExport: function () { self.setState({ exStage: 'confirm', exDone: 0, exOff: [], exOrder: null, exDrag: null }); },
+closeExport: function () { clearInterval(self._x); self.setState({ exStage: '' }); },
+startExport: function () { var total = exSel.length; if (!total) return; clearInterval(self._x); self.setState({ exStage: 'run', exDone: 0 }); self._x = setInterval(function () { var d = self.state.exDone + 1; if (d >= total) { clearInterval(self._x); self.setState({ exDone: total, exStage: 'done' }); } else { self.setState({ exDone: d }); } }, reduced() ? 60 : 450); },
+photosOpen: s.photosOpen, confirmDelete: s.confirmDelete,
+leaveOpen: s.confirmLeave, stayEditing: function () { self.setState({ confirmLeave: false }); },
+leaveNow: function () { var st = self.state; if (st.catEdit) self.setState({ catEdit: null, confirmLeave: false }); else self.go(st.screen === 'edit' ? st.editKind : 'site'); },
+swipeDelOpen: !!s.pendingDel, swipeDelTitle: s.pendingDel ? 'למחוק את "' + s.pendingDel.name + '"?' : '',
+cancelSwipeDel: function () { self.setState({ pendingDel: null }); },
+doSwipeDel: function () { var pd0 = self.state.pendingDel; if (!pd0) return; self.setState({ pendingDel: null }); self.removeItem(pd0.kind, { id: pd0.id, name: pd0.name }); },
+catSheet: !!ce, catTitle: ce && ce.isNew ? 'קטגוריה חדשה' : 'עריכת קטגוריה', catName: ce ? ce.name : '', catConfirming: !!ce && ce.confirming, catNotConfirming: !!ce && !ce.confirming, catCanDelete: !!ce && !ce.isNew,
+catInfo: !ce ? '' : ce.isNew ? 'קטגוריה בלי צמחים מוסתרת באתר עד שיוסיפו אליה צמח.' : ceN ? ceN + ' צמחים בקטגוריה. שינוי השם יתעדכן בכולם ובאתר.' : 'אין צמחים בקטגוריה, לכן היא מוסתרת באתר.', catInfoColor: ce && !ce.isNew && !ceN ? '#9a4526' : '#3e5c45',
+catDelText: ceN ? 'הקטגוריה תוסר מ-' + ceN + ' צמחים. הצמחים עצמם לא יימחקו.' : 'למחוק את הקטגוריה?',
+catSaveDisabled: ceName ? 'false' : 'true', catSaveBg: ceName ? '#2d4a35' : '#dfe7d4', catSaveFg: ceName ? '#f4f1e6' : '#6b6150',
+onCatName: function (e) { var v2 = e.target.value; self.setState({ catEdit: Object.assign({}, self.state.catEdit, { name: v2 }) }); },
+closeCat: function () { if (ceDirty) self.setState({ confirmLeave: true }); else self.setState({ catEdit: null }); },
+saveCat: function () { if (!ceName) return; var c0 = self.state.catEdit; if (c0.isNew) self.setState({ cats: self.state.cats.concat([{ id: 'c' + Date.now(), name: ceName }]), catEdit: null }); else self.setState({ cats: self.state.cats.map(function (c) { return c.id === c0.id ? Object.assign({}, c, { name: ceName }) : c; }), catEdit: null }); self.flash(c0.isNew ? 'נוספה קטגוריה' : 'הקטגוריה עודכנה · האתר עודכן'); },
+askDelCat: function () { self.setState({ catEdit: Object.assign({}, self.state.catEdit, { confirming: true }) }); },
+cancelDelCat: function () { self.setState({ catEdit: Object.assign({}, self.state.catEdit, { confirming: false }) }); },
+doDelCat: function () { var c0 = self.state.catEdit; if (!c0) return; var it = Object.assign({}, self.state.items); it.plants = it.plants.map(function (p) { return p.cats.indexOf(c0.id) >= 0 ? Object.assign({}, p, { cats: p.cats.filter(function (x) { return x !== c0.id; }) }) : p; }); self.setState({ cats: self.state.cats.filter(function (c) { return c.id !== c0.id; }), items: it, filter: self.state.filter === c0.id ? 'all' : self.state.filter, catEdit: null }); self.flash('הקטגוריה "' + c0.name + '" נמחקה'); }, hasToast: !!s.toast, toast: s.toast, canUndo: !!s.undoData,
+undo: function () { var u = self.state.undoData; if (!u) return; var list = self.state.items[u.kind].slice(); list.splice(u.index, 0, u.item); self.setItems(u.kind, list); clearTimeout(self._t); self.setState({ toast: '', undoData: null }); },
+closeSwipe: function () { if (self.state.openId) self.setState({ openId: null }); },
+toggleSearch: function () { self.setState({ searching: !s.searching, query: '' }); },
+onQuery: function (e) { self.setState({ query: e.target.value }); },
+newItem: function () { var p = item({ id: null, name: '', price: '', cats: kind === 'plants' && s.filter !== 'all' ? [s.filter] : [] }); self.setState({ screen: 'edit', editKind: kind, draft: p, orig: clone(p), photoIdx: 0, heroDrag: 0, openId: null }); },
+goPlants: function () { self.go('plants'); }, goMisc: function () { self.go('misc'); }, goCats: function () { self.go('cats'); }, goSite: function () { self.go('site'); },
+addCat: function () { self.setState({ catEdit: { id: null, name: '', isNew: true, confirming: false } }); },
+backToSite: function () { self.go('site'); }
+};
+
+if (v.hasHero) {
+var labs0 = (!this.state.draft || this.state.screen === 'about') ? [] : (this.state.draft.labels || []), pad = function (m) { var o = []; for (var q = 0; q < m; q++) o.push(labs0[q] || ''); return o; };
+var photos = this.gallery(), n = photos.length, idx = Math.min(s.photoIdx, Math.max(0, n - 1));
+Object.assign(v, {
+heroSlides: photos.map(function (c) { return { bg: c }; }), noPhotos: n === 0, hasManyPhotos: n > 1,
+heroX: 'calc(' + (idx * 100) + '% + ' + s.heroDrag + 'px)', heroTransition: s.heroDrag !== 0 || !motion ? 'none' : 'transform 0.3s ease',
+heroDots: photos.map(function (c, i) { return { w: i === idx ? '18px' : '7px', bg: i === idx ? '#fbfaf4' : 'rgba(251,250,244,0.6)', selected: i === idx ? 'true' : 'false', label: 'תמונה ' + (i + 1) + ' מתוך ' + n, go: function () { self.setState({ photoIdx: i }); } }; }),
+heroDown: function (e) { if (e.target && e.target.closest && e.target.closest('button')) { self._hd = false; return; } try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} self._hx = e.clientX; self._hd = true; },
+heroMove: function (e) { if (!self._hd || n < 2) return; var dx = e.clientX - self._hx; if (Math.abs(dx) > 4) self.setState({ heroDrag: dx }); },
+heroUp: function () { if (!self._hd) return; self._hd = false; var dx = self.state.heroDrag, i2 = idx; if (Math.abs(dx) <= 4) { if (n > 0) self.setState({ photosOpen: true }); return; } if (dx > 50 && idx < n - 1) i2 = idx + 1; else if (dx < -50 && idx > 0) i2 = idx - 1; self.setState({ photoIdx: i2, heroDrag: 0 }); },
+photosLabel: n ? (idx + 1) + '/' + n + ' · תמונות' : 'תמונות',
+heroKey: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (n > 0) self.setState({ photosOpen: true }); } },
+prevName: isEdit ? (s.draft.name.trim() || 'שם הפריט') : '', prevPrice: isEdit && num(s.draft.sale || s.draft.price) ? '₪' + num(s.draft.sale || s.draft.price) : '', prevOld: isEdit && num(s.draft.sale) && num(s.draft.price) ? '₪' + num(s.draft.price) : '', prevPriceColor: isEdit && num(s.draft.sale) ? '#b5562f' : '#1f3327',
+prevHasSize: isEdit && !!(s.draft.size || '').trim(), prevSize: isEdit ? (s.draft.size || '').trim() : '',
+prevHasDesc: isEdit && !!s.draft.desc.trim(), prevNoDesc: isEdit && !s.draft.desc.trim(), prevDesc: isEdit ? s.draft.desc.trim() : '',
+openPhotos: function () { self.setState({ photosOpen: true }); }, closePhotos: function () { self.setState({ photosOpen: false }); },
+addPhoto: function () { if (n < 8) self.setGallery(photos.concat([PHOTO_COLORS[(n + 3) % PHOTO_COLORS.length]]), pad(n).concat([''])); },
+photosHint: isAbout ? 'הגלריה בעמוד האודות מציגה 3 כרטיסים בכל פעם. התמונה עם הכוכב במרכז. עד 8 תמונות.' : 'הכוכב מסמן את התמונה הראשית: היא מוצגת בשורה, בכרטיס ובראש דף הצמח. התווית מופיעה על התמונה כשהיא מוצגת. עד 8 תמונות.',
+heroHasLabel: !isAbout && !!(labs0[idx] || '').trim(), heroLabel: (labs0[idx] || '').trim(),
+photoTiles: photos.map(function (c, i) { var prim = i === 0; return { bg: c, label: labs0[i] || '', showLabel: !isAbout, noLabel: isAbout, posText: prim ? 'במרכז הגלריה' : 'תמונה ' + (i + 1), pressed: prim ? 'true' : 'false', starFill: prim ? 'currentColor' : 'none', starColor: prim ? '#c28a1d' : '#8a9680', primaryLabel: prim ? 'התמונה הראשית' : 'הגדרה כתמונה ראשית',
+onLabel: function (e) { var l2 = pad(n).slice(); l2[i] = e.target.value; self.setGallery(photos, l2); },
+primary: function () { if (prim) return; var a = photos.slice(), l = pad(n).slice(); a.splice(i, 1); a.unshift(c); var lx = l.splice(i, 1)[0]; l.unshift(lx); self.setGallery(a, l); self.setState({ photoIdx: 0 }); self.flash('נקבעה כתמונה ראשית'); },
+remove: function () { var a = photos.slice(), l = pad(n).slice(); a.splice(i, 1); l.splice(i, 1); self.setGallery(a, l); } }; })
+});
+}
+
+if (isEdit) {
+var d = s.draft, o = s.orig || {}, ek = s.editKind;
+var price = num(d.price), sale = num(d.sale), err = '';
+if (!d.name.trim()) err = 'צריך שם';
+else if (price === null) err = 'צריך מחיר';
+else if (sale !== null && sale >= price) err = 'המבצע חייב להיות נמוך מהמחיר';
+var changes = ['name', 'price', 'sale', 'available', 'desc', 'size', 'shareUrl'].filter(function (k) { return d[k] !== o[k]; }).length + (d.cats.join() !== (o.cats || []).join() ? 1 : 0) + (d.photos.join() !== (o.photos || []).join() ? 1 : 0) + ((d.labels || []).join('|') !== (o.labels || []).join('|') ? 1 : 0);
+var isNew = !d.id, canSave = changes > 0 && !err;
+Object.assign(v, {
+draft: d, notAvailable: !d.available, isPlantDraft: ek === 'plants',
+namePh: ek === 'plants' ? 'שם הצמח' : 'שם הפריט',
+linkText: ek === 'plants' ? 'orstinyverse.web.app/catalog/' + slugify(d.name) : 'מוצג בקטלוג תחת "שונות", בלי דף משלו', linkDir: ek === 'plants' ? 'ltr' : 'rtl',
+onBg: d.available ? '#2d4a35' : 'transparent', onFg: d.available ? '#f4f1e6' : '#1f3327', onFw: d.available ? '700' : '400',
+offBg: !d.available ? '#6b6150' : 'transparent', offFg: !d.available ? '#fff' : '#1f3327', offFw: !d.available ? '700' : '400',
+discount: sale !== null && price && sale < price ? '‎-' + Math.round((1 - sale / price) * 100) + '%' : '',
+saleBorder: sale !== null ? '1.5px solid #b5562f' : '0.5px solid #d9dfcd',
+hasError: !!err && changes > 0, errorText: err,
+catChips: s.cats.map(function (c) { var on = d.cats.indexOf(c.id) >= 0; return Object.assign({}, on ? ON : OFF, { label: on ? c.name + ' ✓' : c.name, pressed: on ? 'true' : 'false', toggle: function () { self.setDraft({ cats: on ? d.cats.filter(function (x) { return x !== c.id; }) : d.cats.concat([c.id]) }); } }); }),
+canDelete: !isNew, showSaveBar: true,
+saveLabel: err && changes ? err : changes ? changes + ' שינויים לא שמורים' : (isNew ? 'פריט חדש · מלאו שם ומחיר' : 'אין שינויים'),
+saveDisabled: !canSave, saveBg: canSave ? '#f4f1e6' : 'rgba(244,241,230,0.25)', saveFg: canSave ? '#1f3327' : 'rgba(244,241,230,0.6)',
+onName: function (e) { self.setDraft({ name: e.target.value }); },
+onPrice: function (e) { self.setDraft({ price: e.target.value.replace(/\D/g, '') }); },
+onSale: function (e) { self.setDraft({ sale: e.target.value.replace(/\D/g, '') }); },
+onDesc: function (e) { self.setDraft({ desc: e.target.value }); },
+onSize: function (e) { self.setDraft({ size: e.target.value }); },
+onShare: function (e) { self.setDraft({ shareUrl: e.target.value }); },
+setAvailOn: function () { self.setDraft({ available: true }); }, setAvailOff: function () { self.setDraft({ available: false }); },
+closeHero: function () { if (changes > 0) self.setState({ confirmLeave: true }); else self.go(ek); },
+save: function () {
+if (!canSave) return;
+var p = clone(d), list = s.items[ek];
+list = isNew ? [Object.assign(p, { id: 'i' + Date.now() })].concat(list) : list.map(function (x) { return x.id === p.id ? p : x; });
+self.setItems(ek, list);
+self.setState({ screen: ek, draft: null, photosOpen: false });
+self.flash(isNew ? 'נוסף · האתר עודכן' : 'נשמר · האתר עודכן');
+},
+askDelete: function () { self.setState({ confirmDelete: true }); }, cancelDelete: function () { self.setState({ confirmDelete: false }); },
+doDelete: function () { self.setState({ screen: ek, draft: null, confirmDelete: false }); self.removeItem(ek, d); }
+});
+}
+
+if (s.sd && s.pd && ['wa', 'catalog', 'about', 'pickup'].indexOf(s.screen) >= 0) {
+var sd = s.sd, pd = s.pd;
+var nChanges = Object.keys(sd).filter(function (k) { return JSON.stringify(sd[k]) !== JSON.stringify(s.site[k]); }).length + (JSON.stringify(pd) !== JSON.stringify(s.pickup) ? 1 : 0);
+var sf = {};
+Object.keys(sd).forEach(function (k) { sf[k] = function (e) { var nn = Object.assign({}, self.state.sd); nn[k] = e.target.value; self.setState({ sd: nn }); }; });
+var digits = sd.phone.replace(/\D/g, ''); if (digits.charAt(0) === '0') digits = '972' + digits.slice(1);
+var catBtnEmpty = !sd.aboutCatalogButton.trim();
+Object.assign(v, {
+subTitle: { wa: 'וואטסאפ', catalog: 'הקטלוג', pickup: 'איסוף' }[s.screen] || '',
+subHint: { wa: 'המספר משמש את כל כפתורי הוואטסאפ ואת שליחת ההזמנה.', catalog: 'מוצג בראש עמוד הקטלוג.', pickup: 'אפשרות בלי כותרת לא תוצג באתר.' }[s.screen] || '',
+sd: sd, pd: pd, sf: sf,
+pf: { title: function (e) { var val = e.target.value; self.setPd(function (x) { x.title = val; }); } },
+showSaveBar: true,
+saveLabel: nChanges ? nChanges + ' שינויים לא שמורים' : 'אין שינויים',
+saveDisabled: !nChanges, saveBg: nChanges ? '#f4f1e6' : 'rgba(244,241,230,0.25)', saveFg: nChanges ? '#1f3327' : 'rgba(244,241,230,0.6)',
+save: function () { if (!nChanges) return; self.setState({ site: clone(sd), pickup: clone(pd), screen: 'site', photosOpen: false }); self.flash('נשמר · האתר עודכן'); },
+closeHero: function () { if (nChanges > 0) self.setState({ confirmLeave: true }); else self.go('site'); },
+backToSite: function () { if (nChanges > 0) self.setState({ confirmLeave: true }); else self.go('site'); },
+waLink: digits ? 'wa.me/' + digits : 'אין מספר: הכפתורים מוסתרים',
+orderPreview: (sd.orderGreeting ? sd.orderGreeting + '\n' : '') + '• Labisia sp riau\n• Cadetia funiformis',
+catBtnBg: catBtnEmpty ? '#fbefe9' : 'transparent', catBtnColor: catBtnEmpty ? '#9a4526' : '#1f3327', catBtnLabel: catBtnEmpty ? 'לקטלוג · ריק' : 'לקטלוג',
+addOption: function () { self.setPd(function (x) { x.options.push({ title: '', subtitle: '' }); }); },
+options: pd.options.map(function (op, i) { return { title: op.title, subtitle: op.subtitle, pos: i + 1, first: i === 0, upOp: i === 0 ? '0.3' : '1', border: i === pd.options.length - 1 ? '0' : '0.5px solid #d9dfcd',
+onTitle: function (e) { var val = e.target.value; self.setPd(function (x) { x.options[i].title = val; }); },
+onSub: function (e) { var val = e.target.value; self.setPd(function (x) { x.options[i].subtitle = val; }); },
+up: function () { if (i > 0) self.setPd(function (x) { var t = x.options[i]; x.options[i] = x.options[i - 1]; x.options[i - 1] = t; }); },
+remove: function () { self.setPd(function (x) { x.options.splice(i, 1); }); } }; })
+});
+}
+return v;
+}
+}
+</script>
+</body>
+</html>
