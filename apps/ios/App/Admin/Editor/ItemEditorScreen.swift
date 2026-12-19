@@ -21,6 +21,7 @@ struct ItemEditorScreen: View {
                 model: model,
                 categories: categories,
                 savingEnabled: services.writer != nil,
+                deleter: services.itemDeleter,
                 imageURL: services.imageURL,
                 onSaved: onSaved
             )
@@ -42,30 +43,41 @@ struct ItemEditorScreen: View {
             guard let record = items.first(where: { $0.id == id }) else { return nil }
             return PlantEditorModel(
                 plantId: record.id, kind: kind, draft: record.draft, originalSlug: record.slug,
-                takenSlugs: taken, knownCategoryIds: known, writer: writer
+                takenSlugs: taken, knownCategoryIds: known, uploader: services.uploader,
+                imageDeleter: services.imageDeleter,
+                protectedImagePaths: snapshot.imagePathsInUse(excludingItemId: record.id), writer: writer
             )
         case let .new(kind):
             return PlantEditorModel(
                 plantId: services.newItemID(kind), kind: kind,
                 draft: PlantDraft(name: "", categoryIds: [], price: 0),
-                originalSlug: nil, takenSlugs: taken, knownCategoryIds: known, writer: writer
+                originalSlug: nil, takenSlugs: taken, knownCategoryIds: known, uploader: services.uploader,
+                imageDeleter: services.imageDeleter,
+                protectedImagePaths: snapshot.imagePathsInUse(excludingItemId: nil), writer: writer
             )
         }
     }
 }
 
 /// Plant and misc edit page (one shared screen), pushed full screen without the tab bar.
-/// Photos sheet and delete come in later steps (HANDOFF steps 3 and 4).
+/// Delete comes in step 4.
 struct ItemEditorView: View {
     @Bindable var model: PlantEditorModel
     let categories: [PlantCategory]
     let savingEnabled: Bool
+    /// Nil while saving is off.
+    let deleter: (any ItemDeleting)?
     let imageURL: (String) -> URL?
     let onSaved: () async -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var showLeaveDialog = false
-    @State private var photoIndex = 0
+    @State private var showPhotos = false
+    @State private var showDeleteDialog = false
+    @State private var isDeleting = false
+    @State private var deleteError: String?
+    /// Decoded previews of photos picked in this session, by their future Storage path.
+    @State private var localImages: [String: UIImage] = [:]
     /// Text of the two price fields. Kept as typed; the draft gets whole shekels on every change.
     @State private var priceInput: String
     @State private var saleInput: String
@@ -74,12 +86,14 @@ struct ItemEditorView: View {
         model: PlantEditorModel,
         categories: [PlantCategory],
         savingEnabled: Bool,
+        deleter: (any ItemDeleting)?,
         imageURL: @escaping (String) -> URL?,
         onSaved: @escaping () async -> Void
     ) {
         _model = Bindable(model)
         self.categories = categories
         self.savingEnabled = savingEnabled
+        self.deleter = deleter
         self.imageURL = imageURL
         self.onSaved = onSaved
         _priceInput = State(initialValue: model.draft.price > 0 ? String(model.draft.price) : "")
@@ -119,11 +133,26 @@ struct ItemEditorView: View {
                 .accessibilityLabel(model.hasChanges ? "סגירה בלי לשמור" : "סגירה")
             }
         }
-        .confirmationDialog("לצאת בלי לשמור?", isPresented: $showLeaveDialog, titleVisibility: .visible) {
-            Button("יציאה בלי לשמור", role: .destructive) { dismiss() }
-            Button("המשך עריכה", role: .cancel) {}
+        .leaveDialog(isPresented: $showLeaveDialog) { dismiss() }
+        .confirmationDialog("מחיקת פריט", isPresented: $showDeleteDialog, titleVisibility: .hidden) {
+            Button("מחיקה", role: .destructive) { Task { await deleteItem() } }
+            Button("ביטול", role: .cancel) {}
         } message: {
-            Text("השינויים שעשית לא יישמרו ולא יעלו לאתר.")
+            Text("הפריט יוסר מהקטלוג ומהאתר.")
+        }
+        .sheet(isPresented: $showPhotos) {
+            PhotosSheet(
+                images: model.draft.images, showLabels: true, canAdd: model.canAddPhoto,
+                hint: "הכוכב מסמן את התמונה הראשית: היא מוצגת בשורה, בכרטיס ובראש דף הצמח. התווית מופיעה על התמונה כשהיא מוצגת. עד \(PhotoList.maxPhotos) תמונות.",
+                localImages: $localImages, imageURL: imageURL,
+                setLabel: { model.setLabel($1, at: $0) },
+                makePrimary: { model.makePrimaryPhoto(at: $0) },
+                remove: { model.removePhoto(at: $0) },
+                add: { model.addPhoto(jpegData: $0) },
+                lastPath: { model.draft.images.last?.storagePath }
+            )
+            .presentationDetents([.medium, .large])
+            .presentationBackground(AdminColor.paper)
         }
         .environment(\.font, AdminFont.regular(16))
         // An empty price is 0, which validation reports as "צריך מחיר". An empty sale means no sale.
@@ -142,37 +171,10 @@ struct ItemEditorView: View {
     // MARK: Hero
 
     private var hero: some View {
-        let images = model.draft.images
-        return ZStack(alignment: .bottomTrailing) {
-            AdminColor.track
-            if images.isEmpty {
-                Image(systemName: "photo")
-                    .font(.system(size: 44))
-                    .foregroundStyle(AdminColor.moss.opacity(0.5))
-                    .accessibilityHidden(true)
-            } else {
-                TabView(selection: $photoIndex) {
-                    ForEach(Array(images.enumerated()), id: \.offset) { index, image in
-                        ItemThumbnailFill(url: imageURL(image.storagePath))
-                            .tag(index)
-                            .accessibilityLabel("תמונה \(index + 1) מתוך \(images.count)")
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: images.count > 1 ? .always : .never))
-                if images.indices.contains(photoIndex), !images[photoIndex].label.isEmpty {
-                    Text(images[photoIndex].label)
-                        .font(AdminFont.bold(13, relativeTo: .footnote))
-                        .foregroundStyle(AdminColor.ink)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(AdminColor.card.opacity(0.94), in: Capsule())
-                        .padding(.trailing, 14)
-                        .padding(.bottom, 42)
-                }
-            }
-        }
-        .frame(height: 300)
-        .clipped()
+        PhotoHero(
+            images: model.draft.images, localImages: localImages, imageURL: imageURL,
+            showLabels: true, onOpenPhotos: { showPhotos = true }
+        )
     }
 
     // MARK: Fields
@@ -217,6 +219,30 @@ struct ItemEditorView: View {
             .padding(.top, 18)
             .padding(.bottom, 8)
             WebsitePreviewCard(draft: model.draft)
+            if !model.isNew {
+                Button(role: .destructive) {
+                    if deleter == nil {
+                        deleteError = AdminNotice.deletingOff
+                    } else {
+                        showDeleteDialog = true
+                    }
+                } label: {
+                    Text("מחיקת הפריט")
+                        .font(AdminFont.regular(16))
+                        .foregroundStyle(AdminColor.destructive)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 44)
+                }
+                .disabled(isDeleting)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 18)
+                if let deleteError {
+                    Text(deleteError)
+                        .font(AdminFont.bold(13, relativeTo: .footnote))
+                        .foregroundStyle(AdminColor.destructive)
+                        .frame(maxWidth: .infinity)
+                }
+            }
         }
     }
 
@@ -371,48 +397,18 @@ struct ItemEditorView: View {
     // MARK: Save bar
 
     private var saveBar: some View {
-        HStack(spacing: 10) {
-            Text(saveLabel)
-                .font(AdminFont.regular(15))
-                .foregroundStyle(AdminColor.sage)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                Task { await save() }
-            } label: {
-                Group {
-                    if model.isSaving {
-                        ProgressView().tint(AdminColor.ink)
-                    } else {
-                        Text("שמירה").font(AdminFont.bold(16))
-                    }
-                }
-                .foregroundStyle(saveEnabled ? AdminColor.ink : AdminColor.sage.opacity(0.6))
-                .padding(.horizontal, 22)
-                .frame(minHeight: 44)
-                .background(saveEnabled ? AdminColor.sage : AdminColor.moss, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(!saveEnabled)
+        EditorSaveBar(label: saveLabel, isEnabled: saveEnabled, isSaving: model.isSaving) {
+            Task { await save() }
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 8)
-        .frame(height: 60)
-        .background(AdminColor.ink, in: Capsule())
-        .shadow(color: AdminColor.ink.opacity(0.3), radius: 15, y: 10)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .accessibilityElement(children: .contain)
     }
 
     private var saveEnabled: Bool { savingEnabled && model.canSave }
 
     /// Error after a failed save, then the first validation issue, then the change count.
     private var saveLabel: String {
-        if let error = model.errorMessage { return error }
+        if let error = model.errorMessage { return AdminNotice.withDetail(error, model.errorDetail) }
         if let issue = visibleIssue { return issue.message }
-        if !savingEnabled && model.hasChanges { return "השמירה כבויה בגרסה הזאת" }
+        if !savingEnabled && model.hasChanges { return AdminNotice.savingOff }
         if model.hasChanges { return "\(model.changeCount) שינויים לא שמורים" }
         return model.isNew ? "פריט חדש · מלאו שם ומחיר" : "אין שינויים"
     }
@@ -427,6 +423,22 @@ struct ItemEditorView: View {
         if await model.save() {
             await onSaved()
             dismiss()
+        }
+    }
+
+    private func deleteItem() async {
+        guard let deleter else { return }
+        isDeleting = true
+        deleteError = nil
+        defer { isDeleting = false }
+        do {
+            try await deleter.delete(id: model.plantId, kind: model.kind, slug: model.slug)
+            // After the document is gone. A file that cannot be deleted is only a leftover.
+            await model.deleteStoredImages()
+            await onSaved()
+            dismiss()
+        } catch {
+            deleteError = AdminNotice.withDetail("המחיקה לא הצליחה. נסה שוב כשיש חיבור.", ErrorDetail.text(error))
         }
     }
 
@@ -459,16 +471,24 @@ private extension Character {
 }
 
 /// Fills its frame with a Storage photo.
-private struct ItemThumbnailFill: View {
+struct ItemThumbnailFill: View {
     let url: URL?
+    /// A photo picked in this session, not uploaded yet.
+    var local: UIImage?
 
     var body: some View {
         GeometryReader { proxy in
-            AsyncImage(url: url) { phase in
-                if let image = phase.image {
-                    image.resizable().scaledToFill()
+            Group {
+                if let local {
+                    Image(uiImage: local).resizable().scaledToFill()
                 } else {
-                    AdminColor.track
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image {
+                            image.resizable().scaledToFill()
+                        } else {
+                            AdminColor.track
+                        }
+                    }
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)

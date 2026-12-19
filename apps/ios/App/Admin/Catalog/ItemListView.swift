@@ -2,8 +2,8 @@ import SwiftUI
 import AdminDomain
 
 /// Plants list and misc list: same screen, misc has no category chips.
-/// Swipe actions and drag-to-reorder are not here yet: they need writers that do not exist
-/// (design/HANDOFF.md, gaps 3 to 5).
+/// Swipe actions: availability and delete (with undo). Drag-to-reorder is not built: items sort by name
+/// (owner's decision, HANDOFF gap 3).
 struct ItemListView: View {
     let kind: CatalogItemKind
     let snapshot: CatalogSnapshot
@@ -13,6 +13,26 @@ struct ItemListView: View {
     @State private var query = ""
     @State private var categoryFilter: String?
     @State private var path: [EditorRoute] = []
+    @State private var queue: DeletionQueue
+    @State private var notice: String?
+
+    init(kind: CatalogItemKind, snapshot: CatalogSnapshot, services: CatalogServices, reload: @escaping () async -> Void) {
+        self.kind = kind
+        self.snapshot = snapshot
+        self.services = services
+        self.reload = reload
+        _queue = State(initialValue: DeletionQueue(
+            perform: { entry in
+                guard let deleter = services.itemDeleter else { throw ItemListError.savingOff }
+                try await deleter.delete(id: entry.id, kind: entry.kind, slug: entry.slug)
+                // After the document is gone. A file that cannot be deleted is only a leftover.
+                if let imageDeleter = services.imageDeleter, !entry.imagePaths.isEmpty {
+                    _ = await ImageCleanup.delete(entry.imagePaths, using: imageDeleter)
+                }
+            },
+            onCommitted: { await reload() }
+        ))
+    }
 
     private var items: [PlantRecord] { kind == .plant ? snapshot.plants : snapshot.misc }
     private var title: String { kind == .plant ? "צמחים" : "שונות" }
@@ -23,6 +43,7 @@ struct ItemListView: View {
     var body: some View {
         NavigationStack(path: $path) {
             let visible = CatalogListing.visible(items, categoryId: categoryFilter, query: query)
+                .filter { !queue.hiddenIds.contains($0.id) }
             List {
                 Section {
                     ForEach(visible, id: \.id) { item in
@@ -67,7 +88,24 @@ struct ItemListView: View {
                     categoryFilter = nil
                 }
             }
+            .toast(toastView)
+            .task(id: notice) {
+                guard notice != nil else { return }
+                try? await Task.sleep(for: .seconds(3))
+                notice = nil
+            }
         }
+    }
+
+    /// The undo toast of a pending delete wins; otherwise a short notice or the last delete error.
+    private var toastView: ToastBar? {
+        if let entry = queue.toast {
+            return ToastBar(text: "\"\(entry.name)\" נמחק", actionTitle: "ביטול") { queue.undo() }
+        }
+        if let message = notice ?? queue.errorMessage.map({ AdminNotice.withDetail($0, queue.errorDetail) }) {
+            return ToastBar(text: message)
+        }
+        return nil
     }
 
     private var emptyText: String {
@@ -108,6 +146,20 @@ struct ItemListView: View {
         Group {
             if services.canEdit {
                 NavigationLink(value: EditorRoute.existing(kind, id: item.id)) { content }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            requestDelete(item)
+                        } label: {
+                            Label("מחיקה", systemImage: "trash")
+                        }
+                        .tint(AdminColor.destructive)
+                        Button {
+                            toggleAvailability(item)
+                        } label: {
+                            Label(item.available ? "לא זמין" : "זמין", systemImage: item.available ? "nosign" : "checkmark.circle")
+                        }
+                        .tint(AdminColor.unavailableText)
+                    }
             } else {
                 content
             }
@@ -116,6 +168,45 @@ struct ItemListView: View {
         .listRowSeparatorTint(AdminColor.separator)
         .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 14))
     }
+
+    // MARK: Actions
+
+    private func requestDelete(_ item: PlantRecord) {
+        guard services.itemDeleter != nil else {
+            notice = AdminNotice.deletingOff
+            return
+        }
+        let files = ImageCleanup.removable(
+            old: item.images.map(\.storagePath), kept: [],
+            protected: snapshot.imagePathsInUse(excludingItemId: item.id)
+        )
+        queue.request(DeletionQueue.Entry(id: item.id, name: item.name, kind: kind, slug: item.slug, imagePaths: files))
+    }
+
+    /// Rewrites the item with the opposite availability, through the same writer as the editor.
+    private func toggleAvailability(_ item: PlantRecord) {
+        guard let writer = services.writer else {
+            notice = AdminNotice.savingOff
+            return
+        }
+        var draft = item.draft
+        draft.available.toggle()
+        let write = PlantWrite(id: item.id, kind: kind, slug: item.slug, previousSlug: item.slug, draft: draft)
+        let message = draft.available ? "סומן כזמין · האתר עודכן" : "סומן כלא זמין · האתר עודכן"
+        Task {
+            do {
+                try await writer.write(write)
+                notice = message
+                await reload()
+            } catch {
+                notice = AdminNotice.withDetail("השינוי לא נשמר. נסה שוב כשיש חיבור.", ErrorDetail.text(error))
+            }
+        }
+    }
+}
+
+private enum ItemListError: Error {
+    case savingOff
 }
 
 /// One row: 64 pt photo, name, price with status tag, meta line.
