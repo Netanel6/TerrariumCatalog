@@ -42,9 +42,10 @@ let existing;
 try {
   existing = await request(action === 'stop' ? `stop:${mode}` : 'status');
 } catch (error) {
-  if (!['ENOENT', 'ECONNREFUSED'].includes(error.code)) throw error;
-  // A refused Unix socket remains after a hard crash. No PID is ever killed.
-  if (error.code === 'ECONNREFUSED')
+  if (!['ENOENT', 'ECONNREFUSED', 'ENOTSOCK'].includes(error.code)) throw error;
+  // A refused Unix socket remains after a hard crash (macOS reports a leftover
+  // non-socket file as ENOTSOCK). No PID is ever killed.
+  if (error.code === 'ECONNREFUSED' || error.code === 'ENOTSOCK')
     await unlink(socketPath).catch((error) => {
       if (error.code !== 'ENOENT') throw error;
     });

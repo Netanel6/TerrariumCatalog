@@ -1,7 +1,15 @@
 // @vitest-environment node
 import { execFile, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import {
+  access,
+  cp,
+  mkdir,
+  mkdtemp,
+  realpath,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -103,7 +111,12 @@ function startServer(mode) {
 }
 
 beforeEach(async () => {
-  tmp = await mkdtemp(path.join(os.tmpdir(), 'server-script-'));
+  // Real path, because the server hashes the resolved root (macOS tmp is a symlink). A short
+  // base keeps the Unix socket path under the macOS 104-byte limit.
+  const base = await realpath(
+    process.platform === 'darwin' ? '/tmp' : os.tmpdir(),
+  );
+  tmp = await mkdtemp(path.join(base, 'srv-'));
   root = path.join(tmp, 'app');
   await mkdir(path.join(root, 'scripts'), { recursive: true });
   await mkdir(path.join(root, 'node_modules/next/dist/bin'), {

@@ -6,6 +6,7 @@ import {
   writeFile,
   access,
   lstat,
+  realpath,
 } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,19 @@ if (!destinationArg)
   throw new Error(
     'Usage: npm run starter:copy -- ../my-project [package-name]',
   );
-const destination = path.resolve(destinationArg);
+// Resolve symlinks in the nearest existing ancestor (macOS: /var -> /private/var), so the
+// outside-the-starter check compares real paths.
+async function resolveReal(target) {
+  try {
+    return await realpath(target);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    const parent = path.dirname(target);
+    if (parent === target) return target;
+    return path.join(await resolveReal(parent), path.basename(target));
+  }
+}
+const destination = await resolveReal(path.resolve(destinationArg));
 const name =
   process.argv[3] ??
   path.basename(destination).toLowerCase().replaceAll(' ', '-');

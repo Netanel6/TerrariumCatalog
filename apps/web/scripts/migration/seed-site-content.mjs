@@ -1,8 +1,17 @@
 // Adds the About and Pickup fields to siteSettings/landingPage. Dry run by default.
-// Usage: ACCESS_TOKEN=$(gcloud auth print-access-token) node scripts/migration/seed-site-content.mjs --apply
+// Usage: node scripts/migration/seed-site-content.mjs --project dev|prod            (dry run)
+//        ACCESS_TOKEN=$(gcloud auth print-access-token) node scripts/migration/seed-site-content.mjs --project dev|prod --apply
+// --project is required; there is no default, so a write never targets a project by accident.
 // Writes only these fields; every other field in the document is left alone.
 
-const PROJECT = 'orstinyverse';
+const PROJECTS = { dev: 'orstinyverse-dev', prod: 'orstinyverse' };
+const flagIndex = process.argv.indexOf('--project');
+const projectName = flagIndex === -1 ? undefined : process.argv[flagIndex + 1];
+if (!Object.hasOwn(PROJECTS, projectName ?? '')) {
+  console.error('--project dev|prod is required (no default).');
+  process.exit(2);
+}
+const PROJECT = PROJECTS[projectName];
 const DOC = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/siteSettings/landingPage`;
 
 const str = (value) => ({ stringValue: value });
@@ -58,6 +67,7 @@ const mask = names
   .map((n) => `updateMask.fieldPaths=${encodeURIComponent(n)}`)
   .join('&');
 
+console.log(`Target project: ${PROJECT} (${projectName})`);
 if (!apply) {
   console.log('Dry run. Would write:', names.join(', '));
   console.log(JSON.stringify(fields, null, 2));
