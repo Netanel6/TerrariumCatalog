@@ -1,0 +1,49 @@
+# Production web release. Manual start (or a v* tag), and the `production` environment
+# requires the owner's approval before the job runs. Builds with NEXT_PUBLIC_APP_ENV=prod.
+name: Release web to production
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-prod
+  cancel-in-progress: false
+jobs:
+  release:
+    # A manual run must start from main; a tag run starts from the tag.
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/web/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm install --global npm@11.13.0
+      - run: npm ci
+      # Checks run without the prod variable so the tests see the default (dev) selection.
+      - run: npm run check
+        env:
+          DATA_MODE: demo
+      - run: npm run build:prod
+      - name: Build is for production and holds no dev project id
+        run: |
+          ! grep -rq "orstinyverse-dev" out
+          grep -rq "orstinyverse\.firebasestorage\.app" out
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE }}
+          channelId: live
+          entryPoint: apps/web
+          projectId: orstinyverse

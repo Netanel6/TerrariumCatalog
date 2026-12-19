@@ -143,7 +143,7 @@ Note: the iOS admin code (`FirebaseBootstrap`, the editors) is on the `ios-admin
 
 - `firebase-hosting-pull-request.yml`: `NEXT_PUBLIC_APP_ENV=dev`, `projectId: orstinyverse-dev`, dev secret.
 - `firebase-hosting-merge.yml`: deploys to **dev live** (`NEXT_PUBLIC_APP_ENV=dev`), with the dev project and secret.
-- New `firebase-hosting-release.yml`: `workflow_dispatch` or `v*` tag, GitHub Environment `production` with required reviewers. Builds with `NEXT_PUBLIC_APP_ENV=prod` and deploys to `orstinyverse` live. A post-deploy check confirms the live bundle has the prod project id and not the dev id.
+- New `firebase-hosting-release.yml`: `workflow_dispatch` or `v*` tag, GitHub Environment `production` with required reviewers. Builds with `NEXT_PUBLIC_APP_ENV=prod` and deploys to `orstinyverse` live. Before deploying, the job checks the built `out/` has the prod bucket and no dev project id (a post-deploy check of the live site was not built).
 - `web-quality.yml`: no change (demo mode and emulators).
 - Rules deploy stays manual, in order: dev first (`-P dev`), then prod (`-P prod`) after the check.
 
@@ -168,7 +168,7 @@ Note: the iOS admin code (`FirebaseBootstrap`, the editors) is on the `ios-admin
 | # | Risk | Likelihood / impact | Mitigation |
 | --- | --- | --- | --- |
 | R1 | A dev build connects to prod and writes real data | Low / high (two projects; a wrong config is still possible) | Default = dev on web; AC9 check on iOS; prod writes behind a flag; DEV badge |
-| R2 | A prod release is built with dev config, or dev config reaches the live site | Low / high | Explicit `APP_ENV=prod` in the release job only; post-deploy bundle check; prod deploy only by manual, reviewed release |
+| R2 | A prod release is built with dev config, or dev config reaches the live site | Low / high | Explicit `APP_ENV=prod` in the release job only; pre-deploy check of the built output; prod deploy only by manual, reviewed release |
 | R3 | An accidental write to prod during the copy | Low / high | Only `export` and `cp` **from** prod; every command with an explicit project id; read-only role on prod if possible |
 | R4 | Different Firestore region in dev (cannot be changed) | Low / medium | Check prod's location first, then create dev in the same one |
 | R5 | Cost: Blaze in dev, export/import, Storage egress | Low / low | Small data; budget alert; delete export files after the copy |
@@ -191,20 +191,32 @@ Note: the iOS admin code (`FirebaseBootstrap`, the editors) is on the `ios-admin
 
 Closed in this design:
 - Region: prod Firestore is `europe-west1` (Standard edition) and the prod Storage bucket is `europe-west1` (region type). Dev uses `europe-west1`, so the US/EU question is closed by the facts.
-- Prod Storage, read only: about 47 MB and 57 files (8 under `landing/`, 49 under `plants/`). The exact count and checksums are checked in AC2.
+- Prod Storage, read only: 30 files, 46,568,727 bytes (corrected in P1; the earlier "57 files" count came from a listing that included folder and header lines).
 - Two projects, dev is a mirror (D1). `main` deploys to dev only (D7). `ios-admin-photos-sheet` is merged at the start of P4.
 
 ## Implementation phases (proposed)
 
 - [x] **P0 – provisioning (owner in console + me for steps 6–10, 2026-12-19):** project, Blaze and budget, Firestore in the prod region, Storage, Auth, Hosting, app registrations, key restrictions, CI secret. *Verification:* AC1 (see the verification log for the deviations).
 - [ ] **P1 – mirror copy and rules:** export/import, Storage copy, rules deploy to dev, dev admin account and claim. *Verification:* AC2, AC3.
-- [ ] **P2 – web config and scripts:** `selectFirebaseConfig`, tests, `.firebaserc` targets, `--project` in scripts. *Verification:* `npm run check`, `npm run test:rules`, AC4, AC10, and a browser-pane check that requests go to dev.
-- [ ] **P3 – CI:** PR and merge → dev only; the release job for prod with the reviewer gate. *Verification:* AC6 on a test PR (you approve the push); AC5 on a release you approve.
-- [ ] **P4 – iOS:** merge `ios-admin-photos-sheet` first; configurations, schemes, bootstrap with the project check, write flag per environment, links, DEV badge. *Verification:* `swift test`, simulator builds for both schemes, AC7–AC9.
+- [x] **P2 – web config and scripts:** `selectFirebaseConfig`, tests, `.firebaserc` targets, `--project` in scripts. *Verification:* `npm run check`, `npm run test:rules`, AC4, AC10, and a browser-pane check that requests go to dev.
+- [~] **P3 – CI (written 2026-12-19; not yet proven by a real run):** PR and merge → dev only; the release job for prod with the reviewer gate. *Verification:* AC6 on a test PR (you approve the push); AC5 on a release you approve.
+- [x] **P4 – iOS (code on `main`; signed-in write in Dev not verified):** merge `ios-admin-photos-sheet` first; configurations, schemes, bootstrap with the project check, write flag per environment, links, DEV badge. *Verification:* `swift test`, simulator builds for both schemes, AC7–AC9.
 - [ ] **P5 – docs and skills.** *Verification:* AC11, `npm run docs:check`.
 
 ## Verification log
 
+- 2026-12-19, P3 CI written (not yet run in GitHub Actions): `firebase-hosting-merge.yml` and `firebase-hosting-pull-request.yml` now build with `NEXT_PUBLIC_APP_ENV=dev`, use the dev service account secret and deploy to `orstinyverse-dev` (merge = live channel, PR = preview). New `firebase-hosting-release.yml`: `workflow_dispatch` (from `main`) or `v*` tag, GitHub Environment `production`, runs `npm run check`, then `npm run build:prod`, asserts `out/` has the prod bucket and no `orstinyverse-dev`, and deploys to `orstinyverse` live with the prod secret. The `production` environment was created in the repository with the owner as the required reviewer (self-review allowed, since the owner is the only reviewer). Checked locally on the merged web code: `build:prod` output has 0 files with the dev id and 1 with the prod bucket; a dev build has the dev id. A dev build also still contains the prod config (known), so the dev job asserts only the dev id. **Not done:** the iOS TestFlight release path, and PR previews: the dev browser API key allows only the dev hosting domains and `localhost`, so a preview URL (`orstinyverse-dev--<channel>-<hash>.web.app`) will be rejected by it until the owner decides how to allow it.
+- 2026-12-19, P2 and P4 status as reported by the fork sessions (not re-run by the main session; the diff stat and commit list were checked):
+  - Web (`feature/env-web-53a6c0`, fast-forwarded into **local** `main` at `742f79c`, not pushed): `selectFirebaseConfig`, `.firebaserc` dev/prod without `default`, `seed-site-content.mjs --project`, `build:prod`, `deploy:rules:dev|prod`, `.env.example`. Two things beyond the P2 brief: a DEV banner (`DevBanner.tsx`, which the owner had not yet decided) and macOS fixes to `scripts/copy-starter.mjs`, `scripts/server.mjs` and `tests/scripts/server.test.mjs` (the 8 failing `tests/scripts` tests). Reported: `npm run check` 236/236 plus build, `docs:check`, `test:rules` 17/17, `build:prod` has no dev ids and no banner, dev server requests only to `orstinyverse-dev` (AC4). Not verified by the session: Linux/CI for the scripts tests, the banner on mobile, the `deploy:rules` scripts.
+  - iOS: commit `b0f3216` is already on `origin/main`. Reported: `swift test` 95/95, both schemes build and launch, AC9 fails closed. Not verified: a signed-in write in Dev.
+- 2026-12-19, P1 mirror copy (owner approved the start of P1). Prod was only read; every write went to `orstinyverse-dev`.
+  - Method: a one-off Node script (kept in the session scratchpad, not in the repo) instead of managed export/import, which is the D5 fallback. Reason: export needs a bucket and cross-project IAM for prod's service agent, and the data is small (38 documents). The script reads prod with the owner's `gcloud` token, refuses any `referenceValue` (none found) and only writes to URLs of the dev project. A dry run came first and matched the prod counts.
+  - Firestore: prod `plants` 24, `misc` 5, `categories` 7, `siteSettings` 1, `slugIndex` 1, `pickup` 0 (38 documents). All 38 were written to dev and then compared field by field (key order ignored): all collections equal (AC2). The first comparison reported differences only because of map key order; the second, order independent, found none.
+  - Storage: `landing/` and `plants/` copied from the prod bucket to the dev bucket (`gcloud storage cp`). 30 of 30 objects match by name, size, crc32c and content type. All 30 `storagePath`-like values found in the documents exist in the dev bucket.
+  - Rules (AC3, first part): the rules currently released in prod and in dev, for both Firestore and Storage, are identical to `apps/web/firestore.rules` and `apps/web/storage.rules` (compared through the Firebase Rules API).
+  - Dev admin accounts: the owner created two email/password users in the dev console, and I set the custom claim `admin: true` on both through the Identity Toolkit admin API (read back: both `{"admin":true}`), so dev matches prod's two admins. The owner confirmed the second user is an admin like the first. Passwords were not used and are not recorded here. A claim applies to a token only after a fresh sign-in.
+  - Not done: a signed-in write test in dev (AC3 second part, AC7). The owner decided no test is needed for now; it stays unverified.
+  - Not verified: whether the site renders correctly from dev in a browser (needs a dev build, P2 branch) and that images load by URL from the dev bucket.
 - 2026-12-19, P1 step 1 (owner approved the Storage region exception and the start of P1): `firebase deploy --only firestore:rules,storage --project orstinyverse-dev` from `apps/web` on `main`; both rules files compiled and were released to `orstinyverse-dev` only. Anonymous probes against dev: read of `plants` 200, read of an unlisted collection 403, write to `plants/rulesprobe` 403 (the document does not exist afterwards, 404), Storage upload 403. This closes the test-mode exposure. Not yet done: byte-identical comparison with the files deployed to prod (AC3), the dev admin account and claim.
 - 2026-12-19, P0 (read-only checks with `gcloud` and `firebase`, then the writes below on `orstinyverse-dev` only; prod was not touched):
   - Verified: project `orstinyverse-dev` is ACTIVE with billing on. Firestore `(default)` is `europe-west1`, Native, Standard. Hosting site `orstinyverse-dev` (`https://orstinyverse-dev.web.app`) exists.
