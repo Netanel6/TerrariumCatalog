@@ -46,9 +46,16 @@ struct FirestoreCatalogReader: AdminCatalogReading, @unchecked Sendable {
     }
 }
 
-/// Saves a plant and its slug reservation in one transaction.
+/// Saves a plant or misc item and its slug reservation in one transaction.
 struct FirestorePlantWriter: PlantWriting, @unchecked Sendable {
     let db: Firestore
+
+    static func collection(for kind: CatalogItemKind) -> String {
+        switch kind {
+        case .plant: "plants"
+        case .misc: "misc"
+        }
+    }
 
     /// Thrown when another plant already holds the slug.
     enum WriteError: Error, Equatable {
@@ -58,11 +65,11 @@ struct FirestorePlantWriter: PlantWriting, @unchecked Sendable {
     private static let slugTakenDomain = "FirestorePlantWriter.slugTaken"
 
     func write(_ write: PlantWrite) async throws {
-        let plantRef = db.collection("plants").document(write.id)
+        let plantRef = db.collection(Self.collection(for: write.kind)).document(write.id)
         let slugRef = db.collection("slugIndex").document(write.slug)
         let previousRef = write.previousSlug
             .flatMap { $0 == write.slug ? nil : db.collection("slugIndex").document($0) }
-        let fields = PlantMapper.fields(for: write.draft, slug: write.slug)
+        let fields = PlantMapper.fields(for: write.draft, slug: write.slug, kind: write.kind)
 
         do {
             _ = try await db.runTransaction { transaction, errorPointer -> Any? in
@@ -79,7 +86,8 @@ struct FirestorePlantWriter: PlantWriting, @unchecked Sendable {
                         previousOwned = previousSnapshot.exists && previousSnapshot.data()?["plantId"] as? String == write.id
                     }
 
-                    transaction.setData(fields, forDocument: plantRef)
+                    // Merge keeps fields this app does not manage, such as the legacy `categoryId`.
+                    transaction.setData(fields, forDocument: plantRef, merge: true)
                     transaction.setData(["plantId": write.id], forDocument: slugRef)
                     if let previousRef, previousOwned {
                         transaction.deleteDocument(previousRef)
