@@ -13,30 +13,39 @@
 		1E314DC62F24B374E8780C50 /* AdminHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595027EC9BB9B478A15F10EB /* AdminHomeView.swift */; };
 		1FC88A04E3402161E44710B5 /* FirebaseBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACA43B2889DB7205D67D5980 /* FirebaseBootstrap.swift */; };
 		21CA9D543C7CF3F243B31C73 /* CatalogFeature in Frameworks */ = {isa = PBXBuildFile; productRef = A0F47E133822FAF3B65185C1 /* CatalogFeature */; };
+		2E93CA9ED592ABD434AE4353 /* EditorChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = C29178A885BD12290CE68BAF /* EditorChrome.swift */; };
 		2F7620830EB5A3C31D15BACA /* FirestoreAdminAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEBC3314859F446484F8D528 /* FirestoreAdminAdapters.swift */; };
 		327B41222A4A54C6597BB3BA /* CatalogBrowseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18489C4E3854C9F08CF8CE13 /* CatalogBrowseView.swift */; };
 		35FAEF2EE07A3DFCE05F7728 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = F7E47651E8E68E78843D12BC /* FirebaseCore */; };
 		378ADE4FEE469DD957621F0D /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = DED3413CC80B9247A4915107 /* FirebaseFirestore */; };
+		44CF91C9CA27278D39AB63A3 /* FirebaseImageDeleter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7CA3AE05CD8530FE3700873 /* FirebaseImageDeleter.swift */; };
 		4FC0C89619F9645BC6CAD0F7 /* CatalogBrowseModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125945C44BCBA80C13CF69D1 /* CatalogBrowseModel.swift */; };
 		521C145734E374E12F99CA03 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 4E9DA1123679EE2601E676C7 /* FirebaseStorage */; };
 		544478A3C9BE9F1F265F49F5 /* AdminSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF0358E8A640D78AA32AED14 /* AdminSessionStore.swift */; };
 		6FF8B6F1471CD8BE0CD70D06 /* AdminTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BE5A90A799C1F70B0BB58B /* AdminTheme.swift */; };
+		7424E1C6EF8DEBBC00B2739D /* PhotosSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F69E4A2A78E6017C2EAA358D /* PhotosSheet.swift */; };
 		80772C86A9DC460591117104 /* StarterApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EA9DFACF907C131E1B5A53C /* StarterApp.swift */; };
+		88EAE1FDCBDFD76BA2BA6553 /* FirebaseImageUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 129110EB52DF5A035A508594 /* FirebaseImageUploader.swift */; };
 		8A72AFD9B70C4B9F3DAF4804 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8C8950800635C89A0E5549D6 /* FirebaseAuth */; };
 		91320F0745B574E7A5F3064E /* ItemListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAA72574E98A548FED7D158C /* ItemListView.swift */; };
 		9488B1C4852A3AA9F1483F09 /* SettingsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 3AC7F62FC41FBC9DC8D1D36E /* SettingsFeature */; };
 		953F6EE82900E3CF114896B6 /* AdminDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 80EC62A2BC8A6E5B845E769D /* AdminDomain */; };
 		A2ECF84F62D4F501531B1F44 /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B580DC19A28003092B99D8 /* CatalogView.swift */; };
 		AACEC60139E2B9651738B71C /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 0E9BC72451FF0BA0DB63F325 /* DesignSystem */; };
+		B1243E035BDF3B6DAD84A715 /* SiteSectionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D72F4C5DFB0AA4758AF8B52 /* SiteSectionEditorView.swift */; };
 		B76C42A8FE7BFD9E2ACBEC71 /* SiteTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FC3BD32B5B5ABAE5F909C26 /* SiteTabView.swift */; };
 		BFDF81439DE6D199115E435F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BF04556C9AAB297F3ECD1051 /* GoogleService-Info.plist */; };
 		CB43E5FD2666183762095E3D /* AdminSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCBDEF48D103587759E81B51 /* AdminSignInView.swift */; };
 		DCD6A351A8BE808CE94CBDAA /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CB49CD67228B66E890919B15 /* PrivacyInfo.xcprivacy */; };
 		E4FCEEFF6A4E2354D056DFE5 /* AdminRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409BC81D3CA5024E8ADBD70C /* AdminRootView.swift */; };
+		E68B98D04EE0201E8536B7EB /* PhotoHero.swift in Sources */ = {isa = PBXBuildFile; fileRef = 632E3F4383BA1949D8EBA75E /* PhotoHero.swift */; };
+		F98292A93A3D065526177F08 /* ImageResizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0287F5D9F721A4E8FBB4C0B /* ImageResizer.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0D72F4C5DFB0AA4758AF8B52 /* SiteSectionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteSectionEditorView.swift; sourceTree = "<group>"; };
 		125945C44BCBA80C13CF69D1 /* CatalogBrowseModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogBrowseModel.swift; sourceTree = "<group>"; };
+		129110EB52DF5A035A508594 /* FirebaseImageUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseImageUploader.swift; sourceTree = "<group>"; };
 		18489C4E3854C9F08CF8CE13 /* CatalogBrowseView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogBrowseView.swift; sourceTree = "<group>"; };
 		25B580DC19A28003092B99D8 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
 		34435F58F896DD758B6207A8 /* CategoriesTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoriesTabView.swift; sourceTree = "<group>"; };
@@ -45,6 +54,7 @@
 		4E1A7F769D7FADFBA53792E8 /* CatalogServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogServices.swift; sourceTree = "<group>"; };
 		595027EC9BB9B478A15F10EB /* AdminHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminHomeView.swift; sourceTree = "<group>"; };
 		5EA9DFACF907C131E1B5A53C /* StarterApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarterApp.swift; sourceTree = "<group>"; };
+		632E3F4383BA1949D8EBA75E /* PhotoHero.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoHero.swift; sourceTree = "<group>"; };
 		84290D06123E54D4B504904A /* ItemEditorScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemEditorScreen.swift; sourceTree = "<group>"; };
 		86A7F86DFD58D9A1DB344ABF /* iOSStarter.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iOSStarter.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FC3BD32B5B5ABAE5F909C26 /* SiteTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteTabView.swift; sourceTree = "<group>"; };
@@ -52,7 +62,11 @@
 		ACA43B2889DB7205D67D5980 /* FirebaseBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseBootstrap.swift; sourceTree = "<group>"; };
 		BCBDEF48D103587759E81B51 /* AdminSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSignInView.swift; sourceTree = "<group>"; };
 		BF04556C9AAB297F3ECD1051 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		C29178A885BD12290CE68BAF /* EditorChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorChrome.swift; sourceTree = "<group>"; };
 		CB49CD67228B66E890919B15 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D0287F5D9F721A4E8FBB4C0B /* ImageResizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageResizer.swift; sourceTree = "<group>"; };
+		E7CA3AE05CD8530FE3700873 /* FirebaseImageDeleter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseImageDeleter.swift; sourceTree = "<group>"; };
+		F69E4A2A78E6017C2EAA358D /* PhotosSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosSheet.swift; sourceTree = "<group>"; };
 		FAA72574E98A548FED7D158C /* ItemListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ItemListView.swift; sourceTree = "<group>"; };
 		FEBC3314859F446484F8D528 /* FirestoreAdminAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirestoreAdminAdapters.swift; sourceTree = "<group>"; };
 		FF0358E8A640D78AA32AED14 /* AdminSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminSessionStore.swift; sourceTree = "<group>"; };
@@ -98,6 +112,7 @@
 			isa = PBXGroup;
 			children = (
 				A0BE5A90A799C1F70B0BB58B /* AdminTheme.swift */,
+				C29178A885BD12290CE68BAF /* EditorChrome.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
@@ -116,6 +131,9 @@
 			isa = PBXGroup;
 			children = (
 				84290D06123E54D4B504904A /* ItemEditorScreen.swift */,
+				632E3F4383BA1949D8EBA75E /* PhotoHero.swift */,
+				F69E4A2A78E6017C2EAA358D /* PhotosSheet.swift */,
+				0D72F4C5DFB0AA4758AF8B52 /* SiteSectionEditorView.swift */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -129,6 +147,7 @@
 				5EA9DFACF907C131E1B5A53C /* StarterApp.swift */,
 				C0DD518820F2CFDC9823F8EC /* Admin */,
 				D0A6873B2BB628FFD68123A7 /* Firebase */,
+				D2F5A9B0C0F4FCB39B28644C /* Media */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -154,9 +173,19 @@
 			children = (
 				FF0358E8A640D78AA32AED14 /* AdminSessionStore.swift */,
 				ACA43B2889DB7205D67D5980 /* FirebaseBootstrap.swift */,
+				E7CA3AE05CD8530FE3700873 /* FirebaseImageDeleter.swift */,
+				129110EB52DF5A035A508594 /* FirebaseImageUploader.swift */,
 				FEBC3314859F446484F8D528 /* FirestoreAdminAdapters.swift */,
 			);
 			path = Firebase;
+			sourceTree = "<group>";
+		};
+		D2F5A9B0C0F4FCB39B28644C /* Media */ = {
+			isa = PBXGroup;
+			children = (
+				D0287F5D9F721A4E8FBB4C0B /* ImageResizer.swift */,
+			);
+			path = Media;
 			sourceTree = "<group>";
 		};
 		F93F906496F37C18EC23F9E4 /* Packages */ = {
@@ -261,10 +290,17 @@
 				1A86DAE0292E8D4E7F5D0C60 /* CatalogServices.swift in Sources */,
 				A2ECF84F62D4F501531B1F44 /* CatalogView.swift in Sources */,
 				00D83DC3981B997F559BF88E /* CategoriesTabView.swift in Sources */,
+				2E93CA9ED592ABD434AE4353 /* EditorChrome.swift in Sources */,
 				1FC88A04E3402161E44710B5 /* FirebaseBootstrap.swift in Sources */,
+				44CF91C9CA27278D39AB63A3 /* FirebaseImageDeleter.swift in Sources */,
+				88EAE1FDCBDFD76BA2BA6553 /* FirebaseImageUploader.swift in Sources */,
 				2F7620830EB5A3C31D15BACA /* FirestoreAdminAdapters.swift in Sources */,
+				F98292A93A3D065526177F08 /* ImageResizer.swift in Sources */,
 				174B2EEC2F60EA6AD1BCFDF7 /* ItemEditorScreen.swift in Sources */,
 				91320F0745B574E7A5F3064E /* ItemListView.swift in Sources */,
+				E68B98D04EE0201E8536B7EB /* PhotoHero.swift in Sources */,
+				7424E1C6EF8DEBBC00B2739D /* PhotosSheet.swift in Sources */,
+				B1243E035BDF3B6DAD84A715 /* SiteSectionEditorView.swift in Sources */,
 				B76C42A8FE7BFD9E2ACBEC71 /* SiteTabView.swift in Sources */,
 				80772C86A9DC460591117104 /* StarterApp.swift in Sources */,
 			);
