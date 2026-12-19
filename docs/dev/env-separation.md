@@ -1,6 +1,6 @@
 # Environment separation: dev and prod (two Firebase projects)
 
-Status: implement (phase P0/P5: provisioning in the Firebase console, owner) (design rev. 3 approved 2026-12-19)
+Status: done with accepted-unverified items (2026-12-19; see "Final status")
 
 ## Brief
 
@@ -229,6 +229,24 @@ Closed in this design:
   - Done by me: service account `github-deploy-dev` (roles: Firebase Hosting Admin, Cloud Run Viewer, API Keys Viewer, Service Usage Consumer). Its key was stored directly as the GitHub secret `FIREBASE_SERVICE_ACCOUNT_ORSTINYVERSE_DEV` and the local key file was deleted. The key is not in the repo or in this document.
   - Not verified: the budget alert amount (the owner reported 5 USD, not checked from the CLI), Auth Email/Password provider (reported by the owner, not checked), and that the dev service account can deploy (first proven in P3).
 - 2026-12-19: plan only. Read: `firebase.ts`, `.firebaserc`, `firebase.json`, the rules, the workflows, `seed-site-content.mjs`, `project.yml`, `FirebaseBootstrap.swift`, `AdminSessionStore.swift`. Nothing was run against Firebase.
+
+## Final status (2026-12-19)
+
+The two-project separation is in place and the dev side is proven. The owner decided to run the remaining checks personally, so the items below are **accepted as unverified**, not verified.
+
+**Proven:** dev project and region; 38 Firestore documents and 30 Storage files equal to prod; identical rules in prod and dev; anonymous write blocked in dev; the live dev site reads dev data with the DEV banner; the iOS Dev app builds, launches, shows the DEV badge and 24 plants; prod and dev web builds hold the expected project ids; a merge to `main` deploys to dev only (first run succeeded; Web quality passed on Linux).
+
+**Accepted as unverified (owner runs these):**
+1. First production web release: `firebase-hosting-release.yml` has never run (AC5). Before the first release, run `npm run build:prod` locally and check the live site after the deploy.
+2. Signed-in write as admin in dev (AC3 second part, AC7), through the iOS Admin DEV app.
+3. iOS Prod with a sign-in: that saving stays off until `-AdminWritesEnabled YES` was derived from code and unit tests, not seen on screen.
+4. `deploy:rules:dev` and `deploy:rules:prod` scripts, and the seed script with `--apply`.
+5. iOS CI and a TestFlight release path: not built.
+6. The mobile view of the DEV banner.
+
+**Open risks:** the two dev admin passwords were sent in a chat and should be changed; the prod browser API key restriction is documented as done but was not re-checked; PR previews were removed on purpose (D9), so pull requests are verified locally only.
+
+**Not run:** the Review phase (`review-code`, `review-e2e`). It was not requested after the owner took over the checks.
 
 ## Review findings
 
