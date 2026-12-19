@@ -35,7 +35,7 @@ Read this before any change to data, rules or hosting. Source of truth in the re
 - Use one writer at a time. Project notes say a thread that owns Firestore writes must get the owner's explicit approval on its own decision card before any write.
 - Do not write to production data from a test or emulator run.
 - Do not put the owner's contact details or the WhatsApp number in new docs or tests. Read them from config.
-- Hosting deploy is automatic: `.github/workflows/firebase-hosting-merge.yml` builds `apps/web` and deploys `out/` to the `live` channel on push to `main`. `firebase-hosting-pull-request.yml` deploys a preview on each PR.
+- Hosting has two projects: prod `orstinyverse` and dev `orstinyverse-dev` (a mirror). A push to `main` deploys to the dev `live` channel only (`.github/workflows/firebase-hosting-merge.yml`). Production is released by hand with `.github/workflows/firebase-hosting-release.yml` (manual start or a `v*` tag, approved in the `production` environment). Pull requests deploy nothing. Details: `docs/dev/env-separation.md`.
 - Firebase web API key is public by design. Its HTTP-referrer restriction is a separate Google Cloud step. Notes disagree on whether it is done: `PROJECT_CONTEXT.md` says done on 2026-12-13, while `MEMORY.md` lists it as pending. Verify in Google Cloud Console before relying on it.
 
 ## Never
