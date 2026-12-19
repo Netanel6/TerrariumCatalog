@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:prod": "NEXT_PUBLIC_APP_ENV=prod next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . && node scripts/check-boundaries.mjs",
@@ -18,6 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-orstinyverse \"vitest run --config vitest.rules.config.ts\"",
+    "deploy:rules:dev": "firebase deploy --only firestore:rules,storage --project dev",
+    "deploy:rules:prod": "firebase deploy --only firestore:rules,storage --project prod",
     "test:e2e": "node scripts/e2e.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run contrast && npm test && npm run build",
     "docs:check": "node scripts/check-docs.mjs",

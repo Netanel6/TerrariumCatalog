@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { decodeSiteContent } from '@/core/content/SiteContent';
+import { DevBanner } from '@/feature/shell/presentation/DevBanner';
 import { isActivePath, SiteNav } from '@/feature/shell/presentation/SiteNav';
 import { WhatsAppFab } from '@/feature/shell/presentation/WhatsAppFab';
 
@@ -93,5 +94,12 @@ describe('WhatsAppFab', () => {
     siteState = { status: 'loading' };
     const again = render(<WhatsAppFab />);
     expect(again.container).toBeEmptyDOMElement();
+  });
+});
+
+describe('DevBanner', () => {
+  it('shows a Hebrew dev-environment notice', () => {
+    render(<DevBanner />);
+    expect(screen.getByRole('note').textContent).toContain('סביבת פיתוח');
   });
 });

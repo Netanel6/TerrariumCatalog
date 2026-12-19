@@ -30,7 +30,7 @@ function renderDetail(found = true) {
     <PlantDetail
       slug="macodes-petola-small"
       repository={repo(found)}
-      bucket="orstinyverse.firebasestorage.app"
+      bucket="fixture-project.firebasestorage.app"
       selection={selection}
     />,
   );

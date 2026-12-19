@@ -35,7 +35,7 @@ function renderCatalog(repo: PlantRepository = repository()) {
   return render(
     <PlantCatalog
       repository={repo}
-      bucket="orstinyverse.firebasestorage.app"
+      bucket="fixture-project.firebasestorage.app"
       selection={noSelection}
       whatsappUrl=""
     />,

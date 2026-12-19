@@ -4,7 +4,7 @@ import type { SiteContent } from '@/core/content/SiteContent';
 import { decodeSiteContent } from '@/core/content/SiteContent';
 import { AboutScreen } from '@/feature/about/presentation/AboutScreen';
 
-const BUCKET = 'orstinyverse.firebasestorage.app';
+const BUCKET = 'fixture-project.firebasestorage.app';
 const WA_PHONE = '0525381565';
 const WA_GREETING = 'שלום, אשמח לשמוע עוד';
 const WA_LINK = `https://wa.me/972525381565?text=${encodeURIComponent(WA_GREETING)}`;

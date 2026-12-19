@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { isProdBuild } from '@/core/config/firebase';
 import { product } from '@/core/config/product';
 import { VinesHeader } from '@/feature/vines/presentation/VinesHeader';
+import { DevBanner } from '@/feature/shell/presentation/DevBanner';
 import { SiteFooter } from '@/feature/shell/presentation/SiteFooter';
 import { SiteHeader } from '@/feature/shell/presentation/SiteHeader';
 import { SelectionBar } from '@/feature/selection/presentation/SelectionBar';
@@ -34,6 +36,7 @@ export default function RootLayout({
           <a className="skipLink" href="#main">
             דלג לתוכן
           </a>
+          {isProdBuild ? null : <DevBanner />}
           <SiteHeader backdrop={<VinesHeader />} />
           <main id="main" tabIndex={-1}>
             {children}

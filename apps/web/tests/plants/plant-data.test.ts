@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { firebaseWebConfig, readFirebaseConfig } from '@/core/config/firebase';
+import {
+  FIREBASE_DEV,
+  FIREBASE_PROD,
+  firebaseWebConfig,
+  readFirebaseConfig,
+  selectFirebaseConfig,
+} from '@/core/config/firebase';
 import type { Category, Plant } from '@/feature/plants/domain/Plant';
 import {
   effectivePrice,
@@ -275,16 +281,48 @@ describe('decodePlant', () => {
   });
 });
 
-describe('firebaseWebConfig', () => {
-  it('points at the orstinyverse project with a complete web config', () => {
-    expect(firebaseWebConfig.projectId).toBe('orstinyverse');
-    expect(firebaseWebConfig.authDomain).toBe('orstinyverse.firebaseapp.com');
-    expect(firebaseWebConfig.storageBucket).toBe(
-      'orstinyverse.firebasestorage.app',
-    );
-    expect(
-      Object.values(firebaseWebConfig).every((value) => value.length > 0),
-    ).toBe(true);
+const PROJECTS = { dev: 'orstinyverse-dev', prod: 'orstinyverse' } as const;
+
+describe('selectFirebaseConfig', () => {
+  const select = (value: string | undefined) =>
+    selectFirebaseConfig({ NEXT_PUBLIC_APP_ENV: value });
+
+  it('defaults to dev when the variable is missing, empty or dev', () => {
+    expect(selectFirebaseConfig({})).toBe(FIREBASE_DEV);
+    expect(select(undefined)).toBe(FIREBASE_DEV);
+    expect(select('')).toBe(FIREBASE_DEV);
+    expect(select('dev')).toBe(FIREBASE_DEV);
+  });
+
+  it('selects prod only for the exact value prod', () => {
+    expect(select('prod')).toBe(FIREBASE_PROD);
+  });
+
+  it.each(['Prod', 'PROD', 'production', 'prd', ' prod', 'staging'])(
+    'throws for %j instead of falling back',
+    (value) => {
+      expect(() => select(value)).toThrow(/NEXT_PUBLIC_APP_ENV/);
+    },
+  );
+
+  it('keeps dev and prod complete and in their own project', () => {
+    for (const [name, config] of [
+      ['dev', FIREBASE_DEV],
+      ['prod', FIREBASE_PROD],
+    ] as const) {
+      const id = PROJECTS[name];
+      expect(config.projectId).toBe(id);
+      expect(config.authDomain).toBe(`${id}.firebaseapp.com`);
+      expect(config.storageBucket).toBe(`${id}.firebasestorage.app`);
+      expect(Object.values(config).every((v) => v.length > 0)).toBe(true);
+    }
+    expect(FIREBASE_DEV.appId).not.toBe(FIREBASE_PROD.appId);
+    expect(FIREBASE_DEV.apiKey).not.toBe(FIREBASE_PROD.apiKey);
+  });
+
+  it('exports dev as the runtime config when the test env sets no app env', () => {
+    expect(process.env.NEXT_PUBLIC_APP_ENV ?? '').toBe('');
+    expect(firebaseWebConfig).toBe(FIREBASE_DEV);
   });
 });
 
@@ -292,13 +330,13 @@ describe('readFirebaseConfig', () => {
   const complete = {
     NEXT_PUBLIC_FIREBASE_API_KEY: 'k',
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: 'd',
-    NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'orstinyverse',
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'fixture-project',
     NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: 'b',
     NEXT_PUBLIC_FIREBASE_APP_ID: 'a',
   };
 
   it('returns the config when every value is set', () => {
-    expect(readFirebaseConfig(complete).projectId).toBe('orstinyverse');
+    expect(readFirebaseConfig(complete).projectId).toBe('fixture-project');
   });
 
   it('names every missing value instead of failing silently', () => {
